@@ -15,7 +15,6 @@ Status is as of December 7, 2026. A brief that became a PR has the PR's number i
 | 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
 | 35-own-copies-with-one-build-number-give-one-compiler.md | two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered | low | not started |
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
-| 14-github-actions-node24-upgrade.md | labels.yml warns about Node.js 20 deprecation from actions/github-script@v7 | low | not started |
 | 36-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | not started |
 | 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
@@ -33,6 +32,10 @@ Briefs line numbers are for upstream main at time last commit.
   `uv run pytest -q tests/test_pc.py` (136 passed, 28 skipped at e37ddd2). Add new tests to `tests/test_pc.py`
   unless the brief says otherwise or where it belongs if the brief doesn’t say or the problem doesn’t appear to be related to WindowsPC changes. Its helpers `_tiny_exe(code)` (tests/test_pc.py:1616), `_row(start, end)`
   (:1634) and `TEXT = 0x401000` (:1613) build small 32-bit programs; `_tiny_exe64` (:3453) is the 64-bit one.
+- Remote convention: `origin` is your fork (risner/decompdecomp) and `upstream` is n-delic/decompdecomp.
+  Clone your fork as `origin` (`git clone risner/decompdecomp`), then add `upstream` pointing to n-delic
+  (`git remote add upstream n-delic/decompdecomp`). Push your branch to `origin` and open the PR from
+  `risner:<branch>` into `n-delic:main`.
 - Repro scripts are in `../repro/` (repro_names.py, repro_project.py, repro_analysis.py). Run them from the repo
   root: `.venv/bin/python -I <path>/repro/repro_project.py`.
 - Read the ones a brief names before editing so the fix doesn't conflict with them. Line numbers may have moved, if merges
@@ -64,6 +67,7 @@ Do not invent file-management or cleanup rules for the output folder. Leave work
 |---|---|---|---|
 | 05-PR363-file-ranges-noncontiguous.md | a debug-info file's range runs first-to-last, over other files | medium | PR #363 draft |
 | 08-PR372-cxx-import-names.md | decorated C++ imports become `<dll>_<index>` | low-medium | PR #372 open |
+| 14-PR381-github-actions-node24-upgrade.md | labels.yml warns about Node.js 20 deprecation from actions/github-script@v7 | low | PR #381 open |
 | 15-PR380-own-visual-cpp-names-by-product.md | a user's own Visual C++ copy is named by its compiler's file version ("14.0.50727.42"), not "Visual C++ 2005" | low (wording) | PR #380 open |
 | 20-PR370-programs-cache-ignores-dll-changes.md | the parsed-programs cache (`_PROGRAMS`) is keyed on the .exe and functions.json only, so a changed DLL isn't re-read | low | PR #370 open |
 | 23-PR362-helper-stderr-race.md | a helper's stderr is read after its exit is handled, so "isn't signed in" can be missed (flaky test_agents under load) | low | PR #362 open |
