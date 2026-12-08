@@ -26,6 +26,7 @@ Briefs line numbers are for upstream main at time last commit.
 
 ## Common ground for every brief
 
+- Work Directory: `~/tmp/decomp-PC/prs/{title}` where title is the markdown filename of the brief without the `.md` at the end.
 - Repo: https://github.com/n-delic/decompdecomp, branch `main`, reviewed at commit `e37ddd2`. Line numbers are at
   that commit; check them against the current main before editing.
 - Setup: clone with HTTPS, then `uv sync` (needs Python 3.12; `uv python install 3.12` if missing). Run tests with
