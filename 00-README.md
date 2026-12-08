@@ -15,10 +15,6 @@ Unless the brief explicitly says otherwise:
 ## Common ground for every brief
 
 - Work Directory: `~/tmp/decomp-PC/prs/{work}` where work is the markdown filename of the brief without the `.md` at the end.
-- Remote convention: `origin` is your fork (risner/decompdecomp) and `upstream` is n-delic/decompdecomp.
-  Clone your fork as `origin` (`git clone risner/decompdecomp`), then add `upstream` pointing to n-delic
-  (`git remote add upstream n-delic/decompdecomp`). Push your branch to `origin` and open the PR from
-  `risner:<branch>` into `n-delic:main`.
 - There are several deliverables, all placed in the work directory `~/tmp/decomp-PC/prs/{work}` where `{work}` is the brief filename without `.md`. The first is a command list file named `do.sh`. The other deliverables (`COMMIT.txt`, `PR.md`, and the diff file) are described below. Do not use `bash` format for commands (no shebang, no bash-isms). Do not put comments after `#` on lines with commands; put comments on separate lines starting with `#`. Lines beginning with `|` in this README are commands you perform and document in `do.sh`. Lines beginning with `:` are commands only I perform and you document in `do.sh`. The `do.sh` file itself contains plain command text without `|` or `:` prefixes.
 - Commands you run and document in `do.sh`.
   Clone the repo as a `decompdecomp/` subdirectory inside the work directory. All commands run from inside `decompdecomp/`. Paths beginning with `../` refer to the work directory.
@@ -50,8 +46,9 @@ Unless the brief explicitly says otherwise:
   This deliverable `COMMIT.txt` contains the text to use as the commit message.
   : git commit -F ../COMMIT.txt
   Special circumstances may slightly alter these, such as the PR needing to be stacked on another. These will be clarified in the brief or during chat.
+  Push your branch to `origin` and open the PR from `risner:<branch>` into `n-delic:main`.
   : git push -u origin blah/short-desc
-  You will choose an appropriate title that best conveys the PR's function. The `PR.md` file contains the PR's body and at lease these sections at minimum. You may add more sections, if appropriate:
+  You will choose an appropriate title that best conveys the PR's function. The `PR.md` file contains the PR's body and at least these sections at minimum. You may add more sections, if appropriate:
   ```
   # ## Description
   # Describe what this PR changes and why.
