@@ -19,42 +19,59 @@ Unless the brief explicitly says otherwise:
   Clone your fork as `origin` (`git clone risner/decompdecomp`), then add `upstream` pointing to n-delic
   (`git remote add upstream n-delic/decompdecomp`). Push your branch to `origin` and open the PR from
   `risner:<branch>` into `n-delic:main`.
-- There are several deliverables, the first covered will be a command list file in the work directory `do.sh`. The other deliverables will be described below. Do not use `bash` format for commands. Do not put comments after `#` on lines with commands, you may put comments if required on separate lines with `#`.
-- Lines beginning with `|` are lines you perform and you also document in `do.sh`.
-- Lines beginning with `:` are lines only I perform and you only document in `do.sh`.
+- There are several deliverables, all placed in the work directory `~/tmp/decomp-PC/prs/{work}` where `{work}` is the brief filename without `.md`. The first is a command list file named `do.sh`. The other deliverables (`COMMIT.txt`, `PR.md`, and the diff file) are described below. Do not use `bash` format for commands (no shebang, no bash-isms). Do not put comments after `#` on lines with commands; put comments on separate lines starting with `#`. Lines beginning with `|` in this README are commands you perform and document in `do.sh`. Lines beginning with `:` are commands only I perform and you document in `do.sh`. The `do.sh` file itself contains plain command text without `|` or `:` prefixes.
 - Commands you run and document in `do.sh`.
-  Clone the repo as a `decompdecomp/` subdirectory inside it:
+  Clone the repo as a `decompdecomp/` subdirectory inside the work directory. All commands run from inside `decompdecomp/`. Paths beginning with `../` refer to the work directory.
   | mkdir -p ~/tmp/decomp-PC/prs/{work}
   | cd ~/tmp/decomp-PC/prs/{work}
-  The repo is from `https://github.com/n-delic/decompdecomp` on branch `main`. Line numbers are based on the branch.
-  | git clone risner/decompdecomp
+  The repo is from `git@github.com:risner/decompdecomp.git` (ssh) on branch `main`. Line numbers are based on the branch.
+  | git clone git@github.com:risner/decompdecomp.git decompdecomp
   | cd decompdecomp
   | git remote add upstream https://github.com/n-delic/decompdecomp.git
   | git fetch upstream
+  After fetch, `origin/main` and `upstream/main` should be the same. Do not commit to `upstream` or create a PR from `upstream`; the PR is from `risner/<branch>` into `n-delic:main`.
   The branch name format must start with "blah", which is a PR type from the list: (feat, fix, refactor, perf, docs, test, ci, build, chore, or revert). The "short-desc" should be a short description of the brief for branch name. I will refer to this value as "blah/short-desc" in commands.
   | git switch -c blah/short-desc
   Notice the use of `../` to refer the work directory inside of the command list `do.sh` file.
+  # Before this command, the diff file must already exist in the work directory (see Additional Deliverable below).
   | git apply ../{name of diff}.diff
   Needs Python 3.12; `uv python install 3.12` if missing.
   | uv sync
   | uv run ruff check src tests
-  Use the appropriate tests for the systems being modified. For example, PC related things use `test_pc.py` some of its helpers `_tiny_exe(code)` (tests/test_pc.py:1616), `_row(start, end)` (:1634) and `TEXT = 0x401000` (:1613) build small 32-bit programs; `_tiny_exe64` (:3453) is the 64-bit one.
-  | script ../small.log uv run pytest -q -rsfE {list of tests relevant to the altered code}
+  Use the appropriate tests for the systems being modified. For example, PC related things use `test_pc.py` some of its helpers `_tiny_exe(code)` (tests/test_pc.py:1616), `_row(start, end)` (:1634) and `TEXT = 0x401000` (:1613) build small 32-bit programs; `_tiny_exe64` (:3453) is the 64-bit one. You know which tests are relevant to the altered code; run those first (they fail faster), then run all tests.
+  | script ../small.log uv run pytest -q -rsfE {tests relevant to the altered code}
   | script ../full.log uv run pytest -q -rsfE
   Investigate any errors from these commands and resolve. If unable to resolve, ask the user questions.
 - Commands only the user runs are also documented in `do.sh`.
-  If `-u` will not capture a new file, add it after `-u`.
-  : git add -u {new files only}
+  # Add all modified tracked files (files already in the repo that you changed):
+  : git add -u
+  # The next command is only shown if new (untracked) files were created:
+  : git add {new files}
   This deliverable `COMMIT.txt` contains the text to use as the commit message.
   : git commit -F ../COMMIT.txt
   Special circumstances may slightly alter these, such as the PR needing to be stacked on another. These will be clarified in the brief or during chat.
   : git push -u origin blah/short-desc
-  You will choose an appropriate title. The `PR.md` file contains the PR's body in the format of the repo as . For tests ran, add the results. No test should fail. If a test failes, stop and re-evaluate.
+  You will choose an appropriate title that best conveys the PR's function. The `PR.md` file contains the PR's body and at lease these sections at minimum. You may add more sections, if appropriate:
+  ```
+  # ## Description
+  # Describe what this PR changes and why.
+  #
+  # ## Changes
+  #
+  # -
+  #
+  # ## Testing
+  # Describe how you tested these changes.
+  #
+  # ## Related Issues
+  # issues
+  ```
+  For tests ran, add the results. No test should fail. If a test failes, stop and re-evaluate.
   : gh pr create --repo n-delic/decompdecomp --base main --head risner:blah/short-desc --title "{title}" --body-file ../PR.md
 - If a script is required to work across briefs, it will be documented in the brief and stored in `~/tmp/decomp-PC/repro`. TO run them use `.venv/bin/python -I <path>/repro/{script}.py`.
 - Code style: match the repo (AGENTS.md, CONTRIBUTING.md). Its comments and docstrings are plain sentences about
   what the code does and why; keep that voice.
-- Additional Deliverable: a plain unified diff (`git diff` output) which will be the changes the user will commit.
+- Additional Deliverable: a plain unified diff (`git diff` output) placed in the work directory, which will be the changes the user will commit.
 - Games: Don't use the real name of any game in tests, commits, etc.
 
 ## All Briefs (including the one you are working)
