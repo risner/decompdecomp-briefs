@@ -1,10 +1,63 @@
-# Fix briefs for the decompdecomp PC workflow review
+# Fix briefs for the decompdecomp workflow review
 
-Each numbered file is a self-contained brief for one agent: one issue, the repo files involved (with line numbers
-at the reviewed commit), how to reproduce it, what a fix should do, and the tests to add. The briefs don't depend
-on each other (except where one says so) and can be worked on in parallel.
+This file is a source of truth, follow these above any other outside files, documents, or memories.
 
-Status is as of December 7, 2026. A brief that became a PR has the PR's number in its file name.
+Each numbered file is a self-contained brief for the agent that received it as a work item. These briefs have been hastily prepared and cover one issue. They are expected to have errors, omittions, inconsistiencies, and may even be entirely unfounded. Before working on any deliverables for a brief you have been tasked to perform, you must verify every claim and ask question to clarify any inconsistencies.
+
+Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
+
+Status is as of December 8, 2026. A brief that became a PR has the PR's number in its file name. The list of briefs here is for you to understand the unstarted briefs, the pending briefs, and the completed briefs.
+
+Unless the brief explicitly says otherwise:
+- Do not invent file-management or cleanup rules for the output folder.
+- Leave working artifacts (clones, branches, test logs) in place.
+
+## Common ground for every brief
+
+- Work Directory: `~/tmp/decomp-PC/prs/{work}` where work is the markdown filename of the brief without the `.md` at the end.
+- Remote convention: `origin` is your fork (risner/decompdecomp) and `upstream` is n-delic/decompdecomp.
+  Clone your fork as `origin` (`git clone risner/decompdecomp`), then add `upstream` pointing to n-delic
+  (`git remote add upstream n-delic/decompdecomp`). Push your branch to `origin` and open the PR from
+  `risner:<branch>` into `n-delic:main`.
+- There are several deliverables, the first covered will be a command list file in the work directory `do.sh`. The other deliverables will be described below. Do not use `bash` format for commands. Do not put comments after `#` on lines with commands, you may put comments if required on separate lines with `#`.
+- Lines beginning with `|` are lines you perform and you also document in `do.sh`.
+- Lines beginning with `:` are lines only I perform and you only document in `do.sh`.
+- Commands you run and document in `do.sh`.
+  Clone the repo as a `decompdecomp/` subdirectory inside it:
+  | mkdir -p ~/tmp/decomp-PC/prs/{work}
+  | cd ~/tmp/decomp-PC/prs/{work}
+  The repo is from `https://github.com/n-delic/decompdecomp` on branch `main`. Line numbers are based on the branch.
+  | git clone risner/decompdecomp
+  | cd decompdecomp
+  | git remote add upstream https://github.com/n-delic/decompdecomp.git
+  | git fetch upstream
+  The branch name format must start with "blah", which is a PR type from the list: (feat, fix, refactor, perf, docs, test, ci, build, chore, or revert). The "short-desc" should be a short description of the brief for branch name. I will refer to this value as "blah/short-desc" in commands.
+  | git switch -c blah/short-desc
+  Notice the use of `../` to refer the work directory inside of the command list `do.sh` file.
+  | git apply ../{name of diff}.diff
+  Needs Python 3.12; `uv python install 3.12` if missing.
+  | uv sync
+  | uv run ruff check src tests
+  Use the appropriate tests for the systems being modified. For example, PC related things use `test_pc.py` some of its helpers `_tiny_exe(code)` (tests/test_pc.py:1616), `_row(start, end)` (:1634) and `TEXT = 0x401000` (:1613) build small 32-bit programs; `_tiny_exe64` (:3453) is the 64-bit one.
+  | script ../small.log uv run pytest -q -rsfE {list of tests relevant to the altered code}
+  | script ../full.log uv run pytest -q -rsfE
+  Investigate any errors from these commands and resolve. If unable to resolve, ask the user questions.
+- Commands only the user runs are also documented in `do.sh`.
+  If `-u` will not capture a new file, add it after `-u`.
+  : git add -u {new files only}
+  This deliverable `COMMIT.txt` contains the text to use as the commit message.
+  : git commit -F ../COMMIT.txt
+  Special circumstances may slightly alter these, such as the PR needing to be stacked on another. These will be clarified in the brief or during chat.
+  : git push -u origin blah/short-desc
+  You will choose an appropriate title. The `PR.md` file contains the PR's body in the format of the repo as . For tests ran, add the results. No test should fail. If a test failes, stop and re-evaluate.
+  : gh pr create --repo n-delic/decompdecomp --base main --head risner:blah/short-desc --title "{title}" --body-file ../PR.md
+- If a script is required to work across briefs, it will be documented in the brief and stored in `~/tmp/decomp-PC/repro`. TO run them use `.venv/bin/python -I <path>/repro/{script}.py`.
+- Code style: match the repo (AGENTS.md, CONTRIBUTING.md). Its comments and docstrings are plain sentences about
+  what the code does and why; keep that voice.
+- Additional Deliverable: a plain unified diff (`git diff` output) which will be the changes the user will commit.
+- Games: Don't use the real name of any game in tests, commits, etc.
+
+## All Briefs (including the one you are working)
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
@@ -18,52 +71,6 @@ Status is as of December 7, 2026. A brief that became a PR has the PR's number i
 | 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
-
-Briefs 01-10 come from the initial review; 11-35 were found later, while testing fixes and from user reports.
-Briefs line numbers are for upstream main at time last commit.
-
-## Common ground for every brief
-
-- Work Directory: `~/tmp/decomp-PC/prs/{title}` where title is the markdown filename of the brief without the `.md` at the end.
-  Clone the repo as a `decompdecomp/` subdirectory inside it:
-  # mkdir -p ~/tmp/decomp-PC/prs/{title}
-  # cd ~/tmp/decomp-PC/prs/{title}
-  # git clone risner/decompdecomp
-  # cd decompdecomp
-  # git switch like "blah/short-desc" where blah = (feat, fix, refactor, perf, docs, test, ci, build, chore, or revert)
-  All subsequent commands (git apply, pytest, ruff) run from inside that `decompdecomp/` directory.
-  Deliverables with `../` paths (`../COMMIT.txt`, `../PR.md`, `../{log}.log`) land in the work directory itself.
-- Repo: https://github.com/n-delic/decompdecomp, branch `main`, reviewed at commit `e37ddd2`. Line numbers are at
-  that commit; check them against the current main before editing.
-- Setup: `uv sync` (needs Python 3.12; `uv python install 3.12` if missing). Run tests with
-  `uv run pytest -q tests/test_pc.py` (136 passed, 28 skipped at e37ddd2). Add new tests to appropriate
-  test file (e.g. for Windows PC project work use `tests/test_pc.py`), unless the brief says otherwise.
-  For `test_pc.py` some of its helpers `_tiny_exe(code)` (tests/test_pc.py:1616), `_row(start, end)`
-  (:1634) and `TEXT = 0x401000` (:1613) build small 32-bit programs; `_tiny_exe64` (:3453) is the 64-bit one.
-- Remote convention: `origin` is your fork (risner/decompdecomp) and `upstream` is n-delic/decompdecomp.
-  Clone your fork as `origin` (`git clone risner/decompdecomp`), then add `upstream` pointing to n-delic
-  (`git remote add upstream n-delic/decompdecomp`). Push your branch to `origin` and open the PR from
-  `risner:<branch>` into `n-delic:main`.
-- Output: generate a list of commands to make the PR:
-  git apply; uv sync; script ../ruff.log uv run ruff check src tests
-  script ../{logfilename}.log uv run pytest -q -rsfE {test files changed/added}
-  script ../{logfilename}.log uv run pytest -q
-  git add; git commit -F ../COMMIT.txt; git push -u origin blah/short-desc
-  gh pr create --repo n-delic/decompdecomp --base main --head risner:blah/short-desc --title "{title test}" --body-file ../PR.md
-- Repro scripts are in `../repro/` (repro_names.py, repro_project.py, repro_analysis.py). Run them from the repo
-  root: `.venv/bin/python -I <path>/repro/repro_project.py`.
-- Read the ones a brief names before editing so the fix doesn't conflict with them. Line numbers may have moved, if merges
-  changed main.
-- Briefs 17 give line numbers at `db5a81c` (main on 2026-11-30), not `e37ddd2`.
-- Briefs 19 and 20 give line numbers at `906f7bc` (main on 2026-12-02); 19's are with brief 09's fix-09-2.diff applied.
-- Briefs 25-28 give line numbers at `906cf90` (main on 2026-12-04).
-- Code style: match the repo (AGENTS.md, CONTRIBUTING.md). Its comments and docstrings are plain sentences about
-  what the code does and why; keep that voice.
-- Deliverable: a plain unified diff (`git diff` output) of the fix and its tests, and why. Don't commit, push
-  or open a PR.
-- Games: Don't use the real name of any game in tests, commits, etc.
-
-Do not invent file-management or cleanup rules for the output folder. Leave working artifacts (clones, branches, test logs) in place unless I explicitly ask you to remove them. The deliverables are the diff, and the command list (for reference). If you have performed some of the commands on the command list, they may remain in that state.
 
 ## Open / Pending
 | File | Issue | Severity | Status |
@@ -97,3 +104,12 @@ Do not invent file-management or cleanup rules for the output folder. Leave work
 | ✅12-PR354-pc-tests-depend-on-order.md | two PC demo tests pass only after the tests before them (the module-scoped `pc` fixture) | low (tests only) | done |
 | ✅26-PR368-tests-fail-on-arm-linux.md | the demo tests (test_network, test_unit_headers) and a demo-prerequisites test fail instead of skipping on ARM Linux, which decompdecomp doesn't support | low (tests only) | done |
 | ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails instead of skipping where the system's PyGObject is built for another Python (Ubuntu 22.04, Debian 12) | low (tests only) | done |
+
+## Line Numbers
+
+Brief line numbers are based on specific commits. If you detect an issue with this information in a brief you are working, please info the use of the change needed to the following lines.
+
+- Briefs line numbers are for upstream main at time last commit.
+- Briefs 17 give line numbers at `db5a81c` (main on 2026-11-30), not `e37ddd2`.
+- Briefs 19 and 20 give line numbers at `906f7bc` (main on 2026-12-02); 19's are with brief 09's fix-09-2.diff applied.
+- Briefs 25-28 give line numbers at `906cf90` (main on 2026-12-04).
