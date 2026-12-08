@@ -81,7 +81,6 @@ Unless the brief explicitly says otherwise:
 | 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
 | 35-own-copies-with-one-build-number-give-one-compiler.md | two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered | low | not started |
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
-| 36-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | not started |
 | 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
@@ -98,6 +97,7 @@ Unless the brief explicitly says otherwise:
 | 23-PR362-helper-stderr-race.md | a helper's stderr is read after its exit is handled, so "isn't signed in" can be missed (flaky test_agents under load) | low | PR #362 open |
 | 24-PR378-ltcg-harness-compiles-skip-runner-and-dll-folders.md | LTCG harness compiles ignore the file's runner and its compiler's DLL folders | low | PR #378 open |
 | 29-PR376-ui-spent-amount-confusion.md | UI shows a "$14 spent * $0.72 per match" figure that looks like a real credit-card charge | low (wording) | PR #376 open |
+| 36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | PR #386 open |
 
 ## Complete
 | File | Issue | Severity | Status |
