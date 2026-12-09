@@ -134,3 +134,22 @@ and skip without them; the rest can run anywhere:
   check its lines again.
 - PR 185 (closed, not merged) had "incremental harness builds". PRs 220, 302, 342 and 343 changed the PC analysis
   around code sections; nothing of LTCG.
+
+## Already done upstream?
+
+Checked on 2026-12-08 against `n-delic/decompdecomp`'s pull requests and issues (`gh pr list` / `gh issue list`,
+saved in `~/tmp/pr388`: the 25 open PRs, the 200 merged #31-#375, the 50 closed without merging, and the 100
+issues, open and closed), and `upstream/main` at `5182113` (nothing merged after #375). Nothing does this.
+The nearest:
+
+- PR #371 (brief 03, merged): checks for wine before Ghidra, but only for a compiler of the user's own that wine
+  runs. The Xbox console's `create` goes through it, and an Xbox game's own compilers (an XDK's) run under wibo, so
+  it never asks for wine; its "Not in this change" leaves Setup out too. The /LTCG link through wine (PR #160) is
+  checked nowhere.
+- PR #378 (brief 24, open): harness compiles run through each version's runner with its compiler's DLL folders. It
+  changes how `tools/ltcg.py` runs wine, not whether the user is told wine is missing. Build on it, or after it
+  merges: the same `ltcg.py` lines.
+- PR #185 (closed, not merged): LTCG units over files, incremental harness builds, `ninja export`. Its relink runs
+  through wine off Windows, as the harness links do; no check that wine is there.
+- PR #160 (merged): the harness itself, "linked `/LTCG` by the compiler's own linker through wine". No issue reports
+  the missing-wine failure.

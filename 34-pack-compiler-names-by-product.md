@@ -1,9 +1,9 @@
 # Fix 34: the downloadable compiler packs' compilers are named by version, not by product
 
-Severity: low (wording). Read 00-README.md first for setup, tests and the deliverable. Line numbers here are at `5182113`
-(main on 2026-12-07). Brief 15 isn't merged: it names a copy of the user's own by its product and keeps the ids; this
-brief names the packs' own compilers by product too. Neither touches compiler ids, so they can be applied in either
-order. Found while testing brief 15.
+Severity: low (wording). Read 00-README.md first for setup, tests and the deliverable. Line numbers here are at
+`5182113` (main on 2026-12-07). Brief 15 (PR #380) isn't merged: it names a copy of the user's own by its product and
+keeps the ids; this brief names the packs' own compilers by product too. Neither touches compiler ids, so they can be
+applied in either order. Found while testing brief 15.
 
 ## The problem
 
@@ -119,3 +119,18 @@ these) and update them.
   beside a version-less one.
 - `RELEASES`/`VISUAL_STUDIO` are the same tables `Build.compiler` uses to name a game's compiler (`Build.compiler`,
   `scratch.py:455-463`): one compiler is never named two ways once packs and copies both use them.
+
+## Already done upstream?
+
+Checked on 2026-12-08 against `n-delic/decompdecomp`'s pull requests and issues (`gh pr list` / `gh issue list`,
+saved in `~/tmp/pr388`: the 25 open PRs, the 200 merged #31-#375, the 50 closed without merging, and the 100
+issues, open and closed), and `upstream/main` at `5182113` (nothing merged after #375). Nothing does this.
+The nearest:
+
+- PR #380 (brief 15, open): names a copy of the user's own by product. It leaves the packs out on purpose: its PR text
+  says the packs' compilers keep their names ("Visual C++ 9.0 SP1") because they are the PC console's (`MSVC_NAMES`),
+  not the kit's, and that naming them by product from the same `product_name` "would be its own change". This brief
+  is that change. If #380 merges first, take the name from its `product_name(version, number, revision)`
+  (`kits/visualcpp.py:118` on #380's branch, beside `VISUAL_STUDIO` and `RELEASES`, which #380 moves there) rather
+  than a new `pack_name`, so one function names a compiler by product. A pack has a version and no build number.
+- PR #209 (closed, not merged, 64-bit games) touched `program_compilers`, not the names. No issue asks for this.
