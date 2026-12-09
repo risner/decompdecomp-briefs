@@ -204,7 +204,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | 21-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
-| 05-PR363-file-ranges-noncontiguous.md | a debug-info file's range runs first-to-last, over other files | medium | PR #363 draft |
+| 05-PR363-file-ranges-noncontiguous.md | a debug-info file's range runs first-to-last, over other files | medium | PR #363 open |
 | 07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium | PR #382 open |
 | 08-PR372-cxx-import-names.md | decorated C++ imports become `<dll>_<index>` | low-medium | PR #372 open |
 | 14-PR381-github-actions-node24-upgrade.md | labels.yml warns about Node.js 20 deprecation from actions/github-script@v7 | low | PR #381 open |
