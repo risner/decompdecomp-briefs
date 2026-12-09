@@ -1,8 +1,7 @@
 # Fix 19: a compiler folder whose c2.dll has no version hides a whole one beside it
 
-Severity: low. Read 00-README.md first for setup, tests and the deliverable. Needs brief 09's PR merged first: it
-adds `_build` and `_x64_bin` to `kits/visualcpp.py`. Line numbers here are at `906f7bc` (main on 2026-12-02) with
-brief 09's `fix-09-3.diff` applied.
+Severity: low. Read 00-README.md first for setup, tests and the deliverable. Brief 09's PR (#356) is merged: it added
+`_build` and `_x64_bin` to `kits/visualcpp.py`. Line numbers here are at `5182113` (main on 2026-12-07).
 
 ## The problem
 
@@ -45,7 +44,7 @@ rare, but the copy has a compiler that works and Setup says it doesn't.
 ## Tests
 
 In `tests/test_kits.py`, with `make_vc`, writing `b""` over one c2.dll (as
-`test_a_2005_to_2013_copy_with_both_x64_compilers_takes_the_cross_one_wibo_runs`, :581, does):
+`test_a_2005_to_2013_copy_with_both_x64_compilers_takes_the_cross_one_wibo_runs`, :583, does):
 
 - each row of the table above gives the whole folder's compiler (its `exe`, its `build`) and the runner wine;
 - verify has no "no version resource" note for them, and the x64-only copies give the build, not "can't tell";

@@ -32,7 +32,10 @@ Unless the brief explicitly says otherwise:
 
 ### Deliverables
 
-All go in the work directory:
+A study (Severity: feature study) delivers what its brief says instead: a write-up in the work directory
+(`{work}-study.md`) and, if the study finds steps worth doing, one new brief per PR-sized step. It has no `do.sh`,
+diff, `COMMIT.txt` or `PR.md`, and runs none of the commands below. Every other brief delivers these, all in the work
+directory:
 
 - `do.sh`: every command of the perform stage, in order, including the ones only the user runs (see below).
 - The diff: the plain unified diff from the prepare stage. Name it as you like, ending in `.diff` (e.g. `{work}.diff`);

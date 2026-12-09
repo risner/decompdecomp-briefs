@@ -1,8 +1,11 @@
 # Fix 33: PC data reads parse every program again when two projects take turns, and the .exe twice
 
 Severity: low; the cost on a real game is unmeasured (measure it first, see "Decide first"). Read 00-README.md first
-for setup, tests and the deliverable. Needs #370 (brief 20) merged first: it rewrites `_programs_of`. Line numbers
-here are at `9f3194f` (#370's head, on #356's `ae6e995`) with #370's `fix-20-3.diff` applied.
+for setup, tests and the deliverable. Needs #370 (brief 20) merged first: it rewrites `_programs_of`. Don't start
+before it merges, then branch from `main` as the README says: #370's branch is in the fork, so a PR into
+n-delic/decompdecomp can't be stacked on it. Line numbers here are at `9f3194f` (an earlier head of #370, on #356's
+`ae6e995`) with #370's `fix-20-3.diff` applied; #370's head is `8ad47ec` now (2026-12-08), and once merged its
+lines will be on `main`.
 
 ## The problem
 

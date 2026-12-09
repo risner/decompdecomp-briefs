@@ -1,6 +1,6 @@
 # Fix 37: add setup-msvc as a source in docs/VISUAL-CPP.md
 
-Severity: low. Read 00-README.md first for setup, tests and the deliverable. Line numbers are at `906cf90` (main on 2026-12-05). Found while comparing `docs/VISUAL-CPP.md`'s build table with https://github.com/jaenster/setup-msvc/, which GitHub Actions workflows can install.
+Severity: low. Read 00-README.md first for setup, tests and the deliverable. Line numbers are at `906cf90` (main on 2026-12-04). It changes only documentation: no tests (00-README.md, "Checks"). Found while comparing `docs/VISUAL-CPP.md`'s build table with https://github.com/jaenster/setup-msvc/, which GitHub Actions workflows can install.
 
 ## The problem
 
