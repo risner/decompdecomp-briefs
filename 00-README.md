@@ -183,7 +183,6 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 34-pack-compiler-names-by-product.md | the downloadable packs' compilers are named by version ("Visual C++ 9.0 SP1"), a game's by product ("Visual C++ 2008 SP1") | low (wording) | not started |
 | 35-own-copies-with-one-build-number-give-one-compiler.md | two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered | low | not started |
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
-| 38-pull-request-template.md | study and PR: a pull request template (`.github/pull_request_template.md`) from the merged PRs since #300 | low (process) | not started |
 | 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
@@ -201,6 +200,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 20-PR370-programs-cache-ignores-dll-changes.md | the parsed-programs cache (`_PROGRAMS`) is keyed on the .exe and functions.json only, so a changed DLL isn't re-read | low | PR #370 open |
 | 23-PR362-helper-stderr-race.md | a helper's stderr is read after its exit is handled, so "isn't signed in" can be missed (flaky test_agents under load) | low | PR #362 open |
 | 24-PR378-ltcg-harness-compiles-skip-runner-and-dll-folders.md | LTCG harness compiles ignore the file's runner and its compiler's DLL folders | low | PR #378 open |
+| 38-PR388-pull-request-template.md | study and PR: a pull request template (`.github/pull_request_template.md`) from the merged PRs since #300 | low (process) | PR #388 open |
 | 29-PR376-ui-spent-amount-confusion.md | UI shows a "$14 spent * $0.72 per match" figure that looks like a real credit-card charge | low (wording) | PR #376 open |
 | 36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | PR #386 open |
 
