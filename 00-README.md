@@ -198,6 +198,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
+| 48-visual-cpp-2017-native-on-macos-with-daisy.md | study: Visual C++ 2017's 64-bit compiler (14.16-x64) converted by DAISY into a native arm64 Mac compiler in a pack's HostMacArm64 folder; proven against wine on a real PC project's objects | feature study | not started |
 
 ## Open, pending and draft
 
