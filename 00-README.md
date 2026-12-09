@@ -2,11 +2,11 @@
 
 This file is a source of truth, follow these above any other outside files, documents, or memories.
 
-Each numbered file is a self-contained brief for the agent that received it as a work item. These briefs have been hastily prepared and cover one issue. They are expected to have errors, omittions, inconsistiencies, and may even be entirely unfounded. Before working on any deliverables for a brief you have been tasked to perform, you must verify every claim and ask question to clarify any inconsistencies.
+Each numbered file is a self-contained brief for the agent that received it as a work item. These briefs have been hastily prepared and cover one issue. They are expected to have errors, omissions, inconsistencies, and may even be entirely unfounded. Before working on any deliverables for a brief you have been tasked to perform, you must verify every claim and ask questions to clarify any inconsistencies.
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 8, 2026. A brief that became a PR has the PR's number in its file name. The list of briefs here is for you to understand the unstarted briefs, the pending briefs, and the completed briefs.
+Status is as of December 8, 2026. A brief that became a PR has the PR's number in its file name. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -14,80 +14,185 @@ Unless the brief explicitly says otherwise:
 
 ## Common ground for every brief
 
-- Work Directory: `~/tmp/decomp-PC/prs/{work}` where work is the markdown filename of the brief without the `.md` at the end.
-- There are several deliverables, all placed in the work directory `~/tmp/decomp-PC/prs/{work}` where `{work}` is the brief filename without `.md`. The first is a command list file named `do.sh`. The other deliverables (`COMMIT.txt`, `PR.md`, and the diff file) are described below. Do not use `bash` format for commands (no shebang, no bash-isms). Do not put comments after `#` on lines with commands; put comments on separate lines starting with `#`. Lines beginning with `|` in this README are commands you perform and document in `do.sh`. Lines beginning with `:` are commands only I perform and you document in `do.sh`. The `do.sh` file itself contains plain command text without `|` or `:` prefixes.
-- Commands you run and document in `do.sh`.
-  Clone the repo as a `decompdecomp/` subdirectory inside the work directory. All commands run from inside `decompdecomp/`. Paths beginning with `../` refer to the work directory.
+### Where the work happens
+
+- The user shares this README and one brief, and asks you to perform the brief.
+- `{work}` is the brief's file name without `.md` (for `28-freebsd-x64.md`, `{work}` is `28-freebsd-x64`).
+- The work directory is `~/tmp/decomp-PC/prs/{work}` on the user's computer. `~/tmp/decomp-PC/prs/` holds many other
+  briefs' folders: create only yours and leave the others alone. If that folder isn't connected to the session, ask for
+  access to `~/tmp/decomp-PC/prs/`.
+- The work has two stages:
+  1. **Prepare** the change in your own workspace (a scratch clone of the repo where your own shell runs, not on the
+     user's computer). Verify the brief there, make the change, run what you can, and save the change as a plain
+     unified diff (`git diff` output). Working there costs fewer tokens: edits don't pass one by one through the
+     connection to the user's computer, which only receives the finished diff.
+  2. **Perform** it in the work directory, with the commands below: a clean clone, a branch, `git apply` of the diff,
+     then the checks. By then you already know the diff and every file you deliver; this stage shows the diff applies
+     to a clean checkout and leaves the user a clone ready to commit.
+
+### Deliverables
+
+All go in the work directory:
+
+- `do.sh`: every command of the perform stage, in order, including the ones only the user runs (see below).
+- The diff: the plain unified diff from the prepare stage. Name it as you like, ending in `.diff` (e.g. `{work}.diff`);
+  `do.sh` shows the exact name.
+- `COMMIT.txt`: the commit message. Its first line describes what users get, in one sentence (CONTRIBUTING.md), and
+  its body says why.
+- `PR.md`: the pull request's body (see "The pull request" below).
+- `small.log` and `full.log`: the test runs, made by `script` (not for docs-only briefs; see "Checks").
+
+### Who runs what
+
+- You run the local, easily undone steps yourself: `mkdir`, clone, `git remote add`, fetch, `git merge --ff-only`,
+  `git switch -c`, `git apply`, `git mv`, `uv sync`, ruff, pytest, and any read-only git or `gh` command.
+- If your shell on the user's computer can't reach GitHub over SSH (`git@github.com:`), say so: the user runs the
+  clone, fetch and merge, and you run the rest.
+- The user runs anything public, history-changing or hard to undo: `git add`, commit, push, rebase, reset, stash,
+  `git rm`, tags, deleting a branch, a clone or `.git`, and every `gh` command that writes (`gh pr create`, `gh pr edit`,
+  `gh repo sync`, `gh api` with POST/PATCH/DELETE). You write these into `do.sh`; you don't run them.
+
+### `do.sh`
+
+- `do.sh` is a plain list of commands: no shebang, no bash-isms, literal values, one command per line. The user runs
+  them in csh, so they must work there too.
+- Don't put comments after `#` on lines with commands; put comments on separate lines starting with `#`.
+- Below, a line beginning with `|` is a command you run and write into `do.sh`; a line beginning with `:` is a command
+  only the user runs, which you write into `do.sh` too. `do.sh` itself has the plain commands, without `|` or `:`.
+- All commands after the clone run from inside `decompdecomp/`. Paths beginning with `../` refer to the work
+  directory.
+
+### The commands
+
+Make the work directory and clone the user's fork into it, as `decompdecomp/`:
+
   | mkdir -p ~/tmp/decomp-PC/prs/{work}
   | cd ~/tmp/decomp-PC/prs/{work}
-  The repo is from `git@github.com:risner/decompdecomp.git` (ssh) on branch `main`. Line numbers are based on the branch.
   | git clone git@github.com:risner/decompdecomp.git decompdecomp
   | cd decompdecomp
   | git remote add upstream https://github.com/n-delic/decompdecomp.git
   | git fetch upstream
-  After fetch, `origin/main` and `upstream/main` should be the same. Do not commit to `upstream` or create a PR from `upstream`; the PR is from `risner/<branch>` into `n-delic:main`.
-  The branch name format must start with "blah", which is a PR type from the list: (feat, fix, refactor, perf, docs, test, ci, build, chore, or revert). The "short-desc" should be a short description of the brief for branch name. I will refer to this value as "blah/short-desc" in commands.
-  | git switch -c blah/short-desc
-  Notice the use of `../` to refer the work directory inside of the command list `do.sh` file.
-  # Before this command, the diff file must already exist in the work directory (see Additional Deliverable below).
-  | git apply ../{name of diff}.diff
-  Needs Python 3.12; `uv python install 3.12` if missing.
+
+The branch starts from `upstream/main`. If the fork's `main` is behind `upstream/main`, bring it up to date (this only
+moves `main` forward; if it can't, the fork has commits of its own: stop and ask):
+
+  | git merge --ff-only upstream/main
+
+A brief can name another base instead (for example "on top of PR #NNN" for a stacked PR). Then the brief, or the chat,
+gives the commands for that base.
+
+Never commit to `upstream` or open a PR from it; the PR is from `risner:<branch>` into `n-delic:main`.
+
+The branch is named `<type>/<short-name>`: the type is one of `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `ci`,
+`build`, `chore`, `revert`, and the short name is lowercase kebab-case (`fix/ps2-long-symbol-names`).
+`.github/workflows/branch-name.yml` fails a PR from any other branch name, and `labels.yml` labels the PR by its type.
+
+  | git switch -c <type>/<short-name>
+
+Apply the diff from the prepare stage (it is already in the work directory):
+
+  | git apply ../{work}.diff
+
+### Checks
+
+A brief that changes only documentation, Markdown or `.github/` files skips these: no `uv sync`, ruff or pytest, and
+`PR.md`'s Testing section says no code changed. Every other brief runs them.
+
+Needs Python 3.12; `uv python install 3.12` if missing.
+
   | uv sync
-  | uv run ruff check src tests
-  Use the appropriate tests for the systems being modified. For example, PC related things use `test_pc.py` some of its helpers `_tiny_exe(code)` (tests/test_pc.py:1616), `_row(start, end)` (:1634) and `TEXT = 0x401000` (:1613) build small 32-bit programs; `_tiny_exe64` (:3453) is the 64-bit one. You know which tests are relevant to the altered code; run those first (they fail faster), then run all tests.
+
+ruff checks the code for errors and style. AGENTS.md ("Conventions") says CI runs it on `src`, `tests` and
+`projects`, so run the same command:
+
+  | uv run ruff check src tests projects
+
+Use the tests for the code you changed. For example, PC work uses `tests/test_pc.py`, whose helpers `_tiny_exe(code)`,
+`_row(start, end)` and `TEXT = 0x401000` build small 32-bit programs and `_tiny_exe64` the 64-bit one. Run the relevant
+tests first (they fail faster), then all of them:
+
   | script ../small.log uv run pytest -q -rsfE {tests relevant to the altered code}
   | script ../full.log uv run pytest -q -rsfE
-  Investigate any errors from these commands and resolve. If unable to resolve, ask the user questions.
-- Commands only the user runs are also documented in `do.sh`.
+
+No test should fail. Investigate any failure and resolve it; if you can't, stop and ask the user.
+
+### Commit, push and the pull request (the user's commands)
+
   # Add all modified tracked files (files already in the repo that you changed):
   : git add -u
-  # The next command is only shown if new (untracked) files were created:
+  # Only if the diff creates new (untracked) files:
   : git add {new files}
-  This deliverable `COMMIT.txt` contains the text to use as the commit message.
   : git commit -F ../COMMIT.txt
-  Special circumstances may slightly alter these, such as the PR needing to be stacked on another. These will be clarified in the brief or during chat.
-  Push your branch to `origin` and open the PR from `risner:<branch>` into `n-delic:main`.
-  : git push -u origin blah/short-desc
-  You will choose an appropriate title that best conveys the PR's function. The `PR.md` file contains the PR's body and at least these sections at minimum. You may add more sections, if appropriate:
-  ```
-  # ## Description
-  # Describe what this PR changes and why.
-  #
-  # ## Changes
-  #
-  # -
-  #
-  # ## Testing
-  # Describe how you tested these changes.
-  #
-  # ## Related Issues
-  # issues
-  ```
-  For tests ran, add the results. No test should fail. If a test failes, stop and re-evaluate.
-  : gh pr create --repo n-delic/decompdecomp --base main --head risner:blah/short-desc --title "{title}" --body-file ../PR.md
-- If a script is required to work across briefs, it will be documented in the brief and stored in `~/tmp/decomp-PC/repro`. TO run them use `.venv/bin/python -I <path>/repro/{script}.py`.
+  # Only if `git merge --ff-only upstream/main` moved main, bring the fork's main up to date:
+  : git push origin main
+  : git push -u origin <type>/<short-name>
+  : gh pr create --repo n-delic/decompdecomp --base main --head risner:<type>/<short-name> --title "{title}" --body-file ../PR.md
+
+Choose a title that says what the PR does for users. Special circumstances, such as a PR stacked on another, may
+change these commands; the brief or the chat says how.
+
+### The pull request
+
+`PR.md` is plain Markdown with at least these sections; add more where they help:
+
+```markdown
+## Description
+
+What this PR changes, and why.
+
+## Changes
+
+- One item per change.
+
+## Testing
+
+How you tested it, with the results of the test runs.
+
+## Related Issues
+
+Fixes #NNN, or the issues and PRs it relates to.
+```
+
+### Attribution
+
+Don't add attribution lines (`Co-Authored-By:`, "Generated with ...") to `COMMIT.txt`, `PR.md` or anything else,
+unless the brief asks for them.
+
+### Other rules
+
+- A script needed across briefs is documented in its brief and stored in `~/tmp/decomp-PC/repro`. To run one, use
+  `.venv/bin/python -I <path>/repro/{script}.py`.
 - Code style: match the repo (AGENTS.md, CONTRIBUTING.md). Its comments and docstrings are plain sentences about
   what the code does and why; keep that voice.
-- Additional Deliverable: a plain unified diff (`git diff` output) placed in the work directory, which will be the changes the user will commit.
-- Games: Don't use the real name of any game in tests, commits, etc.
+- Games: don't use the real name of any game in tests, commits, etc.
 
-## All Briefs (including the one you are working)
+## Line numbers
+
+Each brief says, near its top, the commit its line numbers are at (e.g. "Line numbers here are at `906cf90`"). Code
+moves after that: find it by name, not by line number, and give the current line numbers (at today's `upstream/main`)
+in what you write and deliver. Where a brief's numbers are off, tell the user which ones and what they are now.
+
+## Briefs not started
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | 19-compiler-folder-with-no-version-hides-the-next.md | a compiler folder whose c2.dll has no version hides a whole one beside it (2015's bin/x86_amd64, 2017's Hostx86/x64 and Hostx64/x86) | high | not started |
-| 21-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
+| 32-xbox-ltcg-wine-preflight.md | an Xbox game built with link-time code generation needs wine, and nothing says so before an agent's harness build fails | low-medium | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
+| 34-pack-compiler-names-by-product.md | the downloadable packs' compilers are named by version ("Visual C++ 9.0 SP1"), a game's by product ("Visual C++ 2008 SP1") | low (wording) | not started |
 | 35-own-copies-with-one-build-number-give-one-compiler.md | two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered | low | not started |
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
+| 38-pull-request-template.md | study and PR: a pull request template (`.github/pull_request_template.md`) from the merged PRs since #300 | low (process) | not started |
 | 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
 
-## Open / Pending
+## Open, pending and draft
+
 | File | Issue | Severity | Status |
 |---|---|---|---|
+| 21-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
 | 05-PR363-file-ranges-noncontiguous.md | a debug-info file's range runs first-to-last, over other files | medium | PR #363 draft |
 | 07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium | PR #382 open |
 | 08-PR372-cxx-import-names.md | decorated C++ imports become `<dll>_<index>` | low-medium | PR #372 open |
@@ -100,6 +205,7 @@ Unless the brief explicitly says otherwise:
 | 36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | PR #386 open |
 
 ## Complete
+
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | ✅01-PR345-names-py-nested-symbols.md | names.py renames EH funclets, EH tables and local statics to the function's name | high | done |
@@ -118,12 +224,3 @@ Unless the brief explicitly says otherwise:
 | ✅12-PR354-pc-tests-depend-on-order.md | two PC demo tests pass only after the tests before them (the module-scoped `pc` fixture) | low (tests only) | done |
 | ✅26-PR368-tests-fail-on-arm-linux.md | the demo tests (test_network, test_unit_headers) and a demo-prerequisites test fail instead of skipping on ARM Linux, which decompdecomp doesn't support | low (tests only) | done |
 | ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails instead of skipping where the system's PyGObject is built for another Python (Ubuntu 22.04, Debian 12) | low (tests only) | done |
-
-## Line Numbers
-
-Brief line numbers are based on specific commits. If you detect an issue with this information in a brief you are working, please info the use of the change needed to the following lines.
-
-- Briefs line numbers are for upstream main at time last commit.
-- Briefs 17 give line numbers at `db5a81c` (main on 2026-11-30), not `e37ddd2`.
-- Briefs 19 and 20 give line numbers at `906f7bc` (main on 2026-12-02); 19's are with brief 09's fix-09-2.diff applied.
-- Briefs 25-28 give line numbers at `906cf90` (main on 2026-12-04).
