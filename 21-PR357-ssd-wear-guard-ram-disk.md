@@ -2,7 +2,8 @@
 
 Severity: medium-high. Read 00-README.md first for setup, tests and the deliverable. Line numbers in "The problem" are
 at `906f7bc` (main on 2026-12-02). Work so far is draft PR #357 (fork risner/decompdecomp, branch
-`perf/compiles-spare-the-ssd`), stacked on PR #352. See "Where the work stands".
+`perf/compiles-spare-the-ssd`), based on `906f7bc` plus #352's commit; #352 has since merged. See "Where the work
+stands".
 
 ## Who reported it, and what they run
 
@@ -26,8 +27,8 @@ These two reports cover the app's two ways of compiling (`src/decompnet/consoles
   On PC, cl.exe runs under Wine (on macOS and Linux), then `tools/names.py` writes the object a second time
   (`consoles/pc/project_template/tools/names.py:120`). `compile_source` is never called for these tries.
 
-A fix that only changes `compile_source` doesn't touch the PC report at all. That was the first version's mistake. Any valid fix
-should handle all possible compilers on both ROM and Project using all possible compilers.
+A fix that only changes `compile_source` doesn't touch the PC report at all. That was the first version's mistake. A
+valid fix has to cover every compiler in both ROM and PROJECT mode.
 
 ## The problem (at 906f7bc)
 
@@ -146,26 +147,32 @@ ROADMAP.
   the changed 4 KB pages.
 - **The database's remaining writes** (matches, improvements, attempts). These are needed.
 
-## Where the work stands
+## Where the work stands (2026-12-10)
 
-- PR #357 is a draft, stacked on #352. #352 fixes `tests/test_xbox.py::test_search_flags_tries_named_visual_cpp_71_flags_on_a_file`,
-  which also fails on main.
-- The pushed commit is `379c55f` (v4 plus two external reviews). `~/tmp/pr357/fix-21-7.diff` adds the PS2 WSL default
-  and PROJECT mode on top of it.
-- Tests for fix-21-7:
+- PR #357 is a draft. Its branch has three commits of its own on top of `906f7bc` and #352's `f109395`:
+  - `8414404` the first version (ROM mode);
+  - `379c55f` v4 plus two external reviews;
+  - `5675fe5` "Extend ram disk writes to projects": fix-21-7 (the PS2 WSL default and PROJECT mode,
+    `forks/memory.py`, ninja's `builddir`).
+- It's no longer stacked: #352 merged on 2026-12-03 (squashed, as `a815ad8`). So did brief 23's fix for the
+  `agents.py` race (#362, 2026-12-10), the one failure in the macOS full run.
+- Its three commits apply cleanly on today's `upstream/main` (`19328fd`, 2026-12-10); checked with a cherry-pick.
+  Line numbers in this brief are still at `906f7bc`: find code by name.
+- Tests for fix-21-7, before the rebase:
   - On Linux, 1970 passed.
   - On macOS, the targeted run gave 329 passed and 1 skipped. The full run gave 2261 passed, 182 skipped and 1
-    failed. The failure is an unrelated race in `agents.py`, now brief 23.
+    failed (the `agents.py` race above).
   - ruff is clean.
 - Next steps for the user:
-  1. Amend the commit with fix-21-7 (`git add` files by name, because the clone has untracked `1` and `2`), then
-     push with `--force-with-lease`.
+  1. Rebase the branch onto `upstream/main`. `f109395` drops out, since `a815ad8` has the same change. Then run ruff
+     and the full tests again (`script`), and push with `--force-with-lease`.
   2. On the Mac, set Settings → Compile folder to the RAM disk and run `sudo fs_usage -w -f diskio` during a
      MyDemo Deep permuter search. `.obj` and `.ninja_log` should be gone from the SSD list.
   3. On the Windows PC, reclone and run `tests/test_wsl.py`. The real WSL compile must pass (not skip) using
      `\\wsl.localhost\Debian\dev\shm`.
   4. Decide on Wine's `_CL_*` files.
-  5. Write `PR4f.md`, the PR text built from `PR4e.md` (which covers ROM mode only), with both machines' results.
+  5. Write `PR4f.md`, the PR text built from `PR4e.md` (which covers ROM mode only), with both machines' results,
+     and take the PR out of draft.
 - Files are in `~/tmp/pr357`: the diffs `fix-21*.diff`, `PR4e.md`, logs, the clone `decompdecomp/`, `fs-diskio.log`,
   and `py-spy.log`/`profile.svg`.
 
