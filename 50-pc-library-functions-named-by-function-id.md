@@ -15,10 +15,10 @@ those functions. decompdecomp throws the names away. `analyse` (`consoles/pc/scr
 So library functions stay open to agents as `func_<address>`. Agents spend compiles on code that can't match
 without the library's own build, and the progress counts include it.
 
-In study 39's measurements on MFC and ATL 7.1, Function ID matched 38-39% of all library functions and 69-77% of
-those of 32 bytes or more. Its single matches had the right name 99.4% of the time, and every match was library
-code. On 247 functions of non-library code it matched none. Real games still have to confirm that last number: see
-"Before you start".
+In study 39's measurements, Function ID found 53-86% of the C/C++ runtime linked into test programs built with
+Visual C++ 2005, 2008 SP1, 2010 SP1 and 2017 (x86 and x64), and 38-39% of MFC and ATL 7.1. No name it gave was for
+another function's code, and it never matched code the programs' authors wrote. What it matched besides the runtime
+was header and open-source code compiled into the programs (see "Before you start").
 
 ## Before you start
 
@@ -26,9 +26,10 @@ code. On 247 functions of non-library code it matched none. Real games still hav
    `Ghidra_12.1.4_build`). Check that Function ID's labels are `SourceType.ANALYSIS`. Check that a single match keeps
    its decorated name as a second label, while the primary symbol is renamed by the demangler. Check that the
    bookmark ("Function ID Analyzer" category) has the first candidate's decorated name after the comma.
-2. Ask the user for the results of study 39's measurement kit (`measure_fid.py`) on their own games. If any game
-   shows false matches (the `FALSE` lines: the game's own functions that Function ID matched), use the gate in "What
-   a match does" below. If none do, set aside every match.
+2. Read study 39's "Programs with the runtime linked in". On five programs checked against their maps, Function ID
+   never matched code the author wrote, and no name was for another function's code. What it matched outside the
+   runtime was header code (STL templates, UCRT's inline functions) and open-source code (zlib) compiled into the
+   program's own objects. Ask the user which of those to set aside (step 3).
 
 ## Where things are
 
@@ -69,12 +70,17 @@ code. On 247 functions of non-library code it matched none. Real games still hav
    `module_rows` carrying the two fields, the DLLs.
 3. **`create` sets it aside.** Write `config/<version>/set_aside.json` as
    `{"functions": {"0x00401A20": "library code: CFoo::Get (Visual Studio 2003 Release), as Ghidra's Function ID matches it"}}`
-   for every row with `"library"`, except template instantiations (a decorated name starting `??$`, or with `?$` in
-   its scopes: `std::vector<Foo>::push_back`). Those are header code the game's own compile instantiated into its
-   objects, so they can match with the game's compiler. Name them, but don't set them aside (study 39, test game B).
-   Use the plain name in the reason, or the decorated one when there is none. If the
-   user's measurements showed false matches, set aside only single matches of 32 bytes or more, and keep naming the
-   rest. The study's data: single matches were 99.4% right, and only 9% of functions under 32 bytes matched.
+   for the rows with `"library"` the user chose, using the plain name in the reason (the decorated one when there is
+   none). The choices, from study 39's data:
+   - **every match.** Header and open-source code counts as library code: the game's authors didn't write it. Simplest,
+     and it matches what the study measured: no match was the authors' code;
+   - **every match but templates** (a decorated name starting `??$`, or with `?$` in its scopes:
+     `std::vector<Foo>::push_back`). Templates are instantiated by the game's own compile, so they can match with the
+     game's compiler and stay in progress. This doesn't catch inline functions that aren't templates (UCRT's
+     `_vfprintf_l`, `ios_base`'s destructor) or zlib: there is no way to tell those from linked library code by their
+     bytes;
+   - **names only**, nothing set aside, until brief 51's exact matches decide.
+   Whichever is chosen, a wrong set-aside must be easy to give back (step 6).
 4. **The rebuild check stays identical.** Set-aside functions build from their delinked objects, like any function
    without matching C. `check_code`'s result must not change. A test should show it.
 5. **Projects made before** get it by Reimport (`reimport`, `consoles/pc/__init__.py:297`), which runs Ghidra again.
