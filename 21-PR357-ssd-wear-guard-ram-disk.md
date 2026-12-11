@@ -164,8 +164,12 @@ ROADMAP.
     failed (the `agents.py` race above).
   - ruff is clean.
 - Next steps for the user:
-  1. Rebase the branch onto `upstream/main`. `f109395` drops out, since `a815ad8` has the same change. Then run ruff
-     and the full tests again (`script`), and push with `--force-with-lease`.
+  0. Wait for brief 63's PR: it takes this PR's `synchronous=NORMAL` (`store.SYNCHRONOUS`) and `_renew`'s
+     `RENEW_SLACK`, and this PR is stacked on it. Rebase onto that branch instead of `upstream/main`, and drop those
+     two hunks.
+  1. Rebase the branch onto 63's branch (step 0), which starts from `upstream/main`. `f109395` drops out, since
+     `a815ad8` has the same change. Then run ruff and the full tests again (`script`), and push with
+     `--force-with-lease`.
   2. On the Mac, set Settings → Compile folder to the RAM disk and run `sudo fs_usage -w -f diskio` during a
      MyDemo Deep permuter search. `.obj` and `.ninja_log` should be gone from the SSD list.
   3. On the Windows PC, reclone and run `tests/test_wsl.py`. The real WSL compile must pass (not skip) using
