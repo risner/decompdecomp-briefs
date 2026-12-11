@@ -89,6 +89,24 @@ Signature generation itself is easy; managing versions and build configurations 
 
 Decide (a) which signature format(s) to emit, (b) whether this lives in the decompdecomp repo or a sibling project, (c) the first ~5 libraries and configurations, and (d) how decompdecomp would consume the database (function naming, conflict handling). Then write one brief per PR-sized step: collector, builder, generator, integration.
 
+## What Ghidra's own databases leave to CHARM (from study 39 and brief 50)
+
+Brief 50 (PR 394 if it keeps that number) names and sets aside a PC or Xbox game's library functions with Ghidra's
+Function ID and the databases Ghidra ships: Visual C++ 6.0 to 2019's runtime, MFC and ATL, x86 and x64 only. It
+also answers (d) for PC: a match goes to `functions.json`'s `"names"` and `config/<version>/set_aside.json`.
+What no shipped database covers, and so falls to this study:
+
+- **PS4**: games built with clang against Sony's libraries. Ghidra's databases matched nothing on clang/gcc x86-64
+  code (study 39). Signatures would come from the user's own SDK's libraries (`.a`, `.prx`): a Function ID database
+  built from them (Ghidra's "Populate FidDb", or its headless scripts) or a byte matcher like
+  `consoles/xbox/xdklib.py`. Never shipped by decompdecomp.
+- **GameCube and Wii**: dtk's own signatures cover part of the SDK (brief 57); the rest needs PowerPC signatures
+  from the user's own SDK.
+- **DS**: nothing recognises library code yet (study 58), and ARM/Thumb signatures would come from the user's own
+  SDK.
+- **PC**: Visual C++ .NET 2002 (7.0), 2013 and 2022, and middleware beyond the 2019 database's compression
+  libraries. Brief 51 covers the game's own Visual C++ libraries byte for byte.
+
 ## What this study is NOT
 
 Do not copy signatures out of IDA, Rizin, Mandiant, or anywhere else whose license is unclear. This is about building generation infrastructure from open sources only.

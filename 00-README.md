@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 10, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
+Status is as of December 11, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -188,23 +188,25 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 19-compiler-folder-with-no-version-hides-the-next.md | a compiler folder whose c2.dll has no version hides a whole one beside it (2015's bin/x86_amd64, 2017's Hostx86/x64 and Hostx64/x86) | high | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
+| 59-big-database-stalls-deep-permuter.md | a ROM project's database reaches 13 GB and the Deep permuter never finishes a pass (Discord report, GBA): every header edit stores a whole copy, and `_context` reads every copy to pick the latest, about three times per variant | medium | not started |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs keep only `Bin` and `Include`, so no pack compiler has its static runtime, MFC or ATL libraries; 51 matches against them and 50's checks build test programs with them (from study 39) | medium | not started |
 | 50-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | a PC game's library functions found byte for byte in the libraries of the Visual C++ that built it, like the Xbox's XDK matching (from study 39; stacked on 50, and needs 53's libraries) | medium | not started |
 | 42-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; the Xbox's LTCG harness could start it (ROADMAP item E) | medium | not started |
 | 55-later-doesnt-stop-an-automatic-update.md | with "Install updates by itself" on, "Later" only hides the question: the background check installs the update anyway (from #316) | low-medium | not started |
+| 57-gamecube-wii-library-functions-dtk-names-set-aside.md | a GameCube or Wii game's library functions that dtk's own signatures name stay open to agents and in progress: set them aside (after brief 50's PR) | low-medium | not started |
 | 32-xbox-ltcg-wine-preflight.md | an Xbox game built with link-time code generation needs wine, and nothing says so before an agent's harness build fails | low-medium | not started |
-| 56-gamecube-wii-folder-holds-no-game-file.md | a GameCube or Wii game's folder "holds no game file", with a message only about Windows games (from #316) | low | not started |
+| 19-compiler-folder-with-no-version-hides-the-next.md | a compiler folder whose c2.dll has no version hides a whole one beside it (2015's bin/x86_amd64, 2017's Hostx86/x64 and Hostx64/x86) | low | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
 | 35-own-copies-with-one-build-number-give-one-compiler.md | two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered | low | not started |
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
 | 41-visual-cpp-2012-to-2022-phase-d.md | study: games of Visual C++ 2012, 2013, 2015 and 2019+ build with their own compiler, one generation per PR (ROADMAP item D) | low | not started |
+| 56-gamecube-wii-folder-holds-no-game-file.md | a GameCube or Wii game's folder "holds no game file", with a message only about Windows games (from #316) | low | not started |
 | 34-pack-compiler-names-by-product.md | the downloadable packs' compilers are named by version ("Visual C++ 9.0 SP1"), a game's by product ("Visual C++ 2008 SP1") | low (wording) | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
-| 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
+| 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM), for what Ghidra's shipped databases don't cover (PS4's clang libraries, the consoles' SDKs, newer Visual C++) | feature study | not started |
 | 40-ida-users-own-copy-names.md | study: names and library functions from the user's own IDA, read from a file IDA writes | feature study | not started |
 | 43-64-bit-pc-games-what-is-left.md | study: 64-bit PC games' four gaps (FH4 funclets, exact drafts, real PDBs, cold parts; ROADMAP item F) | feature study | not started |
 | 44-visual-cpp-2005-to-2010-what-is-left.md | study: 2005-2010's EH stubs, wibo's linker support, the pack on Windows | feature study | not started |
@@ -215,6 +217,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 49-wibo-compilers-native-on-macos-with-daisy.md | study: Visual C++ 6.0 to 2010's 32-bit compilers converted by DAISY's 32-bit route into native arm64 Mac programs, compared with wibo for identical objects and speed (Rosetta 2 goes away after macOS 27); depends on study 48 | feature study | not started |
 | 52-zword-beside-ghidra.md | study (issue #391): Zword beside Ghidra, not replacing it: a second draft scored by decompdecomp's own diff, a cross-check of function discovery, and agent questions (with brief 46) | feature study | not started |
 | 54-visual-cpp-2017-32-bit-native-on-macos-with-daisy.md | study (after 48): Visual C++ 2017's 32-bit compiler (14.16) as a native arm64 Mac program, from Microsoft's 64-bit-hosted Hostx64/x86 through DAISY's 64-bit route, against the pack's compiler under wine | feature study | not started |
+| 58-ds-library-functions-named-and-set-aside.md | study: a DS game's library functions (NitroSDK, MSL, BIOS calls) named and set aside: signatures from the user's own SDK, and which engine | feature study | not started |
 
 ## Open, pending and draft
 
