@@ -191,11 +191,12 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 19-compiler-folder-with-no-version-hides-the-next.md | a compiler folder whose c2.dll has no version hides a whole one beside it (2015's bin/x86_amd64, 2017's Hostx86/x64 and Hostx64/x86) | high | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs keep only `Bin` and `Include`, so no pack compiler has its static runtime, MFC or ATL libraries; 51 matches against them and 50's checks build test programs with them (from study 39) | medium | not started |
-| 54-visual-cpp-2017-32-bit-native-on-macos-with-daisy.md | study (after 48): Visual C++ 2017's 32-bit compiler (14.16) as a native arm64 Mac program, from Microsoft's 64-bit-hosted Hostx64/x86 through DAISY's 64-bit route, against the pack's compiler under wine | feature study | not started |
 | 50-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | a PC game's library functions found byte for byte in the libraries of the Visual C++ that built it, like the Xbox's XDK matching (from study 39; stacked on 50, and needs 53's libraries) | medium | not started |
 | 42-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; the Xbox's LTCG harness could start it (ROADMAP item E) | medium | not started |
+| 55-later-doesnt-stop-an-automatic-update.md | with "Install updates by itself" on, "Later" only hides the question: the background check installs the update anyway (from #316) | low-medium | not started |
 | 32-xbox-ltcg-wine-preflight.md | an Xbox game built with link-time code generation needs wine, and nothing says so before an agent's harness build fails | low-medium | not started |
+| 56-gamecube-wii-folder-holds-no-game-file.md | a GameCube or Wii game's folder "holds no game file", with a message only about Windows games (from #316) | low | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
 | 35-own-copies-with-one-build-number-give-one-compiler.md | two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered | low | not started |
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
@@ -203,6 +204,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 34-pack-compiler-names-by-product.md | the downloadable packs' compilers are named by version ("Visual C++ 9.0 SP1"), a game's by product ("Visual C++ 2008 SP1") | low (wording) | not started |
 | 40-ida-users-own-copy-names.md | study: names and library functions from the user's own IDA, read from a file IDA writes | feature study | not started |
 | 43-64-bit-pc-games-what-is-left.md | study: 64-bit PC games' four gaps (FH4 funclets, exact drafts, real PDBs, cold parts; ROADMAP item F) | feature study | not started |
+| 54-visual-cpp-2017-32-bit-native-on-macos-with-daisy.md | study (after 48): Visual C++ 2017's 32-bit compiler (14.16) as a native arm64 Mac program, from Microsoft's 64-bit-hosted Hostx64/x86 through DAISY's 64-bit route, against the pack's compiler under wine | feature study | not started |
 | 44-visual-cpp-2005-to-2010-what-is-left.md | study: 2005-2010's EH stubs, wibo's linker support, the pack on Windows | feature study | not started |
 | 47-tell-visual-cpp-2005-rtm-from-sp1.md | study: tell a 2005 RTM game from an SP1 one at import (both Rich header build 50727) | feature study | not started |
 | 45-visual-cpp-2017-on-windows-and-zi-under-wine.md | study: the 2017 pack on a Windows computer, and /Zi under wine | feature study | not started |
