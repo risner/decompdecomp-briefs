@@ -14,7 +14,8 @@ tracker: decompdecomp's issues and pull requests are on its own repository.
   tests to add. "Study" briefs (Severity: feature study) ask a question and end in a write-up and new briefs, not a
   pull request.
 - **`NN-PRnnn-short-name.md`**: a brief that became pull request #nnn on decompdecomp.
-- **`✅NN-PRnnn-short-name.md`**: its pull request was merged.
+- **`✅NN-…`**: the brief is complete. For `✅NN-PRnnn-short-name.md`, its pull request was merged; for a study, its
+  write-up is done and its briefs are written.
 
 Each brief names the commit its line numbers are at. Code moves after that; the briefs are expected to have errors,
 and the agent working one checks every claim before acting on it.

@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 10, 2026. A brief that became a PR has the PR's number in its file name. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
+Status is as of December 10, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -181,8 +181,9 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 |---|---|---|---|
 | 19-compiler-folder-with-no-version-hides-the-next.md | a compiler folder whose c2.dll has no version hides a whole one beside it (2015's bin/x86_amd64, 2017's Hostx86/x64 and Hostx64/x86) | high | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
-| 50-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names and set them aside (from study 39) | medium | not started |
-| 51-pc-library-functions-matched-from-own-visual-cpp.md | a PC game's library functions found byte for byte in the libraries of the Visual C++ that built it, like the Xbox's XDK matching (from study 39; stacked on 50) | medium | not started |
+| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs keep only `Bin` and `Include`, so no pack compiler has its static runtime, MFC or ATL libraries; 51 matches against them and 50's checks build test programs with them (from study 39) | medium | not started |
+| 50-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | not started |
+| 51-pc-library-functions-matched-from-own-visual-cpp.md | a PC game's library functions found byte for byte in the libraries of the Visual C++ that built it, like the Xbox's XDK matching (from study 39; stacked on 50, and needs 53's libraries) | medium | not started |
 | 42-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; the Xbox's LTCG harness could start it (ROADMAP item E) | medium | not started |
 | 32-xbox-ltcg-wine-preflight.md | an Xbox game built with link-time code generation needs wine, and nothing says so before an agent's harness build fails | low-medium | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
@@ -240,4 +241,4 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | ✅26-PR368-tests-fail-on-arm-linux.md | the demo tests (test_network, test_unit_headers) and a demo-prerequisites test fail instead of skipping on ARM Linux, which decompdecomp doesn't support | low (tests only) | done |
 | ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails instead of skipping where the system's PyGObject is built for another Python (Ubuntu 22.04, Debian 12) | low (tests only) | done |
 | ✅36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | done |
-| 39-library-functions-named-by-ghidra-function-id.md | study: library functions named and set aside, starting from Ghidra's Function ID, for every console | feature study | study done: became briefs 50 and 51 |
+| ✅39-library-functions-named-by-ghidra-function-id.md | study: library functions named and set aside, starting from Ghidra's Function ID, for every console | feature study | study done: became briefs 50, 51 and 53 |
