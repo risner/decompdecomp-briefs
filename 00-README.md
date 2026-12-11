@@ -202,19 +202,19 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
 | 41-visual-cpp-2012-to-2022-phase-d.md | study: games of Visual C++ 2012, 2013, 2015 and 2019+ build with their own compiler, one generation per PR (ROADMAP item D) | low | not started |
 | 34-pack-compiler-names-by-product.md | the downloadable packs' compilers are named by version ("Visual C++ 9.0 SP1"), a game's by product ("Visual C++ 2008 SP1") | low (wording) | not started |
-| 40-ida-users-own-copy-names.md | study: names and library functions from the user's own IDA, read from a file IDA writes | feature study | not started |
-| 43-64-bit-pc-games-what-is-left.md | study: 64-bit PC games' four gaps (FH4 funclets, exact drafts, real PDBs, cold parts; ROADMAP item F) | feature study | not started |
-| 54-visual-cpp-2017-32-bit-native-on-macos-with-daisy.md | study (after 48): Visual C++ 2017's 32-bit compiler (14.16) as a native arm64 Mac program, from Microsoft's 64-bit-hosted Hostx64/x86 through DAISY's 64-bit route, against the pack's compiler under wine | feature study | not started |
-| 44-visual-cpp-2005-to-2010-what-is-left.md | study: 2005-2010's EH stubs, wibo's linker support, the pack on Windows | feature study | not started |
-| 47-tell-visual-cpp-2005-rtm-from-sp1.md | study: tell a 2005 RTM game from an SP1 one at import (both Rich header build 50727) | feature study | not started |
-| 45-visual-cpp-2017-on-windows-and-zi-under-wine.md | study: the 2017 pack on a Windows computer, and /Zi under wine | feature study | not started |
-| 46-ghidra-queries-for-agents.md | study: what agents could ask Ghidra while they work (a Ghidra MCP server, or decompdecomp tools of its own) | feature study | not started |
-| 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
+| 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM) | feature study | not started |
+| 40-ida-users-own-copy-names.md | study: names and library functions from the user's own IDA, read from a file IDA writes | feature study | not started |
+| 43-64-bit-pc-games-what-is-left.md | study: 64-bit PC games' four gaps (FH4 funclets, exact drafts, real PDBs, cold parts; ROADMAP item F) | feature study | not started |
+| 44-visual-cpp-2005-to-2010-what-is-left.md | study: 2005-2010's EH stubs, wibo's linker support, the pack on Windows | feature study | not started |
+| 45-visual-cpp-2017-on-windows-and-zi-under-wine.md | study: the 2017 pack on a Windows computer, and /Zi under wine | feature study | not started |
+| 46-ghidra-queries-for-agents.md | study: what agents could ask Ghidra while they work (a Ghidra MCP server, or decompdecomp tools of its own) | feature study | not started |
+| 47-tell-visual-cpp-2005-rtm-from-sp1.md | study: tell a 2005 RTM game from an SP1 one at import (both Rich header build 50727) | feature study | not started |
 | 48-visual-cpp-2017-native-on-macos-with-daisy.md | study: Visual C++ 2017's 64-bit compiler (14.16-x64) converted by DAISY into a native arm64 Mac compiler in a pack's HostMacArm64 folder; proven against wine on a real PC project's objects | feature study | not started |
 | 49-wibo-compilers-native-on-macos-with-daisy.md | study: Visual C++ 6.0 to 2010's 32-bit compilers converted by DAISY's 32-bit route into native arm64 Mac programs, compared with wibo for identical objects and speed (Rosetta 2 goes away after macOS 27); depends on study 48 | feature study | not started |
 | 52-zword-beside-ghidra.md | study (issue #391): Zword beside Ghidra, not replacing it: a second draft scored by decompdecomp's own diff, a cross-check of function discovery, and agent questions (with brief 46) | feature study | not started |
+| 54-visual-cpp-2017-32-bit-native-on-macos-with-daisy.md | study (after 48): Visual C++ 2017's 32-bit compiler (14.16) as a native arm64 Mac program, from Microsoft's 64-bit-hosted Hostx64/x86 through DAISY's 64-bit route, against the pack's compiler under wine | feature study | not started |
 
 ## Open, pending and draft
 
