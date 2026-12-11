@@ -67,16 +67,12 @@ history (brief 59, after its evidence).
 
 ## Commit and PR
 
-This PR carries Retro's idea, so it credits them (an exception to 00-README.md "Attribution"):
+The header lookup follows RetroReversing/decompdecomp#581, so `COMMIT.txt` ends with:
+```text
+Co-authored-by: RetroGameDeveloper <40120498+RetroGameDeveloper@users.noreply.github.com>
+```
 
-- `COMMIT.txt` ends with:
-
-  ```text
-  Co-authored-by: RetroGameDeveloper <40120498+RetroGameDeveloper@users.noreply.github.com>
-  ```
-
-- `PR.md`'s "What changed" says the header lookup follows RetroReversing/decompdecomp#581, and that the `synchronous`
-  and `_renew` changes come from #357, which will be stacked on this PR.
+`PR.md`'s "What changed" says the `synchronous` and `_renew` changes come from #357, which will be stacked on this PR.
 
 ## After this PR
 

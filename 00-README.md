@@ -167,8 +167,9 @@ becomes the commit's subject when it's squash-merged, so it's one sentence of wh
 
 ### Attribution
 
-Don't add attribution lines (`Co-Authored-By:`, "Generated with ...") to `COMMIT.txt`, `PR.md` or anything else,
-unless the brief asks for them.
+Don't add attribution lines (`Co-Authored-By:`, "Generated with ...") to `COMMIT.txt`, `PR.md` or anything else.
+The one exception: code taken from another fork or another PR gets its author's `Co-authored-by:` line, which the
+brief gives.
 
 ### Other rules
 
@@ -193,7 +194,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 60-adding-missing-functions.md | GBA functions the import missed, added by editing the database with the app closed (reporter's procedure, 282 added); main's `split_function` can already add one outside a function (`app/engine/editing.py:39-48`, `function_at`) | high | deferred: RetroReversing's fork; adapt to main first |
 | 63-database-reads-and-syncs-for-busy-projects.md | busy projects: `_context` reads every old header version to pick the latest (after Retro's #581, with its author as co-author), the Deep permuter hashes the header three times a variant and commits once a variant, and every commit waits for the drive (`synchronous` and `_renew` from #357, which stacks on this) | medium | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
-| 59-app-freeze-db-bottleneck.md | the app freezes from a database bottleneck on a heavily used ROM project (1.3-1.4 million compiles, 7-14 GB; reported on RetroReversing's fork, GBA): the reporter's lock-stall and deep-pass signatures, py-spy dumps, then main's header and attempt queries that read the whole table | medium | not started: waiting on the reporter's py-spy dumps |
+| 59-app-freeze-db-bottleneck.md | the app freezes from a database bottleneck on a heavily used ROM project (1.3-1.4 million compiles, 7-14 GB; reported on RetroReversing's fork, GBA): the reporter's lock-stall and deep-pass signatures, py-spy dumps, then main's header and attempt queries that read the whole table | medium | not started: py-spy record in (a queue on the project lock behind back-to-back syncs); reproduce on main next |
 | 64-tool-constraints.md | tools agents keep hitting on GBA: phase capture is native-GCC only, `asm` is refused, boundary repairs are MIPS-only; and three Retro-only bugs (an exact match stuck behind a best of 0, a `result['choices']` race, a repair family's `str.index`) | medium | deferred: RetroReversing's fork; adapt to main first |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs keep only `Bin` and `Include`, so no pack compiler has its static runtime, MFC or ATL libraries; 51 matches against them and 50's checks build test programs with them (from study 39) | medium | not started |
 | 50-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | not started |

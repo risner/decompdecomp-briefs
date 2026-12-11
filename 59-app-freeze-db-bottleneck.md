@@ -11,8 +11,8 @@ assumptions, and correct them where they're wrong.
 
 From decompdecomp's Discord (2026-12-09 to 12-11), a GBA project (agbcc, about 4,900 functions, 4,334 matched):
 
-- **RetroReversing's fork** (github.com/RetroReversing/decompdecomp), not n-delic's, on Windows 11 with WSL; a
-  second project runs on CachyOS Linux.
+- **RetroReversing's fork** (github.com/RetroReversing/decompdecomp), not n-delic's, running inside WSL on Windows 11;
+  a second project runs on CachyOS Linux.
 - 1.44 million compiles in about a month, not counting Deep permuter passes; a 13.72 GB database that Retro's
   cleaner barely shrinks.
 - **Repeatable lock-up:** the Deep permuter (4-6 functions at once) plus one agent and one MCP agent. Background
@@ -30,8 +30,8 @@ exists at `6ec9a72`, with the line numbers moved a little: `app/progress.py` `_s
 and `msvcrt.locking` on Windows (:55-66); `app/history_summary.py` has `summary` (:30-45) and `recency` (:83).
 
 **Check with the reporter which machine this was.** `flock`, `futex`, 31 GiB of RAM and a 6.9 GB database with
-1.29 million attempts don't match the Discord figures (13.72 GB, 1.44 million compiles, Windows 11): this may be the
-CachyOS laptop's project, or the app running inside WSL.
+1.29 million attempts don't match the Discord figures (13.72 GB, 1.44 million compiles, Windows 11): the app runs inside
+WSL (the user confirmed), so the size difference is a different date or the CachyOS project: ask.
 
 ### The symptom
 
@@ -124,6 +124,50 @@ a worker pool's queue, the GUI's request handler) and who holds what it waits fo
 - if the dumps show nothing stuck (every thread idle, the GUI just slow), say so: the problem is then the time each
   request takes, and the profile shows where it goes.
 
+## What the py-spy record showed (2026-12-11)
+
+One `py-spy record --idle` from the reporter: py-spy 0.4.4, 497 s, the lock-up reproduced with the Deep permuter and
+agents running. The app ran inside WSL (Linux process ids), installed with `uv tool`.
+Retro's fork; line numbers below are the reporter's version, near `6ec9a72`. Thread timings assume each thread ran to
+the end of the recording. The recording was `--nonblocking`, so a sample can be slightly off.
+
+**The lock-up is a queue on the project lock, behind back-to-back saved-folder syncs.** In the main app process:
+
+- From about 250 s in to the end, about eight threads wait in `ProjectLock.acquire` (`app/project_lock.py:159`)
+  without a break: about 200 thread-seconds every 25 s. Before 250 s, almost none.
+- Who waits: `Progress._sync_checked` → `_sync_lock` (`app/progress.py:2362`, `:2343`), 1,292 thread-s; the judge's
+  `foreground_changed` (`app/progress.py:1734`, from `compile_and_diff`), 139 thread-s; `JudgeMixin._record`
+  (`app/engine/judging.py:488`), 89 thread-s. So agents' compiles queue behind the syncs too.
+- Who holds it: `Progress._sync`, run 169 times back to back from 250 s on (median 0.2 s, longest 16.5 s, 209 s of
+  the last 247 s). The lock is almost never free, so the queue never drains. No sync ran before 250 s.
+- Inside `_sync`: parsing the manifest's JSON again and again (`progress.py:2911`, `:2994`, `:2995`, `:2999`,
+  `_repair` :515, `_reconcile_renames` :818): about 75 of the 209 s. Rendering the saves (`saves.py` `_render`
+  :1015-1021): about 46 s. Writing the manifest's text (`saves.py:388`): 13 s. Reading the saved files
+  (`progress.py` `_read` :276, `_read_once` :337): about 15 s. SQL (`_apply_context` `saves.py:1436`,
+  `_remember_revision` `saves.py:567`): about 17 s.
+- What starts it isn't in the record: something at about 250 s (a match or an improvement, which marks the project
+  changed?) makes every caller's sync do real work instead of returning early.
+
+**The permuter worker process re-reads the project for every variant.** Its nine `background-permutation` threads
+and its maintenance threads spent about 2,000 thread-seconds inside SQLite reads (`Store._read_rows`, through one
+connection's `call_lock`, `payload_storage.py:130-137`): the project's whole symbol list (`app/project_reads.py:40`,
+`app/permuter_worker.py:679` `follow_symbol_edits`), the project's config (`app/engine/judging.py:57`
+`load_config`), the target's scope (`app/agent_tokens.py:796`, `candidate_scope.py:285`), the diagnostic scope
+(`judging.py:165`). And about 460 thread-seconds waiting for the writer gate shared by the processes
+(`writer_gate.py:48`), almost all to write each trial's bookkeeping (`app/trial_bookkeeping.py:194`, from
+`experiment_evidence.py:101` and `adaptive_repairs.py:130-135`).
+
+Not in this record: the reporter's second signature (a deep pass at 97% CPU for hours). The deep-proposal workers
+here mostly wait on their pipes.
+
+**What main shares.** The convoy's shape: main's `Core._project` also syncs on every project lookup
+(`app/engine/core.py:76`, `progress.sync(..., background=True)`), and `Progress.sync` takes the project's lock
+waiting as long as it takes (`app/progress.py:706`) before it checks whether anything changed. A sync that has real
+work holds every project lookup, compile and tool call of that project behind it. Main's `sync` returns early when
+the database and folder haven't changed (:719-734); under the Deep permuter and agents they change all the time.
+Main has none of the permuter worker's Retro-only code (`trial_bookkeeping`, `experiment_evidence`,
+`agent_tokens`, `candidate_scope`, the writer gate).
+
 ## n-delic's main: what grows, and what reads all of it
 
 These hold for n-delic's main whatever the reporter's dumps show, and a project with 1.4 million compiles would hit
@@ -198,8 +242,8 @@ goes through `_context` too: there are 63 calls in `src/`. So the whole app slow
    `EXPLAIN QUERY PLAN`. Only `idx_attempts_fn(function_id)` and `idx_attempts_agent_time` index it on main;
    Retro's fork added `(function_id, agent_id)` and `(function_id, score, id)` (its `store.py:190`, `:835`).
 4. **Ask the reporter which machine and version** their findings above come from (see that section).
-5. **Gate: stop and report** with the dumps' chain of waits (or, without dumps, main's measurements) before changing
-   anything. The user decides with you which of the fixes below go in, and whether a write-up for Retro's
+5. **Gate: stop and report** with main's measurements (the record above gives Retro's chain of waits) before
+   changing anything. The user decides with you which of the fixes below go in, and whether a write-up for Retro's
    maintainers is part of the deliverable.
 
 ## What to deliver
@@ -216,6 +260,12 @@ Brief 65 takes the header-lookup fix (`_context`, the other `context_versions` q
 `input_scope`) and #357's `synchronous=NORMAL` and `_renew` changes: don't repeat them here. What's left for this
 brief:
 
+- **A project lookup doesn't wait behind someone else's sync.** First reproduce the queue on main: a ROM project
+  with thousands of functions and a large manifest, the Deep permuter and two agents, and `py-spy dump` while it's
+  slow. If lookups queue in `Progress.sync` (`app/progress.py:706`) as they do in Retro's fork, a `background` sync
+  (the one `Core._project` makes, `app/engine/core.py:76`) could skip when another thread is already syncing that
+  project (`acquire(blocking=False)`), since that sync reads the folder for it too. Check every caller of
+  `_project` can live with a sync that's a moment behind; a forced sync (`force=True`) still waits.
 - **Queries on `attempts` use an index** where step 3 found one reading many rows (for example `(function_id,
   agent_id)` for `stall_status`), each with a comment giving its measured time before and after.
 - Whatever the reporter's dumps show waiting in code main shares with Retro's fork.
