@@ -69,17 +69,21 @@ directory:
 
 Make the work directory and clone the user's fork into it, as `decompdecomp/`:
 
-  | mkdir -p ~/tmp/decomp-PC/prs/{work}
-  | cd ~/tmp/decomp-PC/prs/{work}
-  | git clone git@github.com:risner/decompdecomp.git decompdecomp
-  | cd decompdecomp
-  | git remote add upstream https://github.com/n-delic/decompdecomp.git
-  | git fetch upstream
+```text
+| mkdir -p ~/tmp/decomp-PC/prs/{work}
+| cd ~/tmp/decomp-PC/prs/{work}
+| git clone git@github.com:risner/decompdecomp.git decompdecomp
+| cd decompdecomp
+| git remote add upstream https://github.com/n-delic/decompdecomp.git
+| git fetch upstream
+```
 
 The branch starts from `upstream/main`. If the fork's `main` is behind `upstream/main`, bring it up to date (this only
 moves `main` forward; if it can't, the fork has commits of its own: stop and ask):
 
-  | git merge --ff-only upstream/main
+```text
+| git merge --ff-only upstream/main
+```
 
 A brief can name another base instead (for example "on top of PR #NNN" for a stacked PR). Then the brief, or the chat,
 gives the commands for that base.
@@ -90,71 +94,76 @@ The branch is named `<type>/<short-name>`: the type is one of `feat`, `fix`, `re
 `build`, `chore`, `revert`, and the short name is lowercase kebab-case (`fix/ps2-long-symbol-names`).
 `.github/workflows/branch-name.yml` fails a PR from any other branch name, and `labels.yml` labels the PR by its type.
 
-  | git switch -c <type>/<short-name>
+```text
+| git switch -c <type>/<short-name>
+```
 
 Apply the diff from the prepare stage (it is already in the work directory):
 
-  | git apply ../{work}.diff
+```text
+| git apply ../{work}.diff
+```
 
 ### Checks
 
 A brief that changes only documentation, Markdown or `.github/` files skips these: no `uv sync`, ruff or pytest, and
-`PR.md`'s Testing section says no code changed. Every other brief runs them.
+`PR.md`'s Tests section says no code changed. Every other brief runs them.
 
 Needs Python 3.12; `uv python install 3.12` if missing.
 
-  | uv sync
+```text
+| uv sync
+```
 
 ruff checks the code for errors and style. AGENTS.md ("Conventions") says CI runs it on `src`, `tests` and
 `projects`, so run the same command:
 
-  | uv run ruff check src tests projects
+```text
+| uv run ruff check src tests projects
+```
 
 Use the tests for the code you changed. For example, PC work uses `tests/test_pc.py`, whose helpers `_tiny_exe(code)`,
 `_row(start, end)` and `TEXT = 0x401000` build small 32-bit programs and `_tiny_exe64` the 64-bit one. Run the relevant
 tests first (they fail faster), then all of them:
 
-  | script ../small.log uv run pytest -q -rsfE {tests relevant to the altered code}
-  | script ../full.log uv run pytest -q -rsfE
+```text
+| script ../small.log uv run pytest -q -rsfE {tests relevant to the altered code}
+| script ../full.log uv run pytest -q -rsfE
+```
 
 No test should fail. Investigate any failure and resolve it; if you can't, stop and ask the user.
 
 ### Commit, push and the pull request (the user's commands)
 
-  # Add all modified tracked files (files already in the repo that you changed):
-  : git add -u
-  # Only if the diff creates new (untracked) files:
-  : git add {new files}
-  : git commit -F ../COMMIT.txt
-  # Only if `git merge --ff-only upstream/main` moved main, bring the fork's main up to date:
-  : git push origin main
-  : git push -u origin <type>/<short-name>
-  : gh pr create --repo n-delic/decompdecomp --base main --head risner:<type>/<short-name> --title "{title}" --body-file ../PR.md
+```text
+# Add all modified tracked files (files already in the repo that you changed):
+: git add -u
+# Only if the diff creates new (untracked) files:
+: git add {new files}
+: git commit -F ../COMMIT.txt
+# Only if `git merge --ff-only upstream/main` moved main, bring the fork's main up to date:
+: git push origin main
+: git push -u origin <type>/<short-name>
+: gh pr create --repo n-delic/decompdecomp --base main --head risner:<type>/<short-name> --title "{title}" --body-file ../PR.md
+```
 
 Choose a title that says what the PR does for users. Special circumstances, such as a PR stacked on another, may
 change these commands; the brief or the chat says how.
 
 ### The pull request
 
-`PR.md` is plain Markdown with at least these sections; add more where they help:
+`PR.md` follows the repo's pull request template, `.github/pull_request_template.md` in the clone (CONTRIBUTING.md,
+"Pull requests"). `gh pr create --body-file` sends `PR.md` as it is, without the template, so write its sections
+yourself:
 
-```markdown
-## Description
+- **What it fixes or adds:** what users get, and what was wrong before. Then the issue, if there is one ("Fixes #NNN").
+- **What changed:** each change and why, with its files (file:line where it helps).
+- **Tests:** the tests added or changed, whether they fail without this change, and the commands run with their
+  results (from `small.log` and `full.log`).
+- **Not in this PR:** related problems left for later, and questions for review. Leave it out if there are none.
 
-What this PR changes, and why.
-
-## Changes
-
-- One item per change.
-
-## Testing
-
-How you tested it, with the results of the test runs.
-
-## Related Issues
-
-Fixes #NNN, or the issues and PRs it relates to.
-```
+Read the template itself for what each section asks; leave its `<!-- -->` comments out of `PR.md`. The PR's title
+becomes the commit's subject when it's squash-merged, so it's one sentence of what users get.
 
 ### Attribution
 

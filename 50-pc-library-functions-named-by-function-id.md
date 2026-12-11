@@ -131,7 +131,7 @@ counted in progress.
 - The rebuild check stays identical after the set-aside (the demo's `check_code`, with one row marked by hand).
 - Reimport keeps a name the user gave (`rename_symbol`) over a Function ID name.
 
-The Java change can only be checked with Ghidra. Check it by hand on a game, and say so in `PR.md`'s Testing
+The Java change can only be checked with Ghidra. Check it by hand on a game, and say so in `PR.md`'s Tests
 section with the numbers from that run.
 
 Commands: as 00-README.md, with `tests/test_pc.py` (and `tests/test_xdklib.py` if the Xbox path is touched) as the
