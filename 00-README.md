@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 8, 2026. A brief that became a PR has the PR's number in its file name. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
+Status is as of December 10, 2026. A brief that became a PR has the PR's number in its file name. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -181,6 +181,8 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 |---|---|---|---|
 | 19-compiler-folder-with-no-version-hides-the-next.md | a compiler folder whose c2.dll has no version hides a whole one beside it (2015's bin/x86_amd64, 2017's Hostx86/x64 and Hostx64/x86) | high | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
+| 50-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names and set them aside (from study 39) | medium | not started |
+| 51-pc-library-functions-matched-from-own-visual-cpp.md | a PC game's library functions found byte for byte in the libraries of the Visual C++ that built it, like the Xbox's XDK matching (from study 39; stacked on 50) | medium | not started |
 | 42-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; the Xbox's LTCG harness could start it (ROADMAP item E) | medium | not started |
 | 32-xbox-ltcg-wine-preflight.md | an Xbox game built with link-time code generation needs wine, and nothing says so before an agent's harness build fails | low-medium | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
@@ -188,7 +190,6 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
 | 41-visual-cpp-2012-to-2022-phase-d.md | study: games of Visual C++ 2012, 2013, 2015 and 2019+ build with their own compiler, one generation per PR (ROADMAP item D) | low | not started |
 | 34-pack-compiler-names-by-product.md | the downloadable packs' compilers are named by version ("Visual C++ 9.0 SP1"), a game's by product ("Visual C++ 2008 SP1") | low (wording) | not started |
-| 39-library-functions-named-by-ghidra-function-id.md | study: library functions named and set aside, starting from Ghidra's Function ID, for every console | feature study | not started |
 | 40-ida-users-own-copy-names.md | study: names and library functions from the user's own IDA, read from a file IDA writes | feature study | not started |
 | 43-64-bit-pc-games-what-is-left.md | study: 64-bit PC games' four gaps (FH4 funclets, exact drafts, real PDBs, cold parts; ROADMAP item F) | feature study | not started |
 | 44-visual-cpp-2005-to-2010-what-is-left.md | study: 2005-2010's EH stubs, wibo's linker support, the pack on Windows | feature study | not started |
@@ -199,41 +200,44 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
 | 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
 | 48-visual-cpp-2017-native-on-macos-with-daisy.md | study: Visual C++ 2017's 64-bit compiler (14.16-x64) converted by DAISY into a native arm64 Mac compiler in a pack's HostMacArm64 folder; proven against wine on a real PC project's objects | feature study | not started |
+| 49-wibo-compilers-native-on-macos-with-daisy.md | study: Visual C++ 6.0 to 2010's 32-bit compilers converted by DAISY's 32-bit route into native arm64 Mac programs, compared with wibo for identical objects and speed (Rosetta 2 goes away after macOS 27); depends on study 48 | feature study | not started |
+| 52-zword-beside-ghidra.md | study (issue #391): Zword beside Ghidra, not replacing it: a second draft scored by decompdecomp's own diff, a cross-check of function discovery, and agent questions (with brief 46) | feature study | not started |
 
 ## Open, pending and draft
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 21-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
-| 05-PR363-file-ranges-noncontiguous.md | a debug-info file's range runs first-to-last, over other files | medium | PR #363 open |
+| 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
 | 07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium | PR #382 open |
-| 08-PR372-cxx-import-names.md | decorated C++ imports become `<dll>_<index>` | low-medium | PR #372 open |
-| 14-PR381-github-actions-node24-upgrade.md | labels.yml warns about Node.js 20 deprecation from actions/github-script@v7 | low | PR #381 open |
-| 15-PR380-own-visual-cpp-names-by-product.md | a user's own Visual C++ copy is named by its compiler's file version ("14.0.50727.42"), not "Visual C++ 2005" | low (wording) | PR #380 open |
-| 20-PR370-programs-cache-ignores-dll-changes.md | the parsed-programs cache (`_PROGRAMS`) is keyed on the .exe and functions.json only, so a changed DLL isn't re-read | low | PR #370 open |
-| 23-PR362-helper-stderr-race.md | a helper's stderr is read after its exit is handled, so "isn't signed in" can be missed (flaky test_agents under load) | low | PR #362 open |
-| 24-PR378-ltcg-harness-compiles-skip-runner-and-dll-folders.md | LTCG harness compiles ignore the file's runner and its compiler's DLL folders | low | PR #378 open |
-| 38-PR388-pull-request-template.md | study and PR: a pull request template (`.github/pull_request_template.md`) from the merged PRs since #300 | low (process) | PR #388 open |
-| 29-PR376-ui-spent-amount-confusion.md | UI shows a "$14 spent * $0.72 per match" figure that looks like a real credit-card charge | low (wording) | PR #376 open |
-| 36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | PR #386 open |
 
 ## Complete
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | ✅01-PR345-names-py-nested-symbols.md | names.py renames EH funclets, EH tables and local statics to the function's name | high | done |
-| ✅02-PR346-split-file-drops-flags.md | split_file copies the file's compiler but not its flags (/Oy-) | high | done|
+| ✅02-PR346-split-file-drops-flags.md | split_file copies the file's compiler but not its flags (/Oy-) | high | done |
 | ✅31-PR369-github-actions-pull-request-target.md | Github Security change on pull_request_target | high | done |
 | ✅03-PR371-own-wine-compiler-preflight.md | a user's own Visual C++ that runs through wine skips the wine check and prefix setup | medium | done |
 | ✅04-PR350-debug-units-case-collision.md | debug-info source names that differ only in case collide on macOS/Windows | medium | done |
+| ✅05-PR363-file-ranges-noncontiguous.md | a debug-info file's range runs first-to-last, over other files | medium | done |
 | ✅06-PR364-base-relocations.md | numbers in the image range become relocations; base relocations are never read | medium | done |
 | ✅11-PR365-reanalyse-needs-every-source.md | one agent source that doesn't compile blocks every reanalysis of a PC project (`ninja prepare` runs without `-k`) | medium | done |
 | ✅18-PR351-x64-pdb-never-found.md | a 64-bit game's CodeView record is read from the wrong data directory, so its own .pdb is left out as "another build" | medium | done |
+| ✅08-PR372-cxx-import-names.md | decorated C++ imports become `<dll>_<index>` | low-medium | done |
 | ✅09-PR356-small-items.md | four small items (kits/visualcpp.py, read_data, docstrings) | low | done |
 | ✅10-PR344-setup-x64-missing-amend-281.md | Setup says when a copy has no 64-bit compiler (issue #278; done as its own PR after #281 merged) | low | done |
 | ✅13-PR353-truncated-program-crashes-reader.md | a program whose headers run past the end of the file gets a Python `struct.error` instead of a ForkError | low | done |
+| ✅14-PR381-github-actions-node24-upgrade.md | labels.yml warns about Node.js 20 deprecation from actions/github-script@v7 | low | done |
+| ✅20-PR370-programs-cache-ignores-dll-changes.md | the parsed-programs cache (`_PROGRAMS`) is keyed on the .exe and functions.json only, so a changed DLL isn't re-read | low | done |
 | ✅22-PR375-log-driver-none-linux-runner.md | the macOS Linux runner's docker keeps a log of every compile's output | low | done |
+| ✅23-PR362-helper-stderr-race.md | a helper's stderr is read after its exit is handled, so "isn't signed in" can be missed (flaky test_agents under load) | low | done |
+| ✅24-PR378-ltcg-harness-compiles-skip-runner-and-dll-folders.md | LTCG harness compiles ignore the file's runner and its compiler's DLL folders | low | done |
+| ✅15-PR380-own-visual-cpp-names-by-product.md | a user's own Visual C++ copy is named by its compiler's file version ("14.0.50727.42"), not "Visual C++ 2005" | low (wording) | done |
 | ✅16-PR355-pc-project-header-says-codewarrior.md | a PC project's header chip says "CodeWarrior MSVC/14.16" | low (wording, but wrong) | done |
+| ✅29-PR376-ui-spent-amount-confusion.md | UI shows a "$14 spent * $0.72 per match" figure that looks like a real credit-card charge | low (wording) | done |
+| ✅38-PR388-pull-request-template.md | study and PR: a pull request template (`.github/pull_request_template.md`) from the merged PRs since #300 | low (process) | done |
 | ✅12-PR354-pc-tests-depend-on-order.md | two PC demo tests pass only after the tests before them (the module-scoped `pc` fixture) | low (tests only) | done |
 | ✅26-PR368-tests-fail-on-arm-linux.md | the demo tests (test_network, test_unit_headers) and a demo-prerequisites test fail instead of skipping on ARM Linux, which decompdecomp doesn't support | low (tests only) | done |
 | ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails instead of skipping where the system's PyGObject is built for another Python (Ubuntu 22.04, Debian 12) | low (tests only) | done |
+| ✅36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | done |
+| 39-library-functions-named-by-ghidra-function-id.md | study: library functions named and set aside, starting from Ghidra's Function ID, for every console | feature study | study done: became briefs 50 and 51 |
