@@ -29,7 +29,7 @@ was header and open-source code compiled into the programs (see "Before you star
 2. Read study 39's "Programs with the runtime linked in". On five programs checked against their maps, Function ID
    never matched code the author wrote, and no name was for another function's code. What it matched outside the
    runtime was header code (STL templates, UCRT's inline functions) and open-source code (zlib) compiled into the
-   program's own objects. Ask the user which of those to set aside (step 3).
+   program's own objects. Which of those to set aside is this brief's to decide, from more evidence (step 3).
 
 ## Where things are
 
@@ -68,19 +68,31 @@ was header and open-source code compiled into the programs (see "Before you star
    for `func_<address>` yet, add one. Use the same dedup as debug names (`debuginfo._key`), so two `CFoo::Get`
    overloads don't share one. Debug information and exports come first and always win. Do it for the .exe and, with
    `module_rows` carrying the two fields, the DLLs.
-3. **`create` sets it aside.** Write `config/<version>/set_aside.json` as
+3. **`create` sets it aside: decide which matches, with more evidence first.** Study 39 left this open. Write
+   `config/<version>/set_aside.json` as
    `{"functions": {"0x00401A20": "library code: CFoo::Get (Visual Studio 2003 Release), as Ghidra's Function ID matches it"}}`
-   for the rows with `"library"` the user chose, using the plain name in the reason (the decorated one when there is
-   none). The choices, from study 39's data:
-   - **every match.** Header and open-source code counts as library code: the game's authors didn't write it. Simplest,
-     and it matches what the study measured: no match was the authors' code;
+   for the rows the decision picks, with the plain name in the reason (the decorated one when there is none). The
+   choices:
+   - **every match.** Header and open-source code counts as library code: the game's authors didn't write it;
    - **every match but templates** (a decorated name starting `??$`, or with `?$` in its scopes:
      `std::vector<Foo>::push_back`). Templates are instantiated by the game's own compile, so they can match with the
-     game's compiler and stay in progress. This doesn't catch inline functions that aren't templates (UCRT's
-     `_vfprintf_l`, `ios_base`'s destructor) or zlib: there is no way to tell those from linked library code by their
-     bytes;
+     game's compiler and stay in progress. Inline functions that aren't templates (UCRT's `_vfprintf_l`, `ios_base`'s
+     destructor) and zlib can't be told from linked library code by their bytes, so they are still set aside;
    - **names only**, nothing set aside, until brief 51's exact matches decide.
-   Whichever is chosen, a wrong set-aside must be easy to give back (step 6).
+
+   Before choosing, gather what study 39 couldn't, with its kit (`measure_fid.py`, `build_objects.py`, `src/`):
+   - **a real game with its debug information.** Study 39's programs are small and mostly runtime. Ask the user for
+     any game they own with its `.pdb` or `.map` (a demo, a beta, a debug build). The `FALSE` lines are the number
+     that matters: matches on the authors' own code;
+   - **Visual C++ 6.0, 7.0 and 7.1,** which study 39 couldn't link with a runtime (the packs have no C runtime
+     libraries): from a user's own copy, if they have one;
+   - **how agents fare with header code.** In a test project, do agents match the STL and inline functions Function
+     ID found, and how many compiles does it take? If they match them cheaply, setting them aside saves little.
+   - **what a game holds.** Count, for test games A and B (the user's projects), the matches by kind (templates,
+     other C++, C) and by place (in the run of runtime functions at the end, or among the game's own).
+
+   Then recommend one choice in `PR.md`, with those numbers, and ask the user before the PR is opened. Name every
+   match whichever is chosen: names were never wrong in study 39. A wrong set-aside must be easy to give back (step 6).
 4. **The rebuild check stays identical.** Set-aside functions build from their delinked objects, like any function
    without matching C. `check_code`'s result must not change. A test should show it.
 5. **Projects made before** get it by Reimport (`reimport`, `consoles/pc/__init__.py:297`), which runs Ghidra again.
