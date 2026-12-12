@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 11, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
+Status is as of December 12, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -189,18 +189,14 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 67-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | not started |
-| 61-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`, which built the SDK's sound engine) can't be picked: main's toolchains.toml has only `[agbcc]` (reporter's brief; Retro's fork has more) | high | not started |
 | 62-import-extent-defects.md | GBA functions imported with wrong extents (a start on a literal-pool word, an end before the function's own pool, a prologue stub with its body unlisted); the reporter's repairs gave +243 matches. Check against main's splitter, which already takes the pool (`split.py:206`, #297) | high | deferred: RetroReversing's fork; adapt to main first |
 | 60-adding-missing-functions.md | GBA functions the import missed, added by editing the database with the app closed (reporter's procedure, 282 added); main's `split_function` can already add one outside a function (`app/engine/editing.py:39-48`, `function_at`) | high | deferred: RetroReversing's fork; adapt to main first |
 | 63-database-reads-and-syncs-for-busy-projects.md | busy projects: `_context` reads every old header version to pick the latest (after Retro's #581, with its author as co-author), the Deep permuter hashes the header three times a variant and commits once a variant, and every commit waits for the drive (`synchronous` and `_renew` from #357, which stacks on this) | medium | not started |
 | 65-migrate-a-retro-save-to-main.md | a RetroReversing save can't be opened in n-delic's decompdecomp (format 2/3), and a restore drops saved functions that fall in gaps: a one-off converter, and restore adds them (after 61; for 59's reporter) | medium | not started |
-| 66-agbcc-upstream-macos-release.md | pret/agbcc's CI builds agbcc on a Mac but publishes only the Linux archive: publish a macOS one too (a PR to pret, not decompdecomp; its merge rebuilds the Linux archive decompdecomp pins) | medium | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
 | 59-app-freeze-db-bottleneck.md | the app freezes from a database bottleneck on a heavily used ROM project (1.3-1.4 million compiles, 7-14 GB; reported on RetroReversing's fork, GBA): the reporter's lock-stall and deep-pass signatures, py-spy dumps, then main's header and attempt queries that read the whole table | medium | not started: py-spy record in (a queue on the project lock behind back-to-back syncs); reproduce on main next |
 | 64-tool-constraints.md | tools agents keep hitting on GBA: phase capture is native-GCC only, `asm` is refused, boundary repairs are MIPS-only; and three Retro-only bugs (an exact match stuck behind a best of 0, a `result['choices']` race, a repair family's `str.index`) | medium | deferred: RetroReversing's fork; adapt to main first |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs keep only `Bin` and `Include`, so no pack compiler has its static runtime, MFC or ATL libraries; 51 matches against them and 50's checks build test programs with them (from study 39) | medium | not started |
-| 50-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | a PC game's library functions found byte for byte in the libraries of the Visual C++ that built it, like the Xbox's XDK matching (from study 39; stacked on 50, and needs 53's libraries) | medium | not started |
 | 42-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; the Xbox's LTCG harness could start it (ROADMAP item E) | medium | not started |
 | 55-later-doesnt-stop-an-automatic-update.md | with "Install updates by itself" on, "Later" only hides the question: the background check installs the update anyway (from #316) | low-medium | not started |
@@ -232,7 +228,11 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
+| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open |
+| 61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`, which built the SDK's sound engine) can't be picked: main's toolchains.toml has only `[agbcc]` (reporter's brief; Retro's fork has more) | high | PR #395 open |
 | 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
+| 50-PR394-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | PR #394 open |
+| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc's CI builds agbcc on a Mac but publishes only the Linux archive: publish a macOS one too (a PR to pret, not decompdecomp; its merge rebuilds the Linux archive decompdecomp pins) | medium | pret/agbcc PR #94 open |
 | 07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium | PR #382 open |
 
 ## Complete
