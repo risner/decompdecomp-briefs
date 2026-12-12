@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 12, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, and the complete ones.
+Status is as of December 12, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, the complete ones, and PRs that had no brief.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -266,3 +266,10 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 | ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails instead of skipping where the system's PyGObject is built for another Python (Ubuntu 22.04, Debian 12) | low (tests only) | done |
 | ✅36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | done |
 | ✅39-library-functions-named-by-ghidra-function-id.md | study: library functions named and set aside, starting from Ghidra's Function ID, for every console | feature study | study done: became briefs 50, 51 and 53 |
+
+## Other PRs (no brief)
+
+| PR | What it does | Status |
+|---|---|---|
+| #389 | a big game is read where it is on Windows only, in WebView2; follow-ups to #216 (#154) | merged |
+| #392 | a batch of recipes counts against the claim after letting go of its build locks | open |
