@@ -48,7 +48,7 @@ a 512 KB header (a 525 MB table), and growing with the table.
    (`app/deep_permuter.py:90`) reads the claim first and writes only when it's more than `RENEW_SLACK` (60 s) short of
    the hold the search wants. Leave out #357's `WorkDirProblem` handling: that's the RAM disk's.
 
-Get #357's parts with `git show` on its branch (`perf/compiles-spare-the-ssd`, head `5675fe5`) for `store.py`,
+Get #357's parts with `git show` on its branch (`perf/compiles-spare-the-ssd`, head `4c46d18`) for `store.py`,
 `app/deep_permuter.py` and their tests; don't retype them.
 
 Not in this PR: anything about the compile folder or RAM disk (brief 21); indexes on `attempts` and pruning old

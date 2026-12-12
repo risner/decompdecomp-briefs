@@ -152,7 +152,7 @@ ROADMAP.
 - PR #357 is a draft. Its branch has three commits of its own on top of `906f7bc` and #352's `f109395`:
   - `8414404` the first version (ROM mode);
   - `379c55f` v4 plus two external reviews;
-  - `5675fe5` "Extend ram disk writes to projects": fix-21-7 (the PS2 WSL default and PROJECT mode,
+  - `4c46d18` "Extend ram disk writes to projects": fix-21-7 (the PS2 WSL default and PROJECT mode,
     `forks/memory.py`, ninja's `builddir`).
 - It's no longer stacked: #352 merged on 2026-12-03 (squashed, as `a815ad8`). So did brief 23's fix for the
   `agents.py` race (#362, 2026-12-10), the one failure in the macOS full run.
