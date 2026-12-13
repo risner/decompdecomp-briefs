@@ -35,6 +35,9 @@ these problems, which this rework fixes:
 7. **No smoke test** of the built compiler, where the PS1 recipe compiles a file after building (`:952`).
 8. **Changes `PR.md` doesn't explain**: the Intel runner's `llvm@18` in `check.yml:53-65`, the new `arm-gnu`
    14.2.rel1 part for Intel Macs (`toolchains.toml:1006-1009`), and the `getattr` in `tests/test_kits.py:532`.
+   The `llvm@18` change is now superseded: PR #399 (`2b868dd`, "macOS Intel checks run their tests again instead of
+   building LLVM for hours") fixes the same failing job for every PR by running the "Demo linker and object tools"
+   step only on ARM64 runners.
 
 What stays from #397, checked in the review: the pinned source (`toolchains.toml:976-982`, pret `da598c1`, its
 sha256 confirmed by a real install), downloads through truststore (`_tls`, `toolchains.py:388`; macOS's
@@ -72,9 +75,11 @@ and the export assembles and links with it. Apple's `as` and `cpp` are not the G
 7. **#395's `[old_agbcc]` `source`** (`toolchains.toml:989` at `a9402bb`) still says "pret/agbcc release (2023-09-03)": correct it to 2026-01-20, as #397
    did for `[agbcc]`.
 8. **The CI and test leftovers**:
-   - `check.yml:53-65` (Intel runner's `llvm@18`): find out whether #397's CI needs it. If not, it goes in its own
-     `ci/` PR (README, "Other PRs (no brief)"), because it fixes main's CI for everyone. If it does, keep it and say
-     why in `PR.md`. Ask the user which.
+   - `check.yml:53-65` (Intel runner's `llvm@18`): **drop it**, and leave `check.yml`'s "Demo linker and object
+     tools" step as main has it. #399 fixes that job for every PR. Until #399 is merged,
+     `check / macos (macos-15-intel)` fails on every PR, this one included (it runs for about 5 hours, then fails):
+     don't fix it here and don't count it as this PR's failure. Every other check must pass. If #399 has merged by the
+     time you prepare the diff, the user rebases onto it (see "Where the work happens").
    - The Intel `arm-gnu` 14.2.rel1 part: keep it, and ask the user to install it on their Intel Mac
      (`toolchains.install('arm-gnu')`), since its sha256 can't be checked from the agent's workspace.
    - `tests/test_kits.py:532`: find out why the `getattr` was needed. If the rework makes it unnecessary, drop it;
@@ -98,7 +103,7 @@ stacked on #395, so the README's clone steps change:
 ```
 
 The rebase is the user's (history-changing). #397 rebases onto #395 without conflicts (checked with `git merge-tree`
-on 2026-12-13). Prepare the diff on top of that rebased branch. The PR stays from `risner:feat/agbcc-built-on-macos`
+on 2026-12-13). Dropping #397's `llvm@18` lines also keeps it from conflicting with #399, which changes the same step. Prepare the diff on top of that rebased branch. The PR stays from `risner:feat/agbcc-built-on-macos`
 into `n-delic:main`; until #395 merges it shows #395's commit too, so `PR.md` says "Stacked on #395" at its top.
 
 ## Tests
@@ -143,6 +148,7 @@ says what users get, its body why: the build gives the same code as pret's Linux
 
 - `agbcc_arm`: brief 69 (pret's 64-bit `double` bug first, then making it selectable).
 - Brief 68's PR to pret: when it merges, a later PR pins the new source and drops the build-time `cse.c` edit.
+- `check / macos (macos-15-intel)` fails until #399 is merged; it fails on every open PR, not because of this one.
 - Downloading pret's macOS archive in place of the build, once brief 66 is merged.
 - The Linux download's pin can break: pret's deploy replaces `agbcc.tar.gz` on every push to master, so the sha256
   at `toolchains.toml:985` stops matching the next time pret merges anything (brief 66's PR and brief 68's
