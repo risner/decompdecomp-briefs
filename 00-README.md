@@ -191,6 +191,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 |---|---|---|---|
 | 62-import-extent-defects.md | GBA functions imported with wrong extents (a start on a literal-pool word, an end before the function's own pool, a prologue stub with its body unlisted); the reporter's repairs gave +243 matches. Check against main's splitter, which already takes the pool (`split.py:206`, #297) | high | deferred: RetroReversing's fork; adapt to main first |
 | 60-adding-missing-functions.md | GBA functions the import missed, added by editing the database with the app closed (reporter's procedure, 282 added); main's `split_function` can already add one outside a function (`app/engine/editing.py:39-48`, `function_at`) | high | deferred: RetroReversing's fork; adapt to main first |
+| 68-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang (every Mac: pret's CI, brief 66's archive, brief 67's build) gives different code from pret's GCC-built Linux release: a signed overflow at `gcc/cse.c:5491` (`get_number` in libc's dprintf.c, 1 of 250 files); find which output the games use from pret's decomps, then fix it in pret/agbcc | medium-high | not started: cause found in brief 66's round 3 |
 | 63-database-reads-and-syncs-for-busy-projects.md | busy projects: `_context` reads every old header version to pick the latest (after Retro's #581, with its author as co-author), the Deep permuter hashes the header three times a variant and commits once a variant, and every commit waits for the drive (`synchronous` and `_renew` from #357, which stacks on this) | medium | not started |
 | 65-migrate-a-retro-save-to-main.md | a RetroReversing save can't be opened in n-delic's decompdecomp (format 2/3), and a restore drops saved functions that fall in gaps: a one-off converter, and restore adds them (after 61; for 59's reporter) | medium | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
@@ -228,11 +229,11 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open |
+| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open; its Mac build has brief 68's difference |
 | 61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`, which built the SDK's sound engine) can't be picked: main's toolchains.toml has only `[agbcc]` (reporter's brief; Retro's fork has more) | high | PR #395 open |
 | 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
 | 50-PR394-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | PR #394 open |
-| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc's CI builds agbcc on a Mac but publishes only the Linux archive: publish a macOS one too (a PR to pret, not decompdecomp; its merge rebuilds the Linux archive decompdecomp pins) | medium | pret/agbcc PR #94 open |
+| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc's CI builds agbcc on a Mac but publishes only the Linux archive: publish a macOS one too (a PR to pret, not decompdecomp; its merge rebuilds the Linux archive decompdecomp pins) | medium | pret/agbcc PR #94 open; its update (round 3, `3b42178`) held for brief 68 |
 | 07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium | PR #382 open |
 
 ## Complete
