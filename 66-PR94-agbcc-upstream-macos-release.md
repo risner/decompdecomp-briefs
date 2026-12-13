@@ -5,6 +5,12 @@ README's clone, `uv sync`, ruff and pytest steps don't apply, and this brief giv
 and who-runs-what rules do apply. Line numbers here are at pret/agbcc `da598c1` (master on 2026-01-20, the newest
 commit as of 2026-12-11). Branch: `macos-release` (pret has no branch-name rule).
 
+## Status (2026-12-13)
+
+PR #94 is open. Its round 3 update (`3b42178`, `PR3.md`) is **held for brief 68**: every Mac build (clang) gives
+different code from the Linux release until pret fixes `gcc/cse.c`. `agbcc_arm`'s run-to-run `double` constants are
+brief 69, a separate pret bug that the Linux release has too.
+
 ## Why
 
 decompdecomp can't compile GBA code on a Mac: agbcc's only download is pret's Linux release

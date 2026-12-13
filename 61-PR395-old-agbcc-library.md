@@ -59,6 +59,14 @@ GBA projects make, where the sound object is compiled with the old compiler spec
 - Do not generalise the compiler choice to neighbours: most functions in the same address range are game code built
   with the default profile.
 
+## PR #395 and the other agbcc briefs (2026-12-13)
+
+- PR #395 (fork branch `feat/gba-old-agbcc`, `a9402bb`) adds `[old_agbcc]` as its own toolchain, from pret's Linux
+  release (`toolchains.toml:983-1000`), and the console's `old_agbcc` compiler. It's Linux (and WSL) only.
+- Brief 67 (PR #397) is **stacked on #395**: it gives `[old_agbcc]` a macOS build from pret's pinned source, with brief
+  68's fix, so `old_agbcc` works on a Mac too. #395 needs no change for that.
+- `agbcc_arm` stays out of #395 and #397: brief 69 (its run-to-run `double` bug in pret first).
+
 ## Correctness
 
 Do not assume anything in this brief is necessarily correct; independently verify these claims, question the

@@ -1,54 +1,153 @@
-# Fix 67: GBA games compile on a Mac: agbcc is built from pret's source there
+# Fix 67: GBA games compile on a Mac: agbcc and old_agbcc are built from pret's source there
 
-Severity: high. Read 00-README.md first for setup, tests and the deliverables. Line numbers here are at `19328fd`
-(1.0.11-alpha.3, main on 2026-12-10). Branch: `feat/agbcc-built-on-macos`.
+Severity: high. Read 00-README.md first for setup, tests and the deliverables. This brief is the **rework** of PR #397
+(fork branch `feat/agbcc-built-on-macos`, head `f674655`: commits `5818367` and `f674655`). Line numbers here are at
+`f674655` for #397, at `a9402bb` for PR #395 (brief 61, fork branch `feat/gba-old-agbcc`), and at `da598c1` for
+pret/agbcc. Branch: `feat/agbcc-built-on-macos`, **stacked on #395** (see "Where the work happens").
 
 ## Why
 
-On a Mac, a GBA project says "agbcc has no build for this computer yet. Pick another compiler in this project's
-Settings." and nothing compiles: no autopilot, permuter, Deep permuter, agents or export. agbcc's only download is
-pret's Linux release (`src/decompnet/toolchains.toml:963-979`, `platforms = ["linux-x86_64"]`, commented "the
-release has no macOS build"), and agbcc isn't marked `linux_vm = true`, so the Mac's Linux runner doesn't run it
-either (`src/decompnet/toolchains.py:105-108`, `via_vm`). The banner is `src/decompnet/app/static/js/project.js:375`,
-shown when `Toolchain.supported` is False (`toolchains.py:113-116`). Found in brief 63's live run.
+On a Mac, a GBA project says "agbcc has no build for this computer yet" and nothing compiles: agbcc's only download is
+pret's Linux release. #397 builds it from pret's pinned source at install time, like GCC 2.6.3 for PlayStation
+(`toolchains.toml:104-114` and `_build_psx_gcc_263`, `toolchains.py:800`). A review of #397 on 2026-12-13 found
+these problems, which this rework fixes:
 
-pret's agbcc builds on a Mac: their CI does it (`.github/workflows/build.yml:50-63` at pret/agbcc `da598c1`), and
-brief 66 asks them to publish that build. Until they do, decompdecomp builds it on the user's Mac at install time,
-as it already does for GCC 2.6.3 for PlayStation (`toolchains.toml:104-114`, `build = "psx-gcc-2.6.3"`;
-`toolchains.py:787`, `_build_psx_gcc_263`).
+1. **A Mac build gives different code from pret's Linux release** (brief 68): a signed overflow in `gcc/cse.c`
+   that GCC and clang compile differently. Every Mac build uses clang.
+2. **`old_agbcc` is in the wrong place.** #397 installs it in agbcc's folder (`bin/old_agbcc`). #395 makes
+   `[old_agbcc]` its own toolchain (`toolchains.toml:983-1000` at `a9402bb`), keeping only `bin/old_agbcc` and
+   `include/`, because a folder that also holds agbcc is read as agbcc's by `kits/owncompiler.py` (#395's comment at
+   `toolchains.toml:981-982`). On a Mac, #395's `[old_agbcc]` has no build at all.
+3. **`agbcc_arm` is built with hand-made host files and unpinned downloads** (`_build_agbcc`,
+   `toolchains.py:999-1062` and `:1128-1175`): its own `xm-aarch64.h`/`xm-x86_64.h`, `configure` changed by string
+   replacement that silently does nothing when the text isn't found, and `config.guess`/`config.sub` fetched from
+   gcc-mirror's `master` with no sha256, outside the fingerprint, and not through `_download`. Nothing in
+   decompdecomp can select `agbcc_arm`, and pret's own `agbcc_arm` puts garbage into some `double` constants on any
+   64-bit host (brief 69).
+4. **`libgcc.a` and `libc.a` are built and installed, and nothing uses them**: decompdecomp reads only agbcc's
+   `bin/` and `include/` (`toolchains.toml:975`; `consoles/gba/export_build.py`; `projects/demo-gba/build.py`).
+   They're the only reason for the build-time `arm-gnu` PATH and its `arm-none-eabi-ar` check.
+5. **Nine copies of the same `subprocess.run` and `ToolchainError` block** (`toolchains.py:1070-1270`): every error
+   says to install Xcode's tools even when the build itself failed, and the `clean` steps for libgcc and libc aren't
+   checked.
+6. **Imports inside the function**: `platform` (`:999`) and `urllib.request` (`:1128`) are already imported at the
+   top of the file.
+7. **No smoke test** of the built compiler, where the PS1 recipe compiles a file after building (`:952`).
+8. **Changes `PR.md` doesn't explain**: the Intel runner's `llvm@18` in `check.yml:53-65`, the new `arm-gnu`
+   14.2.rel1 part for Intel Macs (`toolchains.toml:1006-1009`), and the `getattr` in `tests/test_kits.py:532`.
 
-What was found while writing this brief (check each):
+What stays from #397, checked in the review: the pinned source (`toolchains.toml:976-982`, pret `da598c1`, its
+sha256 confirmed by a real install), downloads through truststore (`_tls`, `toolchains.py:388`; macOS's
+`/etc/ssl/cert.pem` lacks the root `developer.arm.com` uses), the header tree from `f674655`, the CI install step
+(`check.yml:75`), the docs lines, the corrected `source` date, and `test_agbcc_builds_natively_on_macs`
+(`tests/test_macos.py:289`).
 
-- decompdecomp uses only agbcc's `bin/agbcc`, `bin/old_agbcc`, `bin/agbcc_arm`, and `include/` (`toolchains.toml:971-975`): `lib/` (libgcc.a, libc.a) isn't used by the judge, the export (`consoles/gba/export_build.py`) or the demo (`projects/demo-gba/build.py`).
-- `make -C gcc -j1` in pret's source builds `agbcc` in about 10 seconds, with no ARM binutils. `-j2` fails (a race on the generated `genrtl.h`), which is why pret's `build.sh` uses `-j1` (`da598c1`, "Avoid multithreaded make").
-- The headers come from the source tree: pret's `install.sh` copies `libc/include` and `ginclude/*` into `include/`.
-- Built from source on Linux at `da598c1`, agbcc gave byte-identical assembly to pret's released binary for a test file. Brief 63's live run did the same comparison on the user's Mac (`~/tmp/decomp-PC/prs/63-database-reads-and-syncs-for-busy-projects/agbcc-check-macos.s` against `agbcc-check-linux.s`): ask the user for the result.
+`arm-gnu` stays required: agbcc's compile command runs its `cpp` and `as` at every compile (`toolchains.toml:975`),
+and the export assembles and links with it. Apple's `as` and `cpp` are not the GNU tools pret's builds use.
 
 ## What the PR does
 
-1. **A macOS part for `[agbcc]`** (`toolchains.toml:963-979`), like `gcc-2.6.3-psx`'s (`toolchains.toml:104-114`): `platforms = ["macos-arm64", "macos-x86_64"]`, `url` = pret/agbcc's source at a pinned commit (`https://codeload.github.com/pret/agbcc/tar.gz/<commit>`, the same form as `patches_url` at `toolchains.toml:109`), its `sha256`, and `build = "agbcc"`. Pin `da598c1d918402c42c0c0d7128ba14567f3175e9`, the commit pret's current `agbcc.tar.gz` was built from (its files are dated 2026-01-20; the `release` tag itself still names `bfa92a1`). Correct `source = "pret/agbcc release (2023-09-03)"` (`toolchains.toml:969`) while there: the download it pins was built on 2026-01-20.
+1. **Brief 68's fix 1, applied at build time.** In the extracted source, `gcc/cse.c:5488-5493`: remove the line
+   `&& - INTVAL (const_arg1) >= 0` and replace `rtx new_const = GEN_INT (- INTVAL (const_arg1));` with
+   `rtx new_const = GEN_INT ((HOST_WIDE_INT) (0U - (unsigned int) INTVAL (const_arg1)));`. Both texts must be found
+   exactly once, or the build stops with an error saying the pinned source changed. A comment says why, and that it
+   goes away when pret merges brief 68's PR and the source is pinned again. Verified on 2026-12-13 on Linux with
+   clang 18: without the fix, clang-built `agbcc` and `old_agbcc` both differ from pret's release on libc's
+   `dprintf.c` (`-O2 -fno-builtin`); with it, both are byte-identical.
+2. **One build per toolchain.** The macOS part of `[agbcc]` builds only `agbcc` (`make -C gcc -j1`). Add a macOS part
+   to #395's `[old_agbcc]` with the same `url` and `sha256` that builds only `old_agbcc` (`make -C gcc old -j1`). Give
+   each part a key naming its program (for example `program = "agbcc"` / `"old_agbcc"`), so one `_build_agbcc` does
+   both. Each installs its program as `bin/<program>`, and `include/` as now (`libc/include`'s whole tree and
+   `ginclude/*`). Check that both toolchains share the one download (#395: "the archive is kept by name").
+3. **Drop `agbcc_arm`, `libgcc.a` and `libc.a`**, with everything only they need: the `xm-*.h` files, the
+   `configure` edits, the `config.guess`/`config.sub` downloads, and the `arm-gnu` PATH and its check.
+4. **One helper for the `make` steps**, for example `_make(args, what, timeout, cwd, env)`: it runs `limits.capped`,
+   raises a `ToolchainError` naming the step and ending with make's output, and keeps the Xcode advice for an
+   `OSError` (the tools missing).
+5. **A smoke test**: compile a small C file with each built program (`-O2`, as the PS1 recipe does at `:952`) and
+   stop with an error if no assembly comes out.
+6. **Bump `build_version`** (`toolchains.toml:982`) to 3, so installs from earlier versions of #397 (with
+   `old_agbcc`, `agbcc_arm` and `lib/` in agbcc's folder) are installed again. Check that the reinstall leaves no old
+   files in the folder: an `old_agbcc` left beside `agbcc` is exactly what #395's comment warns about.
+7. **#395's `[old_agbcc]` `source`** (`toolchains.toml:989` at `a9402bb`) still says "pret/agbcc release (2023-09-03)": correct it to 2026-01-20, as #397
+   did for `[agbcc]`.
+8. **The CI and test leftovers**:
+   - `check.yml:53-65` (Intel runner's `llvm@18`): find out whether #397's CI needs it. If not, it goes in its own
+     `ci/` PR (README, "Other PRs (no brief)"), because it fixes main's CI for everyone. If it does, keep it and say
+     why in `PR.md`. Ask the user which.
+   - The Intel `arm-gnu` 14.2.rel1 part: keep it, and ask the user to install it on their Intel Mac
+     (`toolchains.install('arm-gnu')`), since its sha256 can't be checked from the agent's workspace.
+   - `tests/test_kits.py:532`: find out why the `getattr` was needed. If the rework makes it unnecessary, drop it;
+     if not, say why in `PR.md`.
 
-2. **`_build_agbcc(archive, dest, part, log)`** in `toolchains.py`, beside `_build_psx_gcc_263` (`:787`), called from the `build` dispatch (`:655-660`). It needs only Xcode's clang and make (the same check and message as `:793-797`). It extracts the source into a temporary folder and runs, with `-j1`:
-   - `make -C gcc old` (then moves `gcc/old_agbcc` out)
-   - `make -C gcc clean`
-   - `make -C gcc` (`gcc/agbcc`)
-   - **Build agbcc_arm**: configure `gcc_arm/` with `--target=arm-elf --host=<this mac>` and `make cc1`. There is a PR 94 on upstream pret that is using Homebrew's `arm-none-eabi-gcc`. How do we compile this inside decompdecomp and comply with the various documents for this?
+## Where the work happens
 
-   It installs `bin/agbcc`, `bin/old_agbcc`, `bin/agbcc_arm`, and `include/` from `libc/include` and `ginclude/*` as `install.sh` does. A failed build raises a ToolchainError with the end of make's output.
+The work directory is `~/tmp/decomp-PC/prs/67-PR397-gba-agbcc-built-on-macos`. This is a rework of an existing PR,
+stacked on #395, so the README's clone steps change:
 
-3. **CI installs it on the Macs**, so the GBA demo's tests run there: add `agbcc`, `arm-gnu` and `luvdis` (the console's `demo_tools`, `consoles/gba/__init__.py:53`) to the macOS job's install list (`.github/workflows/check.yml:63-66`).
+```text
+| mkdir -p ~/tmp/decomp-PC/prs/67-PR397-gba-agbcc-built-on-macos
+| cd ~/tmp/decomp-PC/prs/67-PR397-gba-agbcc-built-on-macos
+| git clone git@github.com:risner/decompdecomp.git decompdecomp
+| cd decompdecomp
+| git remote add upstream https://github.com/n-delic/decompdecomp.git
+| git fetch upstream
+| git switch feat/agbcc-built-on-macos
+: git rebase origin/feat/gba-old-agbcc
+| git apply ../67-PR397-gba-agbcc-built-on-macos.diff
+```
 
-4. **Docs**: wherever GBA is listed with its platforms or setup (README.md:124, docs/GUIDE.md:208, ROADMAP.md's "Game Boy Advance from your own copy" at :747-768). We need to make sure these comply with the decompdecomp guidelines. Can we simply ask the user to run `brew install arm-none-eabi-binutils` to get those and use them for this?
+The rebase is the user's (history-changing). #397 rebases onto #395 without conflicts (checked with `git merge-tree`
+on 2026-12-13). Prepare the diff on top of that rebased branch. The PR stays from `risner:feat/agbcc-built-on-macos`
+into `n-delic:main`; until #395 merges it shows #395's commit too, so `PR.md` says "Stacked on #395" at its top.
 
 ## Tests
 
-- `tests/test_macos.py`, like `test_early_ps1_compiler_builds_natively_on_macs` (`:277-284`): on `macos-arm64` and `macos-x86_64`, agbcc is `supported`, has one part with `build == "agbcc"` and a 64-character sha256, and its Linux part is unchanged. It fails without this change.
-- `_build_agbcc` with `subprocess.run` faked: the three `make` calls in order with `-j1`, the files it installs (agbcc, old_agbcc, agbcc_arm), and the error when Xcode's tools are missing.
-- On the user's Mac (it's arm64): `uv run python -c "from decompnet import toolchains; toolchains.install('agbcc')"` builds and installs it. Then `uv run pytest -q -rsfE tests/test_consoles.py -k gba` runs the GBA demo (import, drafts, matching C scores zero, the game rebuilds byte for byte) instead of skipping. That's the check that the Mac build matches: the demo's matched C must still match.
-- AGENTS.md ("Check every feature on the console you touch"): on the user's Mac, import a GBA ROM (the user has `~/tmp/pr395/rom.gba`), let the autopilot run, try the permuter and a Deep permuter search, and export, in a `DECOMP_HOME` of its own (brief 63's `do.sh` shows how). Say what was run in `PR.md`.
+- `tests/test_macos.py:289`: keep it, and extend it: on `macos-arm64` and `macos-x86_64`, both `agbcc` and
+  `old_agbcc` are supported, each with one part whose `build` is `"agbcc"` and whose `program` is its own name, the
+  same `url` and `sha256`; the Linux parts are unchanged.
+- `_build_agbcc` with `subprocess.run` faked: for each program, the `make` call (`-j1`, `old` for `old_agbcc`), the
+  `cse.c` edit applied, the files installed (`bin/<program>`, `include/` with `sys/` and `machine/`), and the errors:
+  Xcode's tools missing, a failed `make`, and the `cse.c` text not found. These fail without this change.
+- The smoke test's error when the compiler writes no assembly.
+- `test_downloads_trust_the_computers_own_certificates` (`tests/test_toolchains.py:726`): unchanged.
+- Run them, then all of them, with `script` (README, "Checks"), on the user's Mac.
 
-## Not in this PR
+## Feature run (after the rework, on the user's Mac)
 
-- Downloading pret's macOS archive in place of the build, once brief 66 is merged: a later, smaller PR.
-- **The Linux download's pin can break.** pret's deploy replaces `agbcc.tar.gz` on every push to master, so the sha256 pinned at `toolchains.toml:978` stops matching the next time pret merges anything (brief 66's PR included). Ask in `PR.md` whether Linux and Windows should also build from this pinned source, or whether decompdecomp should host its own copy. Don't change the Linux part here.
-- old_agbcc and agbcc_arm as selectable compilers (brief 61). The Linux runner route for agbcc: not needed once this is in.
+AGENTS.md ("Check every feature on the console you touch"). In a `DECOMP_HOME` and `DECOMPNET_TOOLCHAINS` of its own
+in the work directory (brief 63's `do2.sh` shows the `env` line), so the real `~/Decomp` and the shared toolchains
+are untouched. Write the steps into `do.sh`; the user runs them and reports back:
+
+1. `uv run pytest -q -rsfE tests/test_consoles.py -k gba`, logged with `script`: the GBA demo (import, drafts,
+   matching C scores zero, the game rebuilds byte for byte) runs, not skips. That's the check that a Mac build
+   matches: the demo's matched C must still match.
+2. Start the app and open `~/tmp/pr395/rom.gba`: the import installs `arm-gnu` and builds `agbcc` (its log names each
+   step). Let the autopilot match some functions.
+3. Give one function `old_agbcc` (`try_compiler`, or the function's compiler): `old_agbcc` is built on first use and
+   the function compiles.
+4. Run the permuter on a near miss, then a Deep permuter search.
+5. Export, and build the exported project: the rebuilt ROM matches.
+6. Stop the app.
+
+What the run shows goes into `COMMIT.txt` and `PR.md`'s Tests section.
+
+## Commit and PR
+
+A new commit on top of the rebased branch (not an amend: the review can see what changed). `COMMIT.txt`'s first line
+says what users get, its body why: the build gives the same code as pret's Linux release (brief 68's fix), builds
+`old_agbcc` for #395's toolchain, and drops `agbcc_arm` and the libraries.
+
+`PR.md` replaces #397's description (`gh pr edit 397 --repo n-delic/decompdecomp --body-file ../PR.md`, the user's):
+"Stacked on #395" first; the certificate fix stays in it. "Not in this PR":
+
+- `agbcc_arm`: brief 69 (pret's 64-bit `double` bug first, then making it selectable).
+- Brief 68's PR to pret: when it merges, a later PR pins the new source and drops the build-time `cse.c` edit.
+- Downloading pret's macOS archive in place of the build, once brief 66 is merged.
+- The Linux download's pin can break: pret's deploy replaces `agbcc.tar.gz` on every push to master, so the sha256
+  at `toolchains.toml:985` stops matching the next time pret merges anything (brief 66's PR and brief 68's
+  included). Question for review: should Linux and Windows also build from the pinned source, or should
+  decompdecomp host its own copy?
+
+The user runs: `git add -u` (and `git add` for new files), `git commit -F ../COMMIT.txt`,
+`git push --force-with-lease origin feat/agbcc-built-on-macos` (the rebase rewrote it), then the `gh pr edit`.

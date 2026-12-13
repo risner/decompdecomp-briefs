@@ -168,15 +168,16 @@ The commands that only the user runs:
 
 - **Brief 66**: once this is merged (or pret says which output is right), update round 3's `PR3.md`: its first
   "Not in this PR" item becomes a line pointing to this PR, and PR #94's update can go ahead.
-- **Brief 67** (PR #397) builds agbcc with clang at install time, so it has this bug until it builds from a pret
-  commit with the fix. Until then it could apply this PR's diff at build time, as `gcc-2.6.3-psx` does with
-  `patches_url` (`toolchains.toml:109`). Tell the user which; don't change 67 here.
+- **Brief 67** (PR #397) is decided: it applies fix 1 (*keep pret's current output*) to the pinned source at build
+  time, because decompdecomp needs a Mac build that gives the same code as the Linux release everyone else uses,
+  whichever way pret decides. Checked on 2026-12-13 on Linux with clang 18: clang-built `agbcc` and `old_agbcc` both
+  differ from pret's release on `dprintf.c`, and with fix 1 both are byte-identical. If pret takes fix 2 instead,
+  tell the user: decompdecomp's Linux pin and its Mac edit then have to change together. Don't change 67 here.
 
 ## Not in this PR
 
-- **`agbcc_arm`'s garbage `double` constants**: on 64-bit hosts it writes part of a pointer into the low word of some
-  `double` constants (libc's `dtoa.c`, `ecvtbuf.c`, `strtod.c`, and on Macs `mprec.c`), different on every run (brief
-  66's `PR3.md`). It's a different bug, from the i386 host config on a 64-bit host.
+- **`agbcc_arm`'s garbage `double` constants**: brief 69. A different bug: on any 64-bit computer, pret's own release
+  included, some `double` constants change from run to run.
 - **decompdecomp noticing this kind of difference**: when a GBA function is close but doesn't match on a Mac,
   compiling the same C with the Linux-built agbcc (through the Mac's Linux runner) would tell a compiler difference
   from wrong C. It's worth its own brief if differences remain after this fix.

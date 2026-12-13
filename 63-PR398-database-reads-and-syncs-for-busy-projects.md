@@ -4,6 +4,13 @@ Severity: medium. Read 00-README.md first for setup, tests and the deliverables.
 (1.0.11-alpha.3, main on 2026-12-10). Branch: `perf/fewer-database-reads-and-syncs`. PR #357 (brief 21) will be
 stacked on this PR: see "After this PR".
 
+## Status (2026-12-13)
+
+PR #398 is open (fork branch `perf/fewer-database-reads-and-syncs`, `2f20e74`, on `19328fd`, which is still
+upstream's main: no rebase needed). Left: the live run (the work folder's `do2.sh`, from "Live run"; it runs on
+#397's branch only because the test ROM is a GBA game), then its results in `PR.md` (`gh pr edit 398`). #398 doesn't
+wait for briefs 67, 68 or 69.
+
 ## Why
 
 Two briefs found database costs that grow with how much a project has been worked on, and that don't need
