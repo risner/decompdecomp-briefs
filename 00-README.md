@@ -51,6 +51,9 @@ directory:
   `git switch -c`, `git apply`, `git mv`, `uv sync`, ruff, pytest, and any read-only git or `gh` command.
 - If your shell on the user's computer can't reach GitHub over SSH (`git@github.com:`), say so: the user runs the
   clone, fetch and merge, and you run the rest.
+- If your shell on the user's computer can't delete files there (`rm` gives "Operation not permitted"), don't run git
+  in the clone: git deletes its own lock files and replaces files by deleting them, so it would leave `.lock` files
+  that break the clone. Say so, and the user runs every git command in `do.sh`.
 - The user runs anything public, history-changing or hard to undo: `git add`, commit, push, rebase, reset, stash,
   `git rm`, tags, deleting a branch, a clone or `.git`, and every `gh` command that writes (`gh pr create`, `gh pr edit`,
   `gh repo sync`, `gh api` with POST/PATCH/DELETE). You write these into `do.sh`; you don't run them.
@@ -113,6 +116,14 @@ Needs Python 3.12; `uv python install 3.12` if missing.
 
 ```text
 | uv sync
+```
+
+A work directory that was moved (`mv`) keeps a `.venv` whose scripts still start the old path's Python: `uv run
+pytest` then can't start `.venv/bin/pytest` and runs another pytest on PATH (Homebrew's, without decompnet:
+`ModuleNotFoundError: No module named 'decompnet'`). After a move, write them again:
+
+```text
+| uv sync --reinstall
 ```
 
 ruff checks the code for errors and style. AGENTS.md ("Conventions") says CI runs it on `src`, `tests` and
@@ -229,7 +240,7 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open; rework in the brief: stack on #395, brief 68's fix at build time, old_agbcc's own build, drop agbcc_arm and the libraries, then the feature run |
+| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open; rework prepared (2026-12-14, `~/tmp/pr397`): rebased on #395, diff applied; Mac tests, the Intel Mac's install and the feature run left |
 | 63-PR398-database-reads-and-syncs-for-busy-projects.md | busy projects: `_context` reads every old header version to pick the latest (after Retro's #581, with its author as co-author), the Deep permuter hashes the header three times a variant and commits once a variant, and every commit waits for the drive (`synchronous` and `_renew` from #357, which stacks on this) | medium | PR #398 open; live run left (do2.sh) |
 | 61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`, which built the SDK's sound engine) can't be picked: main's toolchains.toml has only `[agbcc]` (reporter's brief; Retro's fork has more) | high | PR #395 open; #397 stacks on it and builds old_agbcc on Macs |
 | 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |

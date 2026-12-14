@@ -56,11 +56,13 @@ and the export assembles and links with it. Apple's `as` and `cpp` are not the G
    exactly once, or the build stops with an error saying the pinned source changed. A comment says why, and that it
    goes away when pret merges brief 68's PR and the source is pinned again. Verified on 2026-12-13 on Linux with
    clang 18: without the fix, clang-built `agbcc` and `old_agbcc` both differ from pret's release on libc's
-   `dprintf.c` (`-O2 -fno-builtin`); with it, both are byte-identical.
+   `dprintf.c` (`-O2 -fno-builtin`); with it, both are byte-identical. Checked again on 2026-12-14 through the
+   rework's `_build_agbcc`: all 232 of libc's files that preprocess, both programs, byte-identical.
 2. **One build per toolchain.** The macOS part of `[agbcc]` builds only `agbcc` (`make -C gcc -j1`). Add a macOS part
    to #395's `[old_agbcc]` with the same `url` and `sha256` that builds only `old_agbcc` (`make -C gcc old -j1`). Give
    each part a key naming its program (for example `program = "agbcc"` / `"old_agbcc"`), so one `_build_agbcc` does
-   both. Each installs its program as `bin/<program>`, and `include/` as now (`libc/include`'s whole tree and
+   both. Give make `CC=/usr/bin/clang` on its command line, as pret's `build.sh` does: `gcc/Makefile:25` sets
+   `CC = gcc`, so #397's `CC` in the environment was never used (`/usr/bin/gcc` is Apple's clang anyway). Each installs its program as `bin/<program>`, and `include/` as now (`libc/include`'s whole tree and
    `ginclude/*`). Check that both toolchains share the one download (#395: "the archive is kept by name").
 3. **Drop `agbcc_arm`, `libgcc.a` and `libc.a`**, with everything only they need: the `xm-*.h` files, the
    `configure` edits, the `config.guess`/`config.sub` downloads, and the `arm-gnu` PATH and its check.
@@ -76,30 +78,40 @@ and the export assembles and links with it. Apple's `as` and `cpp` are not the G
    did for `[agbcc]`.
 8. **The CI and test leftovers**:
    - `check.yml:53-65` (Intel runner's `llvm@18`): **drop it**, and leave `check.yml`'s "Demo linker and object
-     tools" step as main has it. #399 fixes that job for every PR. Until #399 is merged,
+     tools" step as main has it. #399 fixes that job for every PR. Decided (2026-12-13): no separate PR for it either;
+     Intel Mac support goes in August 2027. Until #399 is merged,
      `check / macos (macos-15-intel)` fails on every PR, this one included (it runs for about 5 hours, then fails):
      don't fix it here and don't count it as this PR's failure. Every other check must pass. If #399 has merged by the
      time you prepare the diff, the user rebases onto it (see "Where the work happens").
    - The Intel `arm-gnu` 14.2.rel1 part: keep it, and ask the user to install it on their Intel Mac
-     (`toolchains.install('arm-gnu')`), since its sha256 can't be checked from the agent's workspace.
+     (`toolchains.install('arm-gnu')`), since its sha256 can't be checked from the agent's workspace
+     (`developer.arm.com` is refused there). The Intel Mac's clone is `~/src/pr397/decompdecomp`, with its own
+     `DECOMPNET_TOOLCHAINS=~/src/pr397/toolchains`; it installs `agbcc` and `old_agbcc` too, so the build is checked on
+     `macos-x86_64`.
    - `tests/test_kits.py:532`: find out why the `getattr` was needed. If the rework makes it unnecessary, drop it;
-     if not, say why in `PR.md`.
+     if not, say why in `PR.md`. (Found: it stays. `consoles.CONSOLES` has the PS4 before the GBA, and the PS4 has
+     no kits, so no `fixed_compilers`; with agbcc installed the `agbcc` case raises `AttributeError` without it.)
+9. **agbcc's `description`** (`toolchains.toml:970`) lists "old_agbcc (early games) and agbcc_arm (ARM code)" as
+   part of agbcc: since #395 old_agbcc is its own toolchain, and a Mac's agbcc has neither. Say what agbcc is, that
+   old_agbcc is a toolchain of its own, and that a Mac builds it.
+10. **CI** (`check.yml`, the GBA install step): install `old_agbcc` too, so both Mac builds run in CI and
+    `test_old_agbcc_loads_the_constant_before_the_memory` runs there.
 
 ## Where the work happens
 
-The work directory is `~/tmp/decomp-PC/prs/67-PR397-gba-agbcc-built-on-macos`. This is a rework of an existing PR,
-stacked on #395, so the README's clone steps change:
+The work directory is `~/tmp/pr397` (moved there from `~/tmp/decomp-PC/prs/67-gba-agbcc-built-on-macos` on
+2026-12-13; it holds #397's clone, `decompdecomp/`). This is a rework of an existing PR, stacked on #395, so the
+README's clone steps change: there's no clone, and the moved `.venv` needs its scripts written again (README,
+"Checks"):
 
 ```text
-| mkdir -p ~/tmp/decomp-PC/prs/67-PR397-gba-agbcc-built-on-macos
-| cd ~/tmp/decomp-PC/prs/67-PR397-gba-agbcc-built-on-macos
-| git clone git@github.com:risner/decompdecomp.git decompdecomp
-| cd decompdecomp
-| git remote add upstream https://github.com/n-delic/decompdecomp.git
+| cd ~/tmp/pr397/decompdecomp
+| git fetch origin
 | git fetch upstream
 | git switch feat/agbcc-built-on-macos
 : git rebase origin/feat/gba-old-agbcc
 | git apply ../67-PR397-gba-agbcc-built-on-macos.diff
+| uv sync --reinstall
 ```
 
 The rebase is the user's (history-changing). #397 rebases onto #395 without conflicts (checked with `git merge-tree`
@@ -115,6 +127,11 @@ into `n-delic:main`; until #395 merges it shows #395's commit too, so `PR.md` sa
   `cse.c` edit applied, the files installed (`bin/<program>`, `include/` with `sys/` and `machine/`), and the errors:
   Xcode's tools missing, a failed `make`, and the `cse.c` text not found. These fail without this change.
 - The smoke test's error when the compiler writes no assembly.
+- `tests/test_gba.py:182` (`test_old_agbcc_comes_from_agbccs_own_release_and_can_be_picked`, #395's): it compares
+  `old_agbcc.parts` with `agbcc.parts`, so #397 rebased on #395 fails it on every computer (agbcc has the macOS part,
+  old_agbcc doesn't). Compare them without `keep` and `program`.
+- `tests/test_gba.py:633` (`test_the_arm_judge_matches_arm_code_too`): it runs agbcc's `bin/agbcc_arm`, which a
+  Mac's agbcc no longer has: skip it, saying why, when that file isn't there.
 - `test_downloads_trust_the_computers_own_certificates` (`tests/test_toolchains.py:726`): unchanged.
 - Run them, then all of them, with `script` (README, "Checks"), on the user's Mac.
 
