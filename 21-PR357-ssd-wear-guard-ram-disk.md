@@ -164,7 +164,7 @@ ROADMAP.
     failed (the `agents.py` race above).
   - ruff is clean.
 - Next steps for the user:
-  0. Wait for brief 63's PR: it takes this PR's `synchronous=NORMAL` (`store.SYNCHRONOUS`) and `_renew`'s
+  0. Wait for brief 63's PR (#398, fork branch `perf/fewer-database-reads-and-syncs`): it takes this PR's `synchronous=NORMAL` (`store.SYNCHRONOUS`) and `_renew`'s
      `RENEW_SLACK`, and this PR is stacked on it. Rebase onto that branch instead of `upstream/main`, and drop those
      two hunks.
   1. Rebase the branch onto 63's branch (step 0), which starts from `upstream/main`. `f109395` drops out, since

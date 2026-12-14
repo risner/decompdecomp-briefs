@@ -51,7 +51,7 @@ published C is machine-translated CPU-state code, not a usable semantic donor.
 
 - Brief 62: repairing extents of functions that exist but have wrong ends.
 - Brief 59: the DB/lock stalls that make batching with the app closed necessary.
-- Brief 63: a boundary report is not proof a cut is correct — verify bytes before acting.
+- A boundary report is not proof a cut is correct — verify bytes before acting (brief 62, "Checks").
 
 ## Correctness
 

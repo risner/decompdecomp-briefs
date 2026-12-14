@@ -72,9 +72,10 @@ GitHub Actions can't run locally, so check each part another way:
   `install.sh` into a temporary folder, the `tar`), with `script ../macos-build.log ...`. `tar tzf` must list the
   same paths as pret's `agbcc.tar.gz`, and `file` on `bin/*` must say Mach-O (arm64, or universal). Build in a
   scratch copy so the clone stays clean for the commit.
-- **The compiler gives the same output**: brief 63's live run built agbcc on the user's Mac and compared its
-  assembly with pret's Linux release (`~/tmp/decomp-PC/prs/63-database-reads-and-syncs-for-busy-projects/`
-  `agbcc-check-macos.s` against `agbcc-check-linux.s`). Repeat it with this build, and say the result in `PR.md`.
+- **The compiler gives the same output**: round 3 compared 250 preprocessed files (66's `corpus3/`, `compare3.sh`)
+  with Mac-built and Linux-built agbcc and found brief 68's difference. Repeat that comparison with this build once
+  brief 68 is fixed, and say the result in `PR.md`. (Brief 63's `agbcc-check.c` and `agbcc-check-linux.s` are in
+  that corpus; no Mac output of it was ever made in 63's work folder.)
 - **CI on the fork**: the user pushes the branch and opens a PR inside the fork (base `master` of `risner/agbcc`),
   so `pull_request` runs `build-linux` and `build-macos`. The packaging steps are gated on `IS_DEPLOY`, so they only
   run on a push to master: ask the user whether to try the whole deploy by pushing to the fork's own master (that

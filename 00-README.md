@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 12, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, the complete ones, and PRs that had no brief.
+Status is as of December 13, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, the complete ones, and PRs that had no brief.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.

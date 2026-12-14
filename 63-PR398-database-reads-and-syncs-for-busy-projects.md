@@ -1,4 +1,4 @@
-# Fix 65: busy projects read the latest header without scanning every old one, and commit without waiting for the disk
+# Fix 63: busy projects read the latest header without scanning every old one, and commit without waiting for the disk
 
 Severity: medium. Read 00-README.md first for setup, tests and the deliverables. Line numbers here are at `19328fd`
 (1.0.11-alpha.3, main on 2026-12-10). Branch: `perf/fewer-database-reads-and-syncs`. PR #357 (brief 21) will be

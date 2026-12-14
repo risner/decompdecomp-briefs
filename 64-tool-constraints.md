@@ -24,7 +24,7 @@ the saved best and record the rejection.
 
 `propose_change` trim/split, `suggest_boundary`, `get_boundary_evidence` and join-previous are MIPS-only. On a
 Thumb project they are refused with a message about needing an extent adapter. The workaround is a note plus a
-user-performed data edit (briefs 62 and 63).
+user-performed data edit (briefs 60 and 62).
 
 ## Misleading linker diagnostics
 

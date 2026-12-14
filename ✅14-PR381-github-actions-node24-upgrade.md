@@ -1,4 +1,4 @@
-# Fix 38: labels.yml GitHub Actions job warns about Node.js 20 deprecation
+# Fix 14: labels.yml GitHub Actions job warns about Node.js 20 deprecation
 
 Severity: low (CI warning only). Read 00-README.md first for setup, tests and the deliverable. Line numbers are at `906cf90` (main on 2026-12-05). Paths are relative to the repo root.
 
