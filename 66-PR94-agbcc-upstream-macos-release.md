@@ -102,4 +102,9 @@ pret's deploy **replaces** `agbcc.tar.gz` on every push to master (`build.yml:78
 in `PR.md` as a question: would pret consider a release per commit (a tag that doesn't move) alongside `release`?
 Tell the user before they open the PR, so brief 67 or a small follow-up can re-pin decompdecomp.
 
-Not in this PR: anything in decompdecomp (brief 67, then a later PR that downloads this archive on Macs).
+Not in this PR: anything in decompdecomp (brief 67, then a later PR that downloads this archive on Macs). For that
+later PR (from brief 67): this archive holds `agbcc`, `old_agbcc`, `agbcc_arm` and the libraries together, so
+agbcc's macOS part must keep only `bin/agbcc` and `include/`, and `[old_agbcc]`'s only `bin/old_agbcc` and
+`include/`, with `keep` as their Linux parts do: an `old_agbcc` beside `agbcc` makes the folder read as agbcc's
+(`kits/owncompiler.py`). It replaces #397's build (`build = "agbcc"`, `_build_agbcc`), whose cse.c edit goes too once
+the archive is built from source with brief 68's fix.

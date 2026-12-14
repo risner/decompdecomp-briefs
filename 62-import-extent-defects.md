@@ -60,6 +60,20 @@ corrected bytes matched within 4–45 attempts.
   re-flag those as truncations.
 - A cut-short extent that excludes the function's own `bx` is always wrong.
 
+## Reproduced on main (2026-12-14, brief 67's feature run)
+
+On main's splitter (#395 and #397 don't touch `consoles/gba/split.py`), with a real game: 17 functions start on the
+previous function's literal-pool word, with that function's real code after it. luvdis names the pool word as a
+start, and main's splitter (`split.py:208`, #297) drops such a start only when no code follows it (size 0). The
+function before then loads its constant from a label in another file, which `as` can't encode, so the export's
+rebuild stops at the first one: `asm/sub_08007470.s:123: Error: invalid offset, value too big (0xFFFFFFFFFFFFFFFC)`
+for `ldr r2, sub_080075D8 @ =0x08671BD0` (`sub_080075D8`'s first word is 0x08671BD0; its code starts at
+0x080075DC). The first sub-type above, then, is main's too, and a fix belongs in the splitter (and the export can't
+check a game's rebuild until it's fixed).
+
+Test case: `~/tmp/pr397/feature/app-home/` (the project, and `source/` as exported). In the export, every case is
+a pc-relative load from a function's name: `grep -nE "ldr r[0-7], sub_[0-9A-F]{8}" asm/*.s`.
+
 ## Correctness
 
 Do not assume anything in this brief is necessarily correct; independently verify these claims, question the
