@@ -13,7 +13,7 @@ goes into #397 instead: see "Which case").
 - anything else is pushed to pret/agbcc's master (check `git ls-remote https://github.com/pret/agbcc.git master`:
   it's `da598c1` until then).
 
-Brief 68's PR: pret/agbcc #NNN (fill in), from `risner:cse-signed-overflow`, commit `05e56c1` on `da598c1`; its diff is
+Brief 68's PR: pret/agbcc #95, from `risner:cse-signed-overflow`, commit `05e56c1` on `da598c1`; its diff is
 `~/tmp/decomp-PC/prs/68-agbcc-built-with-clang-gives-different-code/68-agbcc-built-with-clang-gives-different-code.diff`.
 CI passed on the fork (build-linux and build-macos, run 49211607264, 2026-12-14). A squash merge or a reviewer's edit
 can change what lands: compare pret's merged `gcc/cse.c` and `gcc_arm/cse.c` with that diff before anything else.

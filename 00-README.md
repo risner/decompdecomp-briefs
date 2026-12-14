@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 13, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, the complete ones, and PRs that had no brief.
+Status is as of December 14, 2026. A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, the complete ones, and PRs that had no brief.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -171,10 +171,20 @@ yourself:
 - **What changed:** each change and why, with its files (file:line where it helps).
 - **Tests:** the tests added or changed, whether they fail without this change, and the commands run with their
   results (from `small.log` and `full.log`).
-- **Not in this PR:** related problems left for later, and questions for review. Leave it out if there are none.
+- **Not in this PR:** related problems left for later, and questions for review. Leave it out if there are none
+  (until PR #399 merges there is always one: see "CI's Intel Mac job" below).
 
 Read the template itself for what each section asks; leave its `<!-- -->` comments out of `PR.md`. The PR's title
 becomes the commit's subject when it's squash-merged, so it's one sentence of what users get.
+
+### CI's Intel Mac job
+
+`check / macos (macos-15-intel)` currently fails on every decompdecomp PR: it runs for about 5 hours, then fails.
+Main's `.github/workflows/check.yml:53-55` (the "Demo linker and object tools" step) runs `brew install llvm lld`,
+which on the Intel runner builds LLVM from source and fails. PR #399 fixes it (the step then runs only on ARM64).
+Don't try to fix this in your PR and don't count it as your failure: say in `PR.md`'s "Not in this PR" that the Intel
+job fails until #399 is merged. Every other check must pass. Briefs whose PR goes to pret/agbcc (66, 68, 69) have
+pret's CI and aren't affected.
 
 ### Attribution
 
@@ -200,10 +210,9 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 62-import-extent-defects.md | GBA functions imported with wrong extents (a start on a literal-pool word, an end before the function's own pool, a prologue stub with its body unlisted); the reporter's repairs gave +243 matches. Check against main's splitter, which already takes the pool (`split.py:206`, #297) | high | deferred: RetroReversing's fork; adapt to main first. Reproduced on main's splitter (2026-12-14, brief 67's feature run, a real game): 17 functions start on the previous function's pool word with code after it, and the export's `as` stops (`invalid offset, value too big`) |
+| 62-import-extent-defects.md | GBA functions imported with wrong extents (a start on a literal-pool word, an end before the function's own pool, a prologue stub with its body unlisted); the reporter's repairs gave +243 matches. Check against main's splitter, which already takes the pool (`split.py:204-206`) and drops a size-0 start on a pool word (`:207`, #297) | high | deferred: RetroReversing's fork; adapt to main first. Reproduced on main's splitter (2026-12-14, brief 67's feature run, a real game): 17 functions start on the previous function's pool word with code after it, and the export's `as` stops (`invalid offset, value too big`) |
 | 60-adding-missing-functions.md | GBA functions the import missed, added by editing the database with the app closed (reporter's procedure, 282 added); main's `split_function` can already add one outside a function (`app/engine/editing.py:39-48`, `function_at`) | high | deferred: RetroReversing's fork; adapt to main first |
-| 68-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang (every Mac: pret's CI, brief 66's archive, brief 67's build) gives different code from pret's GCC-built Linux release: a signed overflow at `gcc/cse.c:5491` (`get_number` in libc's dprintf.c, 1 of 250 files); find which output the games use from pret's decomps, then fix it in pret/agbcc | medium-high | not started: cause found in brief 66's round 3; fix 1 checked on Linux with clang 18 (2026-12-13); brief 67 applies it at build time meanwhile |
-| 69-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes part of a 64-bit host address into some `double` constants, so its output changes every run (libc's `dtoa.c`, `ecvtbuf.c`, `mprec.c`; pret's own Linux release too): find the cause in `gcc_arm/` and fix it in pret/agbcc; making `agbcc_arm` selectable in decompdecomp comes after | medium | not started: reproduced on Linux with pret's release (2026-12-13) |
+| 70-agbcc-pins-follow-pret-after-68-and-66.md | decompdecomp's agbcc pins go stale once pret/agbcc's master moves: the Linux release's sha256 (rebuilt on every push) and the Mac's pinned source with `_AGBCC_CSE_EDITS` (brief 68's fix 1); update both in one PR, or in #397 if it's still open | high once triggered | waiting: starts when 68's or 66's PR merges at pret, or anything else moves pret's master from `da598c1` |
 | 65-migrate-a-retro-save-to-main.md | a RetroReversing save can't be opened in n-delic's decompdecomp (format 2/3), and a restore drops saved functions that fall in gaps: a one-off converter, and restore adds them (after 61; for 59's reporter) | medium | not started |
 | 17-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | not started |
 | 59-app-freeze-db-bottleneck.md | the app freezes from a database bottleneck on a heavily used ROM project (1.3-1.4 million compiles, 7-14 GB; reported on RetroReversing's fork, GBA): the reporter's lock-stall and deep-pass signatures, py-spy dumps, then main's header and attempt queries that read the whole table | medium | not started: py-spy record in (a queue on the project lock behind back-to-back syncs); reproduce on main next |
@@ -240,12 +249,14 @@ in what you write and deliver. Where a brief's numbers are off, tell the user wh
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open; rework prepared (2026-12-14, `~/tmp/pr397`): rebased on #395, diff applied; Mac tests, the Intel Mac's install and the feature run left |
-| 63-PR398-database-reads-and-syncs-for-busy-projects.md | busy projects: `_context` reads every old header version to pick the latest (after Retro's #581, with its author as co-author), the Deep permuter hashes the header three times a variant and commits once a variant, and every commit waits for the drive (`synchronous` and `_renew` from #357, which stacks on this) | medium | PR #398 open; live run left (do2.sh) |
-| 61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`, which built the SDK's sound engine) can't be picked: main's toolchains.toml has only `[agbcc]` (reporter's brief; Retro's fork has more) | high | PR #395 open; #397 stacks on it and builds old_agbcc on Macs |
+| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open |
+| 63-PR398-database-reads-and-syncs-for-busy-projects.md | busy projects: `_context` reads every old header version to pick the latest (after Retro's #581, with its author as co-author), the Deep permuter hashes the header three times a variant and commits once a variant, and every commit waits for the drive (`synchronous` and `_renew` from #357, which stacks on this) | medium | PR #398 open |
+| 61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`, which built the SDK's sound engine) can't be picked: main's toolchains.toml has only `[agbcc]` (reporter's brief; Retro's fork has more) | high | PR #395 draft, not being worked; no agent needed: #397 stacks on it and builds old_agbcc on Macs. If reworked: `[old_agbcc]`'s source date, and #397's change to its test (brief's last section) |
+| 69-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes part of a 64-bit host address into some `double` constants, so its output changes every run (libc's `dtoa.c`, `ecvtbuf.c`, `mprec.c`; pret's own Linux release too): find the cause in `gcc_arm/` and fix it in pret/agbcc; making `agbcc_arm` selectable in decompdecomp comes after | medium | being written (no PR yet): reproduced on Linux with pret's release (2026-12-13); brief updated 2026-12-14 with #397's rework, which no longer builds `agbcc_arm` on a Mac |
 | 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft |
 | 50-PR394-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | PR #394 open |
-| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc's CI builds agbcc on a Mac but publishes only the Linux archive: publish a macOS one too (a PR to pret, not decompdecomp; its merge rebuilds the Linux archive decompdecomp pins) | medium | pret/agbcc PR #94 open; its update (round 3, `3b42178`) held for brief 68; agbcc_arm's bug is brief 69 |
+| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc's CI builds agbcc on a Mac but publishes only the Linux archive: publish a macOS one too (a PR to pret, not decompdecomp; its merge rebuilds the Linux archive decompdecomp pins) | medium | pret/agbcc PR #94 open; agbcc_arm's bug is brief 69 |
+| 68-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang (every Mac: pret's CI, brief 66's archive, brief 67's build) gives different code from pret's GCC-built Linux release: a signed overflow at `gcc/cse.c:5491` (`get_number` in libc's dprintf.c, 1 of 250 files); find which output the games use from pret's decomps, then fix it in pret/agbcc | medium-high | pret/agbcc PR #95 open; brief 70 follows its merge |
 | 07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium | PR #382 open |
 
 ## Complete

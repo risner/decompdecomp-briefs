@@ -59,12 +59,23 @@ GBA projects make, where the sound object is compiled with the old compiler spec
 - Do not generalise the compiler choice to neighbours: most functions in the same address range are game code built
   with the default profile.
 
-## PR #395 and the other agbcc briefs (2026-12-13)
+## PR #395 and the other agbcc briefs (2026-12-14)
 
 - PR #395 (fork branch `feat/gba-old-agbcc`, `a9402bb`) adds `[old_agbcc]` as its own toolchain, from pret's Linux
   release (`toolchains.toml:983-1000`), and the console's `old_agbcc` compiler. It's Linux (and WSL) only.
-- Brief 67 (PR #397) is **stacked on #395**: it gives `[old_agbcc]` a macOS build from pret's pinned source, with brief
-  68's fix, so `old_agbcc` works on a Mac too. #395 needs no change for that.
+- **Status: draft, not being worked. No agent is needed now:** brief 67 (PR #397, rework `f92bf0b` on
+  `feat/agbcc-built-on-macos`) is stacked on #395 and gives `[old_agbcc]` a macOS build from pret's pinned source,
+  with brief 68's fix. Nothing in #395 has to change for that.
+- #397 changes two things in #395's code:
+  1. **`[old_agbcc]`'s `source` date.** At `a9402bb`, `toolchains.toml:989` says `"pret/agbcc release (2023-09-03)"`
+     (as `[agbcc]`'s `:969` does on main), but the pinned release was built 2026-01-20. #397 corrects both
+     (`toolchains.toml:969` and `:999` at `f92bf0b`).
+  2. **#395's test** `tests/test_gba.py:182` (`test_old_agbcc_comes_from_agbccs_own_release_and_can_be_picked`)
+     compares the two toolchains' parts without `keep` (`:187`); #397 compares them without `keep` and `program`
+     (`:187-189` at `f92bf0b`), since each part there names the program a Mac builds.
+- **If #395 is reworked:** fix `[old_agbcc]`'s date to 2026-01-20 there too, as a new commit. Both sides then change
+  that line to the same text, so #397's rebase doesn't conflict. If the rework changes the test at `:182`, tell brief
+  67 (#397), whose change to that test has to follow it.
 - `agbcc_arm` stays out of #395 and #397: brief 69 (its run-to-run `double` bug in pret first).
 
 ## Correctness

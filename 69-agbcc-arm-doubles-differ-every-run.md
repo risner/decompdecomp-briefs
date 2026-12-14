@@ -32,7 +32,23 @@ The changing word looks like the top half of a heap address on a 64-bit Linux (i
 randomisation). Brief 68 reported `strtod.c` changing too: check with your own runs.
 
 Nothing in decompdecomp can select `agbcc_arm` today. A matching decomp can't use it for any C with such a constant,
-since its output isn't even the same twice. Brief 67 dropped decompdecomp's Mac build of it until this is fixed.
+since its output isn't even the same twice. Brief 67 dropped decompdecomp's Mac build of it until this is fixed (next
+section).
+
+## What #397 changed (brief 67, 2026-12-14)
+
+Line numbers in this section are at #397's rework `f92bf0b` (fork branch `feat/agbcc-built-on-macos`, stacked on #395).
+
+- **#397 no longer builds `agbcc_arm` on a Mac.** Its first version (`f674655`, no longer on the fork's branch; ask
+  the user if you need it) did, at `toolchains.py:999-1062` and `:1128-1175`: hand-made
+  `gcc_arm/config/<host>/xm-aarch64.h` and `xm-x86_64.h` with `HOST_BITS_PER_LONG 64`, `configure` edited by string
+  replacement, and `config.guess`/`config.sub` fetched unpinned from gcc-mirror's master. All of it was dropped, so
+  none of it lands. Those xm files describe exactly the 64-bit host this bug needs: weigh them when you look at a
+  host-config fix (step 3 below).
+- **So a Mac has no `agbcc_arm` now**: agbcc's Mac folder holds only `bin/agbcc` and `include/`.
+  `tests/test_gba.py:640` (`test_the_arm_judge_matches_arm_code_too`) skips when agbcc's folder has no
+  `bin/agbcc_arm` (`:636-639`); on Linux it still runs pret's release's `agbcc_arm`.
+- None of this changes this brief's PR, which is to pret. It matters for what comes after it ("Afterwards").
 
 ## What to find out
 
@@ -50,7 +66,9 @@ since its output isn't even the same twice. Brief 67 dropped decompdecomp's Mac 
 ## What the PR does
 
 The fix found above, with a comment saying why, in pret's voice. Nothing else. If the fix is in the host config, keep
-`build.sh`'s `--host=i386-linux-gnu` working for every platform pret's CI builds on.
+`build.sh`'s `--host=i386-linux-gnu` working for every platform pret's CI builds on. Real 64-bit Darwin host support
+in `gcc_arm` (what #397's dropped xm files did) is what a Mac build of `agbcc_arm` would need later: if your fix
+comes close to it, ask the user whether it goes in this PR or its own, and don't add it unasked.
 
 ## Check before you start
 
@@ -101,12 +119,21 @@ facts (the table, the cause) and asks pret at most one question. The commands th
 ## Watch out
 
 pret's deploy rebuilds `agbcc.tar.gz` on every push to master, so merging this changes its sha256 (brief 66's "Watch
-out"); decompdecomp pins it (`src/decompnet/toolchains.toml:985` at #397's `f674655`).
+out"). decompdecomp pins it twice (`src/decompnet/toolchains.toml:987` for `[agbcc]` and `:1015` for `[old_agbcc]`, at
+#397's `f92bf0b`), so a decompdecomp PR has to re-pin both once this merges: brief 70.
 
 ## Afterwards (not this brief)
 
-- **A decompdecomp brief to make `agbcc_arm` selectable**, once this is merged and a game needs it: an `[agbcc_arm]`
-  toolchain (Linux from pret's release; on a Mac built like brief 67's recipe, from the fixed source), the console's
-  compiler list (`consoles/gba/__init__.py`, after #395's `old_agbcc`), and a way to give ARM-mode functions it.
-  Find a GBA game or decomp that uses `agbcc_arm` first: none was found on 2026-12-13.
+- **A decompdecomp brief to make `agbcc_arm` selectable**, once this is merged and a game needs it. Find a GBA game
+  or decomp that uses `agbcc_arm` first: none was found on 2026-12-13. Line numbers at #397's `f92bf0b`:
+  - Its own `[agbcc_arm]` toolchain, as #395 did for `old_agbcc`: a folder that also holds `agbcc` is read as
+    agbcc's (`kits/owncompiler.py`).
+  - Linux: pret's release, keeping only `bin/agbcc_arm` and `include/` (`keep`, as `[old_agbcc]` does at
+    `toolchains.toml:1016`).
+  - Mac: built from pret's source, preferably once this fix and real 64-bit Darwin host support are in pret's
+    `gcc_arm`, not with decompdecomp editing `configure`. `_build_agbcc` (`toolchains.py:992`) builds one program per
+    part (`program`), but only from `gcc/`; `gcc_arm/` needs its own configure step.
+  - The console's compiler list (`consoles/gba/__init__.py`, after #395's `old_agbcc`), removing `agbcc_arm` from
+    its "Not yet" (`:23`), and a way to give ARM-mode functions it.
+  - Make `tests/test_gba.py:640` run on a Mac too.
 - **Brief 66**: its universal macOS archive includes `agbcc_arm`; once this is merged it no longer carries the bug.

@@ -2,7 +2,9 @@
 
 Severity: high. Read 00-README.md first for the matching loop and who runs what.
 
-State: written 2026-12-12. The agent writes the finding and procedure; the user performs the data edits.
+State: written 2026-12-12 from RetroReversing's fork; the first sub-type below was reproduced on main on 2026-12-14
+("Reproduced on main"). Line numbers there are at main `19328fd`. The agent writes the finding and procedure; the
+user performs the data edits.
 
 ## Root cause
 
@@ -64,9 +66,10 @@ corrected bytes matched within 4–45 attempts.
 
 On main's splitter (#395 and #397 don't touch `consoles/gba/split.py`), with a real game: 17 functions start on the
 previous function's literal-pool word, with that function's real code after it. luvdis names the pool word as a
-start, and main's splitter (`split.py:208`, #297) drops such a start only when no code follows it (size 0). The
-function before then loads its constant from a label in another file, which `as` can't encode, so the export's
-rebuild stops at the first one: `asm/sub_08007470.s:123: Error: invalid offset, value too big (0xFFFFFFFFFFFFFFFC)`
+start. Main's splitter takes a function's trailing pool (`consoles/gba/split.py:204-206`), but drops a start on a pool
+word only when no code follows it, so the function has size 0 (`:207-211`, #297). The function before then loads
+its constant from a label in another file, which `as` can't encode, so the export's rebuild stops at the first one:
+`asm/sub_08007470.s:123: Error: invalid offset, value too big (0xFFFFFFFFFFFFFFFC)`
 for `ldr r2, sub_080075D8 @ =0x08671BD0` (`sub_080075D8`'s first word is 0x08671BD0; its code starts at
 0x080075DC). The first sub-type above, then, is main's too, and a fix belongs in the splitter (and the export can't
 check a game's rebuild until it's fixed).
