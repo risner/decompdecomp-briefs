@@ -1,0 +1,2 @@
+# Briefs are stored with LF line endings, whatever editor or system they came from
+*.md text eol=lf
