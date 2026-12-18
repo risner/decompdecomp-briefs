@@ -50,5 +50,3 @@ In `tests/test_kits.py`, with `make_vc`, writing `b""` over one c2.dll (as
 - verify has no "no version resource" note for them, and the x64-only copies give the build, not "can't tell";
 - with both folders version-less, there is still no compiler for that target and the note names the first folder
   (`test_setup_says_when_a_copy_has_no_64_bit_compiler`, :196, keeps passing unchanged).
-
-Draft PR #237 also edits `kits/visualcpp.py`, from an older base.

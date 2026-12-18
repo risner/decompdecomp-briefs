@@ -2,6 +2,12 @@
 
 Severity: medium. Read 00-README.md first for setup, tests and the deliverable.
 
+**Status (2026-12-18): PR #404 draft** (fork branch `fix/repair-split-flags`, `9198518`, one commit, opened
+2026-12-15). It depended on #394, which merged on 2026-12-18 (`43269a2`) and took analysis level 8 for its "Reimport
+to name and set aside library code" line. So this repair is level 9, and #404 has to be rebased onto main: both PRs
+add a step 8 to `consoles/pc/__init__.py` (`ANALYSIS`, `on_start`), and #404's tests say 7 → 8 where they should say
+8 → 9.
+
 Line numbers here are at `5182113` (main on 2026-12-07). Brief 02's PR (#346) is merged: `split_flags`, its ROADMAP
 item and its comment are on main.
 
@@ -53,7 +59,7 @@ flags:     {'src/auto/text_00401000.cpp': ['/Oy-']}
 
 ## What the fix should do
 
-- Add a step 8 to `on_start` (`ANALYSIS = 8`): `set_frame_flags` again, with the files that have matched code as
+- Add a step 9 to `on_start` (`ANALYSIS = 9`; #394 took 8): `set_frame_flags` again, with the files that have matched code as
   `keep`, like step 6. A file with an entry keeps it (`set_frame_flags` skips those), and so does a file with matched
   code. A file `search_flags` gave flags to has matched code, so it's left alone too. What's left is files with
   no entry and no matched code: those split off before #346, and any other file whose functions keep a frame.
@@ -74,9 +80,9 @@ flags:     {'src/auto/text_00401000.cpp': ['/Oy-']}
 
 ## Tests to add
 
-- A project at analysis 7 with a file that has `/Oy-` and a file split off it with none, whose functions keep a
+- A project at analysis 8 with a file that has `/Oy-` and a file split off it with none, whose functions keep a
   frame (WITH_FRAME in tests/test_pc.py, added by #346): after `on_start`, the split-off file has `/Oy-` and the
-  manifest says 8.
+  manifest says 9.
 - The same with a matched function in the split-off file: it gets nothing.
 - A split-off file whose functions keep no frame (NO_FRAME): it gets nothing.
 - A project with no user's copy of the program: the step waits (as the others do: `missing`).

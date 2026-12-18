@@ -5,6 +5,36 @@ Severity: high. Read 00-README.md first for setup, tests and the deliverables. T
 `f674655` for #397, at `a9402bb` for PR #395 (brief 61, fork branch `feat/gba-old-agbcc`), and at `da598c1` for
 pret/agbcc. Branch: `feat/agbcc-built-on-macos`, **stacked on #395** (see "Where the work happens").
 
+## #395 merged (2026-12-18): a rebase onto main is what's left
+
+#395 was squash-merged on 2026-12-18 (`f735251`). n-delic approved #397's own commit the same day (`_build_agbcc`
+with `_AGBCC_CSE_EDITS`, `truststore`, Arm GNU `14.2.Rel1` for Intel Macs, CI's GBA tools step, docs and tests; on
+Windows 175 passed, 59 skipped, and all 5 checks passed) but didn't merge it: the branch still carries #395's pre-squash
+commit (`c643b6b`), which conflicts with main in `src/decompnet/toolchains.toml` and `tests/test_gba.py`. Left, in
+`~/tmp/pr397/decompdecomp` (the fork is `origin`, n-delic's repository `upstream`): `git fetch upstream`, then
+`git rebase --onto upstream/main c643b6b feat/agbcc-built-on-macos` (n-delic wrote `git rebase --onto origin/main
+c643b6b`, where `origin` is the upstream in their clone; the squashed #395 drops out of the branch), force-push, and
+take "Stacked on #395" out of the PR body (`PR.md` in the work folder, then `gh pr edit 397 --repo
+n-delic/decompdecomp --body-file ../PR.md`). No code changes are asked for. #397 changes `.github/workflows/check.yml`,
+so n-delic clicks the merge in GitHub's UI once the checks pass on the rebased branch.
+
+## Rebased onto #395's review fixes (2026-12-15)
+
+#395's review fixes were amended into its commit (`c643b6b`), and #397 was moved onto it with
+`git rebase --onto origin/feat/gba-old-agbcc cef8f8b feat/agbcc-built-on-macos`: now `4f8342b`, no conflicts, the
+same files as `62bd85d`. Both merge into main (`a7b46a0`) without conflicts. Still held until #395 merges.
+
+## Review (2026-12-15): approved in substance, waiting for #395 to merge
+
+n-delic reviewed #397's own commit (`62bd85d`, on #395's `cef8f8b`): `_build_agbcc` with `_AGBCC_CSE_EDITS`,
+`truststore` for `_download`, Arm GNU `14.2.Rel1` for Intel Macs, CI's GBA tools step and the new tests are clean.
+Approval and merge wait for #395 (brief 61's review: ROADMAP.md and `site/public/index.html`). #395's fixes are
+pushed (`c643b6b`) and #397 is rebased onto them (`4f8342b`, 2026-12-15). Left: once #395 merges, rebase onto
+`upstream/main` (`git rebase --onto upstream/main c643b6b feat/agbcc-built-on-macos`; squashed, #395's commit drops
+out), force-push, and take "Stacked on #395" out of the PR body. No code changes are asked for. #397 changes `.github/workflows/check.yml`,
+so n-delic may have to click the merge in GitHub's UI. As of main `85bf3e2`, #397 merges without conflicts, and so
+does #399 beside it.
+
 ## Why
 
 On a Mac, a GBA project says "agbcc has no build for this computer yet" and nothing compiles: agbcc's only download is
@@ -79,10 +109,8 @@ and the export assembles and links with it. Apple's `as` and `cpp` are not the G
 8. **The CI and test leftovers**:
    - `check.yml:53-65` (Intel runner's `llvm@18`): **drop it**, and leave `check.yml`'s "Demo linker and object
      tools" step as main has it. #399 fixes that job for every PR. Decided (2026-12-13): no separate PR for it either;
-     Intel Mac support goes in August 2027. Until #399 is merged,
-     `check / macos (macos-15-intel)` fails on every PR, this one included (it runs for about 5 hours, then fails):
-     don't fix it here and don't count it as this PR's failure. Every other check must pass. If #399 has merged by the
-     time you prepare the diff, the user rebases onto it (see "Where the work happens").
+     Intel Mac support goes in August 2027. #399 merged on 2026-12-15 (`a7b46a0`), so
+     `check / macos (macos-15-intel)` runs its tests again once #397 is rebased onto main: every check must pass.
    - The Intel `arm-gnu` 14.2.rel1 part: keep it, and ask the user to install it on their Intel Mac
      (`toolchains.install('arm-gnu')`), since its sha256 can't be checked from the agent's workspace
      (`developer.arm.com` is refused there). The Intel Mac's clone is `~/src/pr397/decompdecomp`, with its own
@@ -165,7 +193,6 @@ says what users get, its body why: the build gives the same code as pret's Linux
 
 - `agbcc_arm`: brief 69 (pret's 64-bit `double` bug first, then making it selectable).
 - Brief 68's PR to pret: when it merges, a later PR pins the new source and drops the build-time `cse.c` edit.
-- `check / macos (macos-15-intel)` fails until #399 is merged; it fails on every open PR, not because of this one.
 - Downloading pret's macOS archive in place of the build, once brief 66 is merged.
 - The Linux download's pin can break: pret's deploy replaces `agbcc.tar.gz` on every push to master, so the sha256
   at `toolchains.toml:985` stops matching the next time pret merges anything (brief 66's PR and brief 68's

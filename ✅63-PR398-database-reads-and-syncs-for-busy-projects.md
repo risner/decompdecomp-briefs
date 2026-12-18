@@ -4,7 +4,11 @@ Severity: medium. Read 00-README.md first for setup, tests and the deliverables.
 (1.0.11-alpha.3, main on 2026-12-10). Branch: `perf/fewer-database-reads-and-syncs`. PR #357 (brief 21) will be
 stacked on this PR: see "After this PR".
 
-## Status (2026-12-13)
+## Status (2026-12-15): done
+
+PR #398 merged on 2026-12-15 (squashed, `e2ac5ff`). Its review had no follow-ups; CI passed but the Intel Mac job
+(#399). The rest of this section is as it stood before the merge.
+
 
 PR #398 is open (fork branch `perf/fewer-database-reads-and-syncs`, `2f20e74`, on `19328fd`, which is still
 upstream's main: no rebase needed). Left: the live run (the work folder's `do2.sh`, from "Live run"; it runs on
@@ -83,5 +87,5 @@ Co-authored-by: RetroGameDeveloper <40120498+RetroGameDeveloper@users.noreply.gi
 
 ## After this PR
 
-PR #357 is rebased onto this PR's branch, and its `SYNCHRONOUS` and `RENEW_SLACK` hunks drop out (they're here).
-The user does the rebase; brief 21 says so.
+PR #357 is rebased onto `upstream/main` (which has this PR since `e2ac5ff`), and its `SYNCHRONOUS` and `RENEW_SLACK`
+hunks drop out (they're here). The user does the rebase; brief 21 says so.

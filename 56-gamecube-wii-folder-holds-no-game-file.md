@@ -6,7 +6,7 @@ Severity: low. Read 00-README.md first for setup, tests and the deliverable. Lin
 ## The problem
 
 - A big disc image is too big to copy through the window, so the import asks for its path instead
-  (`src/decompnet/app/static/js/home.js`, `tooBigToCopy` :388-393, `askPath` :608-...). The path field is "Path to
+  (`src/decompnet/app/static/js/home.js`, `tooBigToCopy` :389-393, `askPath` :608-...). The path field is "Path to
   the game file, or a Windows game's folder" (:612).
 - The user gave folders: first an extracted disc's `sys` folder (holding `main.dol`), then the folder holding the
   disc image. Both times:

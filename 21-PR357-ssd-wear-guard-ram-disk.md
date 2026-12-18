@@ -134,6 +134,12 @@ Both modes:
 - `synchronous=NORMAL` (`store.SYNCHRONOUS`). The database can't be damaged by it, but a power cut can lose the last
   few commits. The guide says so.
 - `_renew` reads first and writes only when the hold is more than `RENEW_SLACK` (60 s) short: about once per search.
+- Fork mode's claim renewal (`ForkEngine._attempt`, the `MAX(expires_at, …)` hunk in `58f7bbe`) is split out as
+  brief 72, to land on its own from main.
+- The compile work folder and cached include/context directory for host-run ROM compiles (sandbox `none`/`bwrap`);
+  WSL/Linux-runner staging and PROJECT-mode objects stay here) are split out as brief 73, to land on its own from
+  main. Brief 73 is a smaller first piece: no `Require it`, status, `/dev/shm` auto-pick, mount tracking or fill
+  counting.
 
 Docs: GUIDE.md "Compiles and your SSD" (with "What still goes to the disk"), README, CONTRIBUTING, CONVENTIONS and
 ROADMAP.
@@ -147,7 +153,13 @@ ROADMAP.
   the changed 4 KB pages.
 - **The database's remaining writes** (matches, improvements, attempts). These are needed.
 
-## Where the work stands (2026-12-10)
+## Where the work stands (2026-12-10; rebased 2026-12-15)
+
+- **2026-12-15: rebased onto `upstream/main` (`a7b46a0`) and force-pushed (`58f7bbe`).** The first commit's conflicts
+  (`store.py`'s comment over `SYNCHRONOUS`, `tests/test_deep_permuter.py`) were resolved with
+  `357-store-resolved.diff` in `~/tmp/decomp-PC/prs/357-ssd`; #398's `SYNCHRONOUS`, `RENEW_SLACK` and claim test drop
+  out as already on main. The commits are now `7273145`, `8da162b` and `58f7bbe`. Mac full run: 2490 passed, 163
+  skipped (`357-rebase-full.log`). Steps 0 and 1 below are done; 2 to 5 are left.
 
 - PR #357 is a draft. Its branch has three commits of its own on top of `906f7bc` and #352's `f109395`:
   - `8414404` the first version (ROM mode);
@@ -164,10 +176,9 @@ ROADMAP.
     failed (the `agents.py` race above).
   - ruff is clean.
 - Next steps for the user:
-  0. Wait for brief 63's PR (#398, fork branch `perf/fewer-database-reads-and-syncs`): it takes this PR's `synchronous=NORMAL` (`store.SYNCHRONOUS`) and `_renew`'s
-     `RENEW_SLACK`, and this PR is stacked on it. Rebase onto that branch instead of `upstream/main`, and drop those
-     two hunks.
-  1. Rebase the branch onto 63's branch (step 0), which starts from `upstream/main`. `f109395` drops out, since
+  0. Brief 63's PR (#398) merged on 2026-12-15 (squashed, `e2ac5ff`): main now has this PR's `synchronous=NORMAL`
+     (`store.SYNCHRONOUS`) and `_renew`'s `RENEW_SLACK`. Rebase onto `upstream/main` and drop those two hunks.
+  1. Rebase the branch onto `upstream/main` (step 0). `f109395` drops out, since
      `a815ad8` has the same change. Then run ruff and the full tests again (`script`), and push with
      `--force-with-lease`.
   2. On the Mac, set Settings → Compile folder to the RAM disk and run `sudo fs_usage -w -f diskio` during a

@@ -6,7 +6,8 @@ setup, tests and the deliverables. Line numbers here are at #397's rework commit
 `19328fd`, and at pret/agbcc `da598c1`. Branch: `fix/agbcc-follows-pret-source` (or, if #397 is still open, the work
 goes into #397 instead: see "Which case").
 
-**Status: waiting.** Start when the first of these happens:
+**Status (2026-12-15): waiting, and may never start.** pret/agbcc isn't taking new PRs, so #94, #95 and #96 may never
+merge and pret's master may stay at `da598c1`: then the pins never go stale. Start when the first of these happens:
 
 - brief 68's PR to pret/agbcc merges, or pret answers it (fix 1 or fix 2);
 - PR #94 to pret/agbcc (brief 66) merges;
