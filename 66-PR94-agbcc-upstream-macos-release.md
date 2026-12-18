@@ -1,15 +1,32 @@
 # Fix 66: pret/agbcc publishes a macOS build beside its Linux one
 
+**Status (2026-12-15): may never merge.** pret/agbcc isn't taking new PRs (2026-12-15), so this may never merge. decompdecomp doesn't need it: #397 builds agbcc and old_agbcc on a
+Mac from pret's pinned source at install time.
+
 Severity: medium. Read 00-README.md first, but **this brief's repository is pret/agbcc, not decompdecomp**: the
 README's clone, `uv sync`, ruff and pytest steps don't apply, and this brief gives its own commands. Its deliverables
 and who-runs-what rules do apply. Line numbers here are at pret/agbcc `da598c1` (master on 2026-01-20, the newest
 commit as of 2026-12-11). Branch: `macos-release` (pret has no branch-name rule).
 
-## Status (2026-12-13)
+## Status (2026-12-14)
 
-PR #94 is open. Its round 3 update (`3b42178`, `PR3.md`) is **held for brief 68**: every Mac build (clang) gives
-different code from the Linux release until pret fixes `gcc/cse.c`. `agbcc_arm`'s run-to-run `double` constants are
-brief 69, a separate pret bug that the Linux release has too.
+PR #94 is open and ready for review, with round 3 squashed into one commit (message `COMMIT4.txt`, body `PR3.md`, both
+in the work folder). It doesn't wait for brief 68's pret PR, #95, but until #95 is merged every Mac build (clang), this
+PR's archive included, gives different code from the Linux release, as `PR3.md` says. #95 makes every build give what
+clang builds give, so after it the Linux release changes and the Mac build doesn't. `agbcc_arm`'s run-to-run `double`
+constants are brief 69, a separate pret bug that the Linux release has too.
+
+When #95 is merged (pret's deploy rebuilds `agbcc.tar.gz` from the fixed source):
+
+1. Make `corpus3/`'s references again from the new release, on Linux: they hold the old release's output, which
+   differs in `dprintf.c`. Then run `compare3.sh` with this branch's Mac build (both halves) against them. `agbcc` and
+   `old_agbcc` should match on all 250 files.
+2. If #94 is still open, replace `PR3.md`'s first "Not in this PR" item with a line pointing to #95, update the
+   Tests section with step 1's results, and the user posts it: `gh pr edit 94 --repo pret/agbcc --body-file PR3.md`.
+   If #94 merged first, there's nothing to post: give step 1's result on #95 instead, if pret wants it.
+
+If pret asks for #95's other fix instead (keep the release's output), the Linux release doesn't change, and step 1
+compares against the current references.
 
 ## Why
 

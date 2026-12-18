@@ -2,9 +2,9 @@
 
 Severity: low-medium. Read 00-README.md first for setup and the deliverables. Line numbers here are at `19328fd`
 (1.0.11-alpha.3, main on 2026-12-10). Comes from study 39 (its "Steps, and which are worth doing", step 4) and
-brief 50 (PR 394 if it keeps that number), which did the same for PC and Xbox with Ghidra's Function ID.
-Branch: `feat/gamecube-wii-library-functions-set-aside`. Depends on brief 50's PR being merged (see "Before you
-start").
+brief 50 (PR #394, merged 2026-12-18 as `43269a2`), which did the same for PC and Xbox with Ghidra's Function ID.
+Branch: `feat/gamecube-wii-library-functions-set-aside`. It waited for brief 50's PR, which is merged: start from
+`upstream/main` (see "Before you start").
 
 ## The problem
 
@@ -26,9 +26,9 @@ agents and in progress.
      list). If nothing in the output says so, say what the choices are before building on one.
    - How decompdecomp starts a GameCube or Wii project and keeps dtk's names (`consoles/gc_wii/scratch.py`;
      `consoles/gc_wii/__init__.py:110-116`, which renames in every `symbols.txt`).
-2. Brief 50's PR makes two fixes this brief needs: `set_aside.json` entries the user gives back stay given back
-   (`network.reopen`, `forkengine.sync`), and its `"functions"` by address are read (`forkengine._set_aside`). Work
-   on top of `upstream/main` once that PR is merged. If it isn't merged yet, stop and ask.
+2. Brief 50's PR (#394, merged 2026-12-18 as `43269a2`) makes two fixes this brief needs: `set_aside.json` entries
+   the user gives back stay given back (`network.reopen`, `forkengine.sync`), and its `"functions"` by address are
+   read (`forkengine._set_aside`). Both are on `upstream/main`: work on top of it.
 3. A GameCube or Wii project has no `functions.json`, so `set_aside.json`'s `"functions"` by address
    (`forks/objdiff.py:137` `expand_set_aside`) can't reach it. Its symbol form (`{"<symbol>": why}`) can. Check
    that against how `forkengine._set_aside` (`app/forkengine.py:335`) reads it for a dtk project.

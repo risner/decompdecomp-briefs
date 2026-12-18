@@ -4,6 +4,39 @@ Severity: medium. Read 00-README.md first for setup and the deliverables. Line n
 2026-12-09). Comes from study 39 (`39-library-functions-named-by-ghidra-function-id-study.md`, with its measurements).
 Branch: `feat/library-functions-from-function-id`.
 
+## Status (2026-12-18): done
+
+PR #394 was approved by n-delic on 2026-12-18 and squash-merged the same day as `43269a2`. Its review's two
+non-blocking notes are in #402, which is still open: it carries this PR's pre-squash commit (`56cddcc`) and has to be
+rebased onto main. Briefs 51 and 57 waited for this merge and can start from `upstream/main`. The sections below are
+as they stood before the merge.
+
+## Rebased (2026-12-15)
+
+Rebased onto main and force-pushed: `56cddcc`, on `a7b46a0`. Waiting for n-delic to merge. The follow-up with the
+review's two notes is open as #402, stacked on this branch.
+
+## Review (2026-12-15): approved; rebased and pushed, waiting for the merge
+
+n-delic approved #394 at `ae5b3f1` (two commits: `4237d1a`, `ae5b3f1`) but couldn't merge it: #382 merged first
+(`0af8ba3`) and conflicts in `src/decompnet/consoles/pc/scratch.py`, in `reanalyse_program`, where #382 added
+`thunk_calls` beside this PR's `name_library_functions`. `git merge-tree` against main (`85bf3e2`) shows that one
+conflict; `network.py` and `tests/test_pc.py` merge cleanly. Rebase onto `upstream/main`, keep both calls, run the
+checks again, and force-push; n-delic merges right away.
+
+Prepared 2026-12-15 in `~/tmp/decomp-PC/prs/50-PR394-rebase`: `do.sh` rebases, resolves the conflict with
+`394-scratch-resolved.diff` (`reanalyse_program` returns early only when both the functions and #382's `thunks` are
+unchanged, and runs `name_library_functions` then), and changes nothing else; `COMMENT.md` tells n-delic. Done: pushed
+as one commit (`56cddcc`, on `a7b46a0`) and the comment posted.
+
+The review's two non-blocking notes are in the #392/#401 follow-up (`~/tmp/decomp-PC/prs/review-follow-ups-392-401`),
+which opens once #394 merges:
+- `forks/ghidra_scripts/DecompWtfFunctions.java:38`: `b.getComment().trim()` assumes a "Function ID Analyzer"
+  bookmark always has a comment.
+- `consoles/xbox/__init__.py:126-130`: `Xbox.create_project` runs `pc.create(...)` (which runs
+  `name_library_functions`) before `scratch.set_aside_libraries(root, info)` marks the XDK's library sections
+  generated, so functions in both are listed in `set_aside.json` on the first import (a reimport clears them).
+
 ## The problem
 
 A PC or Xbox import runs Ghidra's analysis (`forks/ghidra.py:135` `functions`, called from

@@ -1,9 +1,10 @@
 # 51: a PC game's library functions found exactly, from the libraries of the Visual C++ that built it
 
 Severity: medium. Read 00-README.md first for setup and the deliverables. Line numbers here are at `5182113` (main on
-2026-12-09). Comes from study 39 (`39-library-functions-named-by-ghidra-function-id-study.md`). Builds on brief 50:
-open it on top of 50's PR (a stacked PR, 00-README.md "The commands") or after 50 merges, since it writes to the same
-`"names"` and `set_aside.json`. Branch: `feat/library-functions-from-own-visual-cpp`.
+2026-12-09). Comes from study 39 (`39-library-functions-named-by-ghidra-function-id-study.md`). Builds on brief 50,
+whose PR #394 merged on 2026-12-18 (`43269a2`): start from `upstream/main`, which has 50's code for `"names"` and
+`set_aside.json` (no stacked PR). It still needs brief 53's libraries. Branch:
+`feat/library-functions-from-own-visual-cpp`.
 
 ## The problem
 
@@ -63,7 +64,8 @@ project, never the library's bytes. PC has the same libraries within reach: the 
 4. **x64.** Add AMD64 (`0x8664`) to the machines `code_sections` reads, with its relocation types:
    `IMAGE_REL_AMD64_ADDR64` (0x01, 8 bytes), `ADDR32` (0x02, 4), `ADDR32NB` (0x03, 4), and `REL32` to `REL32_5`
    (0x04-0x09, 4). Check these against the PE/COFF specification.
-5. **Use the matches.** In `create` (and in Reimport's `reanalyse_program`), before brief 50's Function ID step: each
+5. **Use the matches.** In `create` (and in Reimport's `reanalyse_program`), before brief 50's Function ID step
+   (`name_library_functions` on main): each
    function whose extent is the library function's (as `set_aside_xdk_functions` checks with `exact`) gets the
    library symbol's `plain_name` in `"names"`, and an entry in `set_aside.json`:
    `"library code: CFoo::Get from nafxcw.lib (afxwin1.obj), as your Visual C++ 2008 SP1's libraries match it"`.

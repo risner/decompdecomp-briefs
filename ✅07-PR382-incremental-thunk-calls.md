@@ -2,6 +2,9 @@
 
 Severity: low to medium. Read 00-README.md first for setup, tests and the deliverable.
 
+**Status: done.** PR #382 was approved at `c3d4eba`, rebased onto main after #372, #370, #380 and #386 merged, and
+merged on 2026-12-15 as `0af8ba3`. Its review had no follow-ups.
+
 ## Background
 
 A program linked with `/INCREMENTAL` (Visual C++ 6.0's default with `/DEBUG`) starts its code with a table of

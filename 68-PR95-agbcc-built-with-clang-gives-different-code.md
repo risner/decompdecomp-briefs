@@ -1,5 +1,8 @@
 # Fix 68: agbcc built with clang (every Mac) gives different code from pret's Linux release
 
+**Status (2026-12-15): pret/agbcc PR #95 open; may never merge.** pret/agbcc isn't taking new PRs (2026-12-15), so this may never merge. decompdecomp doesn't need it: #397
+applies the same fix itself when it builds agbcc on a Mac (`_AGBCC_CSE_EDITS`, fix 1 here).
+
 Severity: medium-high. Read 00-README.md first, but **this brief's repository is pret/agbcc, not decompdecomp**, like
 brief 66: the README's clone, `uv sync`, ruff and pytest steps don't apply, and this brief gives its own commands. Its
 deliverables and who-runs-what rules do apply. Line numbers here are at pret/agbcc `da598c1` (master on 2026-01-20,
@@ -167,7 +170,8 @@ The commands that only the user runs:
 ## Afterwards
 
 - **Brief 66**: once this is merged (or pret says which output is right), update round 3's `PR3.md`: its first
-  "Not in this PR" item becomes a line pointing to this PR, and PR #94's update can go ahead.
+  "Not in this PR" item becomes a line pointing to this PR (#95), if #94 is still open
+  (brief 66's Status says how).
 - **Brief 67** (PR #397) is decided: it applies fix 1 (*keep pret's current output*) to the pinned source at build
   time, because decompdecomp needs a Mac build that gives the same code as the Linux release everyone else uses,
   whichever way pret decides. Checked on 2026-12-13 on Linux with clang 18: clang-built `agbcc` and `old_agbcc` both
