@@ -2,8 +2,8 @@
 
 Severity: feature study (not a bug). Read 00-README.md first for setup. **Depends on study 48**: start only after 48
 passed its gates, and read its write-up and the briefs it wrote first. Whatever 48 settled (the in-between tool, the
-plugin folder and its name, the stamp file, the comparison script in `~/tmp/decomp-PC/repro/`, how `compile.py` runs a
-converted compiler) is reused here, not worked out again. decompdecomp line numbers are at `5182113` (upstream main
+plugin folder and its name, the stamp file, the comparison script in `~/tmp/decomp-PC/fix-briefs/repro/`, how `compile.py`
+runs a converted compiler) is reused here, not worked out again. decompdecomp line numbers are at `5182113` (upstream main
 on 2026-12-07); DAISY line numbers are at `ad7f83d` (nullmoth/daisy main on 2026-12-09). The research behind this brief
 was shallow, and written before 48 ran: expect errors, and correct them.
 

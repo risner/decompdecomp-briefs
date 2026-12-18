@@ -6,9 +6,9 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 18, 2026.
+Status is as of December 19, 2026.
 
-A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs not started, the open, pending and draft ones, the complete ones, and PRs that had no brief.
+A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs by state: started, not started (in the order to do them), open PRs, deferred or waiting, studies, complete, and PRs that had no brief.
 
 Unless the brief explicitly says otherwise:
 - Do not invent file-management or cleanup rules for the output folder.
@@ -186,8 +186,8 @@ brief gives.
 
 ### Other rules
 
-- A script needed across briefs is documented in its brief and stored in `~/tmp/decomp-PC/repro`. To run one, use
-  `.venv/bin/python -I <path>/repro/{script}.py`.
+- A script needed across briefs is documented in its brief and stored in `~/tmp/decomp-PC/fix-briefs/repro`. To run
+  one, use `.venv/bin/python -I ~/tmp/decomp-PC/fix-briefs/repro/{script}.py`.
 - Code style: match the repo (AGENTS.md, CONTRIBUTING.md). Its comments and docstrings are plain sentences about
   what the code does and why; keep that voice.
 - Games: don't use the real name of any game in tests, commits, etc.
@@ -199,110 +199,136 @@ Each brief says, near its top, the commit its line numbers are at (e.g. "Line nu
 moves after that: find it by name, not by line number, and give the current line numbers (at today's `upstream/main`)
 in what you write and deliver. Where a brief's numbers are off, tell the user which ones and what they are now.
 
-## Briefs not started
+## Started
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 62-import-extent-defects.md | GBA functions imported with wrong extents (a start on a literal-pool word, an end before the function's own pool, a prologue stub with its body unlisted); the reporter's repairs gave +243 matches. Check against main's splitter, which already takes the pool (`split.py:204-206`) and drops a size-0 start on a pool word (`:207`, #297) | high | deferred: RetroReversing's fork; adapt to main first. Reproduced on main's splitter (2026-12-14, brief 67's feature run, a real game): 17 functions start on the previous function's pool word with code after it, and the export's `as` stops (`invalid offset, value too big`) |
-| 60-adding-missing-functions.md | GBA functions the import missed, added by editing the database with the app closed (reporter's procedure, 282 added); main's `split_function` can already add one outside a function (`app/engine/editing.py:39-48`, `function_at`) | high | deferred: RetroReversing's fork; adapt to main first |
-| 70-agbcc-pins-follow-pret-after-68-and-66.md | decompdecomp's agbcc pins go stale once pret/agbcc's master moves: the Linux release's sha256 (rebuilt on every push) and the Mac's pinned source with `_AGBCC_CSE_EDITS` (brief 68's fix 1); update both in one PR, or in #397 if it's still open | high once triggered | waiting, and may never start: it needs pret's master to move from `da598c1`, and pret/agbcc isn't taking new PRs |
-| 72-fork-mode-try-rewrites-claim.md | a try in a project (fork mode: PC, Xbox, PS4, GameCube/Wii, DS) rewrites its claim's hold on every try, a database commit per permuter variant, and cuts a Deep permuter search's longer hold back to 30 min: write it only when the hold is half gone, and never shorten it (split from #357 / brief 21; #398 already took `_renew`'s `RENEW_SLACK`) | high | not started |
-| 76-standalone-dll-import.md | a PC game's `.dll` picked on its own is imported as the anonymous main program: written to `orig/<id>.exe`, the programs beside it pulled in as its modules, its exports not read; make it a module of its own with a stable name, `orig/<id>.dll`, `functions.json`'s `"module"` and its units under `src/auto/<module>/` | feature (high for DLL-heavy games) | not started |
-| 77-pc-own-compilers-alone.md | a PC project can't configure or import with only the user's own Visual C++ copies: `tool_args` (`scratch.py:2893-2907`) refuses without an installed pack before reading own compilers, `configure.py` requires `--msvc` (`:40`), `compile.py` requires `--include` (`:159`), and the generated README still tells users to pass `--msvc` (`scratch.py:3476`); allows own compilers alone, makes `--msvc`/`--include` optional, and fixes the README text | high for own-compiler-only users | not started; starts from `upstream/main` (`a7b46a0`); leaves wibo gating to brief 78; its tests include `test_a_compiler_without_sdk_headers_can_build_from_the_project_header` (brief 74 doesn't duplicate it) |
-| 73-compile-work-directory.md | host-run ROM compiles copy the project's include dirs and `context.h` (megabytes) into the system temp work folder on every try: let the user pick a compile work folder in Settings/`DECOMP_COMPILE_DIR`, and cache one merged include/context dir per header version, referenced in place (`{include}` or bwrap `--ro-bind`) so no headers are copied per compile; sandbox `none`/`bwrap` only, no WSL/runner/fork mode/Require it (split from #357 / brief 21) | high | not started |
-| 71-restore-keeps-data-names.md | opening a save (or a room guest taking the host's layout) keeps data names only where a function is (`rooms.py:240-261`), so every match whose C names a global comes back as "no longer match" (GBA demo: `game_tick` 77.7% after a restore; N64: a renamed `D_` comes back as `D_`); needed by 65's reporter | high | not started |
-| 59-app-freeze-db-bottleneck.md | the app freezes from a database bottleneck on a heavily used ROM project (1.3-1.4 million compiles, 7-14 GB; reported on RetroReversing's fork, GBA): the reporter's lock-stall and deep-pass signatures, py-spy dumps, then main's header and attempt queries that read the whole table | medium | not started: py-spy record in (a queue on the project lock behind back-to-back syncs); reproduce on main next |
-| 78-wibo-only-when-needed.md | `scratch.tool_args` (`scratch.py:2904-2906`) always fetches wibo and passes `--wibo` off Windows, even when the selected compilers are the wine-run `msvc2015` pack or own compilers whose runner is `wine`/none; fetch/pass wibo only when an installed pack has `wine = false` or an own compiler's `runner == "wibo"` | medium | not started; starts from `upstream/main` (`a7b46a0`); overlaps brief 77 in `scratch.tool_args` (whichever lands second resolves a one-line conflict); its tests isolate from 77 with fake packs |
-| 74-missing-tests.md | nothing on main tests the path a user with only their own x64 Visual C++ runs: own copy, no pack, no wibo, from import to rebuild and reimport. First verify on main what's covered and that no own-only bug remains; then add a unit test that an own wine-run x64 copy needs neither `--msvc`, `--wibo` nor a download (`tool_args`), the missing `pack_version`/`blockers`/compiler-id assertions in `tests/test_pc.py:5875-5889`, and an isolated end-to-end test with a real own x64 copy (opt-in, temp toolchains and wine prefix, the copy's own runner, Ghidra/objdiff/wine skip gates); brief 77's no-SDK-headers test isn't repeated | medium (tests only) | not started; depends on briefs 77 and 78 merged; starts from `upstream/main` (`a7b46a0`) plus those |
-| 80-compiles-that-dont-land.md | a compile can be accepted, recorded and committed while the code (or a polish's comment) the agent sent never reached the file: the shape a polish run on an Xbox game found, where the comment's placement was fixed but nothing checks that what was written is what the file holds; audit every project-mode write (`_place`/`_rewrite`, `compile_tools.preview`'s `write_text`, `edit_file`), re-read what was written, and fail the attempt instead of reporting a match | medium-high | not started |
-| 81-brief-shows-the-definition-comment.md | only polishing's brief shows the comment above a definition (`_current_source(comment=True)`); the general brief (`brief()`, `forkengine.py:2880-2882`) and the similar/twin sources slice the definition alone, so decompiling agents, redrafts and agents following a twin never see what the function does — show it where the text is shown, never where it's parsed (`is_asm`, `_unresolved_lines`) | medium | not started; starts from `upstream/main` (`a7b46a0`); keeps the rule that only polishing writes a comment |
-| 82-comment-placement-tests.md | the comment-placement rules (a definition's comment goes in its file with it, fixed three times) are tested end to end only in `test_pc.py`, which needs Visual C++ and a demo game, so CI runs none of them; cover the rules tool-free, and test the paths left untested (parked draft's carried comment, wrapper `kept`, C++ method, `#include`d file, CRLF, two definitions, comment-only send, ROM mode) | low-medium (tests only) | not started |
-| 64-tool-constraints.md | tools agents keep hitting on GBA: phase capture is native-GCC only, `asm` is refused, boundary repairs are MIPS-only; and three Retro-only bugs (an exact match stuck behind a best of 0, a `result['choices']` race, a repair family's `str.index`) | medium | deferred: RetroReversing's fork; adapt to main first |
-| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs keep only `Bin` and `Include`, so no pack compiler has its static runtime, MFC or ATL libraries; 51 matches against them and 50's checks build test programs with them (from study 39) | medium | not started |
-| 51-pc-library-functions-matched-from-own-visual-cpp.md | a PC game's library functions found byte for byte in the libraries of the Visual C++ that built it, like the Xbox's XDK matching (from study 39; builds on 50, whose PR #394 merged 2026-12-18, and needs 53's libraries) | medium | not started |
-| 42-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; the Xbox's LTCG harness could start it (ROADMAP item E) | medium | not started |
-| 55-later-doesnt-stop-an-automatic-update.md | with "Install updates by itself" on, "Later" only hides the question: the background check installs the update anyway (from #316) | low-medium | not started |
-| 57-gamecube-wii-library-functions-dtk-names-set-aside.md | a GameCube or Wii game's library functions that dtk's own signatures name stay open to agents and in progress: set them aside (after brief 50's PR) | low-medium | not started |
-| 32-xbox-ltcg-wine-preflight.md | an Xbox game built with link-time code generation needs wine, and nothing says so before an agent's harness build fails | low-medium | not started |
-| 19-compiler-folder-with-no-version-hides-the-next.md | a compiler folder whose c2.dll has no version hides a whole one beside it (2015's bin/x86_amd64, 2017's Hostx86/x64 and Hostx64/x86) | low | not started |
-| 33-pc-data-reads-reparse-when-projects-alternate.md | PC data reads parse every program again when two projects take turns, and the .exe twice | low | not started |
-| 35-own-copies-with-one-build-number-give-one-compiler.md | two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered | low | not started |
-| 37-visual-cpp-inventory-against-setup-msvc.md | add setup-msvc as a source in docs/VISUAL-CPP.md | low | not started |
-| 41-visual-cpp-2012-to-2022-phase-d.md | study: games of Visual C++ 2012, 2013, 2015 and 2019+ build with their own compiler, one generation per PR (ROADMAP item D) | low | not started |
-| 56-gamecube-wii-folder-holds-no-game-file.md | a GameCube or Wii game's folder "holds no game file", with a message only about Windows games (from #316) | low | not started |
-| 79-open-a-saved-project-from-its-project-folder.md | issue #400: "Open a saved project" wants the `progress` folder itself and refuses the project folder (`~/Decomp/<game>`) with "isn't a decompdecomp save" (`saves.py:595-600`), and nothing on screen says to pick `progress` (`home.js:670-671`); since #142 the save writes itself there, so users never see it. Look in `<folder>/progress` too, link that folder (`saves.py:612`, :647-648), say where it looked, and reword the dialog. Also (from #387): the "That's a bug" message points to the log file instead of the "Copy for a bug report" button (`support.py:88-90`), and `Jobs.start` defines `progress` twice so progress reports skip the cancel check (`support.py:122-132`) | low | not started; check #400 for the reporter's answer first ("Fixes" or "Part of" #400) |
-| 34-pack-compiler-names-by-product.md | the downloadable packs' compilers are named by version ("Visual C++ 9.0 SP1"), a game's by product ("Visual C++ 2008 SP1") | low (wording) | not started |
-| 27-arm-windows-and-linux.md | study: what ARM Windows (Windows' own x64 emulation) and ARM Linux (native tools only; FEX and the like out of scope) would need, by console | feature study | not started |
-| 28-freebsd-x64.md | study: decompdecomp on FreeBSD amd64 like Linux today, without the Linux compatibility layer; the 32-bit wine risk on FreeBSD 15 | feature study | not started |
-| 30-charm-library-signature-database.md | study: generate a database of signatures for libraries (CHARM), for what Ghidra's shipped databases don't cover (PS4's clang libraries, the consoles' SDKs, newer Visual C++) | feature study | not started |
-| 40-ida-users-own-copy-names.md | study: names and library functions from the user's own IDA, read from a file IDA writes | feature study | not started |
-| 43-64-bit-pc-games-what-is-left.md | study: 64-bit PC games' four gaps (FH4 funclets, exact drafts, real PDBs, cold parts; ROADMAP item F) | feature study | not started |
-| 44-visual-cpp-2005-to-2010-what-is-left.md | study: 2005-2010's EH stubs, wibo's linker support, the pack on Windows | feature study | not started |
-| 45-visual-cpp-2017-on-windows-and-zi-under-wine.md | study: the 2017 pack on a Windows computer, and /Zi under wine | feature study | not started |
-| 46-ghidra-queries-for-agents.md | study: what agents could ask Ghidra while they work (a Ghidra MCP server, or decompdecomp tools of its own) | feature study | not started |
-| 47-tell-visual-cpp-2005-rtm-from-sp1.md | study: tell a 2005 RTM game from an SP1 one at import (both Rich header build 50727) | feature study | not started |
-| 48-visual-cpp-2017-native-on-macos-with-daisy.md | study: Visual C++ 2017's 64-bit compiler (14.16-x64) converted by DAISY into a native arm64 Mac compiler in a pack's HostMacArm64 folder; proven against wine on a real PC project's objects | feature study | not started |
-| 49-wibo-compilers-native-on-macos-with-daisy.md | study: Visual C++ 6.0 to 2010's 32-bit compilers converted by DAISY's 32-bit route into native arm64 Mac programs, compared with wibo for identical objects and speed (Rosetta 2 goes away after macOS 27); depends on study 48 | feature study | not started |
-| 52-zword-beside-ghidra.md | study (issue #391): Zword beside Ghidra, not replacing it: a second draft scored by decompdecomp's own diff, a cross-check of function discovery, and agent questions (with brief 46) | feature study | not started |
-| 54-visual-cpp-2017-32-bit-native-on-macos-with-daisy.md | study (after 48): Visual C++ 2017's 32-bit compiler (14.16) as a native arm64 Mac program, from Microsoft's 64-bit-hosted Hostx64/x86 through DAISY's 64-bit route, against the pack's compiler under wine | feature study | not started |
-| 58-ds-library-functions-named-and-set-aside.md | study: a DS game's library functions (NitroSDK, MSL, BIOS calls) named and set aside: signatures from the user's own SDK, and which engine | feature study | not started |
+| 72-fork-mode-try-rewrites-claim.md | project mode writes a claim's hold to the database on every try | high | started |
+| 34-pack-compiler-names-by-product.md | pack compilers are named by version, a game's by product | low (wording) | started |
+| 35-own-copies-with-one-build-number-give-one-compiler.md | own 2005 RTM and SP1 copies share one id, so the second is never offered | low | started |
 
-## Open, pending and draft
+## Not started
+
+In the order to do them.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 17-PR404-repair-flags-of-files-already-split.md | files split off before brief 02's fix keep building without /Oy-: repair them | medium | PR #404 draft (`9198518`, one commit, opened 2026-12-15). #394 merged 2026-12-18 (`43269a2`) and took analysis level 8 for its Reimport line, so #404's repair is level 9: it has to be rebased onto main and `consoles/pc/__init__.py` resolved (both PRs add a step there) |
-| 67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac: agbcc has only a Linux download; build it from pret's pinned source at install time, as PS1's GCC 2.6.3 is (from brief 63's live run) | high | PR #397 open (`4f8342b`). #395 merged 2026-12-18 (`f735251`); n-delic approved #397's own commit the same day but didn't merge it: the branch still carries #395's pre-squash commit (`c643b6b`), which now conflicts with main in `src/decompnet/toolchains.toml` and `tests/test_gba.py`. Left: `git fetch upstream`, then `git rebase --onto upstream/main c643b6b feat/agbcc-built-on-macos` (n-delic wrote `origin/main`, the upstream in their clone), force-push, and take "Stacked on #395" out of the PR body. No code changes are asked for. Its `check.yml` change means the merge is clicked in GitHub's UI once the checks pass |
-| 69-PR96-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes the high word of most `double` constants (and some `float`s) as 0 or part of a heap address, so its output is wrong and changes between runs (libc's `dtoa.c`, `ecvtbuf.c`, `mprec.c`; pret's own Linux release too). Cause: `gcc_arm` reads a `CONST_DOUBLE` as one array when each int is in its own pointer-sized element; pret fixed the same in `gcc/` in `c9378dc` but not in `gcc_arm/`. Fix in pret/agbcc by porting it; making `agbcc_arm` selectable in decompdecomp comes after | medium | pret/agbcc PR #96 open (a port of `c9378dc`, same every run, Mac byte-identical to Linux on 232 libc files); may never merge: pret/agbcc isn't taking new PRs. Making `agbcc_arm` selectable would then need decompdecomp to build it with this fix itself |
-| 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs (PC fork builds on macOS; PS2 EE-GCC through WSL on Windows); compile folder on a RAM disk, WSL /dev/shm, project objects in memory | medium-high | PR #357 draft; rebased onto main (`a7b46a0`) and force-pushed 2026-12-15 (`58f7bbe`), Mac full run 2490 passed, 163 skipped. Left: the Mac RAM-disk `fs_usage` check, the Windows WSL test, Wine's `_CL_*` files, the PR text, out of draft |
-| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc's CI builds agbcc on a Mac but publishes only the Linux archive: publish a macOS one too (a PR to pret, not decompdecomp; its merge rebuilds the Linux archive decompdecomp pins) | medium | pret/agbcc PR #94 open (round 3, one commit); may never merge: pret/agbcc isn't taking new PRs. decompdecomp doesn't need it (#397 builds agbcc on a Mac) |
-| 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang (every Mac: pret's CI, brief 66's archive, brief 67's build) gives different code from pret's GCC-built Linux release: a signed overflow at `gcc/cse.c:5491` (`get_number` in libc's dprintf.c, 1 of 250 files); find which output the games use from pret's decomps, then fix it in pret/agbcc | medium-high | pret/agbcc PR #95 open; may never merge: pret/agbcc isn't taking new PRs. #397 applies the same fix itself (`_AGBCC_CSE_EDITS`) |
+| 71-restore-keeps-data-names.md | opening a save loses data names, so matches that use a global are lost | high | not started |
+| 80-compiles-that-dont-land.md | a match can be recorded for code that never reached the file | medium-high | not started |
+| 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started |
+| 74-missing-tests.md | no test covers a PC project with only the user's own x64 Visual C++ | medium (tests only) | not started; after 78 merges |
+| 76-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) | not started |
+| 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first |
+| 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
+| 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started |
+| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries | medium | not started |
+| 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries | medium | not started; after 53 merges |
+| 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game needs wine until a build fails | low-medium | not started; overlaps 42 (PR #413) |
+| 79-open-a-saved-project-from-its-project-folder.md | "Open a saved project" refuses the project folder (issue #400); two small fixes from #387 | low | not started; check #400 for a reply first |
+| 84-unreadable-copy-tests-as-root.md | two tests rely on `chmod(0o000)`, which does nothing for root | low (tests only) | not started |
+| 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | not started; measure the cost first |
+| 37-visual-cpp-inventory-against-setup-msvc.md | docs/VISUAL-CPP.md doesn't mention setup-msvc | low (docs only) | not started |
+
+## Open PRs
+
+| File | Issue | Severity | Status |
+|---|---|---|---|
+| 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open |
+| 42-PR413-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; start it in the Xbox's LTCG harness (ROADMAP item E) | medium | PR #413 draft |
+| 57-PR415-gamecube-wii-library-functions-dtk-names-set-aside.md | GameCube/Wii library functions that dtk names stay open to agents | low-medium | PR #415 draft |
+| 83-PR417-windows-forced-sync-misses-an-in-place-edit.md | on Windows a forced sync can miss a file just edited in place (`_signature`, `progress.py:397-417`) | low | PR #417 draft |
+| 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open; may never merge; main has the workaround |
+| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open; may never merge |
+| 69-PR96-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes wrong `double` and `float` constants that change each run | medium | pret/agbcc PR #96 open; may never merge, then decompdecomp has to build `agbcc_arm` with the fix itself |
+
+## Deferred or waiting
+
+Nothing waits for a brief in this table.
+
+| File | Issue | Severity | Status |
+|---|---|---|---|
+| 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs | medium-high | deferred: PR #357 won't merge as is. Its parts become their own briefs (72, 73, more later) |
+| 62-import-extent-defects.md | GBA functions imported with wrong extents (17 in one real game on main) | high | deferred: from RetroReversing's fork; adapt to main first |
+| 60-adding-missing-functions.md | GBA functions the import missed have to be added by hand | high | deferred: from RetroReversing's fork; adapt to main first |
+| 64-tool-constraints.md | tools that don't work on GBA: phase capture, `asm`, boundary repairs | medium | deferred: from RetroReversing's fork; adapt to main first |
+| 70-agbcc-pins-follow-pret-after-68-and-66.md | agbcc's pinned download and source go stale when pret/agbcc's master moves | high once triggered | waiting for pret's master to move from `da598c1`; may never start |
+| 85-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | started; waiting for a wibo release 1.3.0 and for 42 (PR #413) |
+
+## Studies
+
+| File | Issue | Severity | Status |
+|---|---|---|---|
+| 27-arm-windows-and-linux.md | ARM Windows and ARM Linux: what each console needs | feature study | not started |
+| 28-freebsd-x64.md | FreeBSD amd64 without the Linux compatibility layer | feature study | not started |
+| 30-charm-library-signature-database.md | a signature database for libraries Ghidra doesn't cover | feature study | not started |
+| 40-ida-users-own-copy-names.md | names and library functions from the user's own IDA | feature study | not started |
+| 41-visual-cpp-2012-to-2022-phase-d.md | Visual C++ 2012, 2013, 2015 and 2019+ (ROADMAP item D) | feature study | not started |
+| 43-64-bit-pc-games-what-is-left.md | 64-bit PC games: the four gaps left (ROADMAP item F) | feature study | not started |
+| 44-visual-cpp-2005-to-2010-what-is-left.md | Visual C++ 2005-2010: EH stubs, wibo's linker, the pack on Windows | feature study | not started |
+| 45-visual-cpp-2017-on-windows-and-zi-under-wine.md | the 2017 pack on Windows, and /Zi under wine | feature study | not started |
+| 46-ghidra-queries-for-agents.md | what agents could ask Ghidra while they work | feature study | not started |
+| 47-tell-visual-cpp-2005-rtm-from-sp1.md | tell a 2005 RTM game from an SP1 one at import | feature study | not started |
+| 48-visual-cpp-2017-native-on-macos-with-daisy.md | Visual C++ 2017's 64-bit compiler as a native Mac program (DAISY) | feature study | not started |
+| 49-wibo-compilers-native-on-macos-with-daisy.md | Visual C++ 6.0-2010 as native Mac programs (DAISY) | feature study | not started; after 48 |
+| 54-visual-cpp-2017-32-bit-native-on-macos-with-daisy.md | Visual C++ 2017's 32-bit compiler as a native Mac program (DAISY) | feature study | not started; after 48 |
+| 52-zword-beside-ghidra.md | Zword beside Ghidra (issue #391) | feature study | not started |
+| 58-ds-library-functions-named-and-set-aside.md | DS library functions named and set aside | feature study | not started |
 
 ## Complete
 
-| File | Issue | Severity | Status |
-|---|---|---|---|
-| ✅75-PR407-x64-whole-register-crash.md | a 64-bit PC game with a memory operand that has an index and no base (Visual C++'s `lea eax, [rcx*4 + 7]` for `x*4 + 7`: `mem.base` is `X86_REG_INVALID`, which capstone doesn't name) dies in `_whole_register` (`scratch.py:1294-1296`) on `name[:1]`, so the import ends in the generic "That's a bug" `TypeError` message instead of a project | high | done |
-| ✅61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`, which built the SDK's sound engine) can't be picked: main's toolchains.toml has only `[agbcc]` (reporter's brief; Retro's fork has more) | high | done |
-| ✅50-PR394-pc-library-functions-named-by-function-id.md | a PC or Xbox game's library functions that Ghidra's Function ID already names stay `func_<address>` and open to agents; keep the names, and decide from more evidence which to set aside (from study 39) | medium | done |
-| ✅63-PR398-database-reads-and-syncs-for-busy-projects.md | busy projects: `_context` reads every old header version to pick the latest (after Retro's #581, with its author as co-author), the Deep permuter hashes the header three times a variant and commits once a variant, and every commit waits for the drive (`synchronous` and `_renew` from #357, which stacks on this) | medium | done |
-| ✅65-PR401-migrate-a-retro-save-to-main.md | a RetroReversing save can't be opened in n-delic's decompdecomp (format 2/3), and a restore drops saved functions the import didn't find, as main does with a function an agent added (`split_function`): a one-off converter (in this repository's `repro/`, never named in the PR), and a restore that puts them back at their saved extent (for 59's reporter, who also needs 61 and 71) | medium | done: part 2 merged as #401 (2026-12-15, `85bf3e2`); the converter (part 1) is drafted, not yet reviewed or run on the reporter's repository |
-| ✅07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium | done |
-| ✅01-PR345-names-py-nested-symbols.md | names.py renames EH funclets, EH tables and local statics to the function's name | high | done |
-| ✅02-PR346-split-file-drops-flags.md | split_file copies the file's compiler but not its flags (/Oy-) | high | done |
-| ✅31-PR369-github-actions-pull-request-target.md | Github Security change on pull_request_target | high | done |
-| ✅03-PR371-own-wine-compiler-preflight.md | a user's own Visual C++ that runs through wine skips the wine check and prefix setup | medium | done |
-| ✅04-PR350-debug-units-case-collision.md | debug-info source names that differ only in case collide on macOS/Windows | medium | done |
-| ✅05-PR363-file-ranges-noncontiguous.md | a debug-info file's range runs first-to-last, over other files | medium | done |
-| ✅06-PR364-base-relocations.md | numbers in the image range become relocations; base relocations are never read | medium | done |
-| ✅11-PR365-reanalyse-needs-every-source.md | one agent source that doesn't compile blocks every reanalysis of a PC project (`ninja prepare` runs without `-k`) | medium | done |
-| ✅18-PR351-x64-pdb-never-found.md | a 64-bit game's CodeView record is read from the wrong data directory, so its own .pdb is left out as "another build" | medium | done |
-| ✅08-PR372-cxx-import-names.md | decorated C++ imports become `<dll>_<index>` | low-medium | done |
-| ✅09-PR356-small-items.md | four small items (kits/visualcpp.py, read_data, docstrings) | low | done |
-| ✅10-PR344-setup-x64-missing-amend-281.md | Setup says when a copy has no 64-bit compiler (issue #278; done as its own PR after #281 merged) | low | done |
-| ✅13-PR353-truncated-program-crashes-reader.md | a program whose headers run past the end of the file gets a Python `struct.error` instead of a ForkError | low | done |
-| ✅14-PR381-github-actions-node24-upgrade.md | labels.yml warns about Node.js 20 deprecation from actions/github-script@v7 | low | done |
-| ✅20-PR370-programs-cache-ignores-dll-changes.md | the parsed-programs cache (`_PROGRAMS`) is keyed on the .exe and functions.json only, so a changed DLL isn't re-read | low | done |
-| ✅22-PR375-log-driver-none-linux-runner.md | the macOS Linux runner's docker keeps a log of every compile's output | low | done |
-| ✅23-PR362-helper-stderr-race.md | a helper's stderr is read after its exit is handled, so "isn't signed in" can be missed (flaky test_agents under load) | low | done |
-| ✅24-PR378-ltcg-harness-compiles-skip-runner-and-dll-folders.md | LTCG harness compiles ignore the file's runner and its compiler's DLL folders | low | done |
-| ✅15-PR380-own-visual-cpp-names-by-product.md | a user's own Visual C++ copy is named by its compiler's file version ("14.0.50727.42"), not "Visual C++ 2005" | low (wording) | done |
-| ✅16-PR355-pc-project-header-says-codewarrior.md | a PC project's header chip says "CodeWarrior MSVC/14.16" | low (wording, but wrong) | done |
-| ✅29-PR376-ui-spent-amount-confusion.md | UI shows a "$14 spent * $0.72 per match" figure that looks like a real credit-card charge | low (wording) | done |
-| ✅38-PR388-pull-request-template.md | study and PR: a pull request template (`.github/pull_request_template.md`) from the merged PRs since #300 | low (process) | done |
-| ✅12-PR354-pc-tests-depend-on-order.md | two PC demo tests pass only after the tests before them (the module-scoped `pc` fixture) | low (tests only) | done |
-| ✅26-PR368-tests-fail-on-arm-linux.md | the demo tests (test_network, test_unit_headers) and a demo-prerequisites test fail instead of skipping on ARM Linux, which decompdecomp doesn't support | low (tests only) | done |
-| ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails instead of skipping where the system's PyGObject is built for another Python (Ubuntu 22.04, Debian 12) | low (tests only) | done |
-| ✅36-PR386-cleanup-pc-tests.md | migrate some tests out of PC that belong elsewhere. | low (test only) | done |
-| ✅39-library-functions-named-by-ghidra-function-id.md | study: library functions named and set aside, starting from Ghidra's Function ID, for every console | feature study | study done: became briefs 50, 51 and 53 |
+Every PR here is merged.
+
+| File | Issue | Severity |
+|---|---|---|
+| ✅67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac | high |
+| ✅75-PR407-x64-whole-register-crash.md | some 64-bit PC games crash the import (an operand with an index and no base) | high |
+| ✅61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`) can't be picked | high |
+| ✅77-PR416-pc-own-compilers-alone.md | a PC project can't use only the user's own Visual C++ | high |
+| ✅01-PR345-names-py-nested-symbols.md | names.py gives EH funclets, EH tables and local statics the function's name | high |
+| ✅02-PR346-split-file-drops-flags.md | split_file drops the file's compiler flags | high |
+| ✅31-PR369-github-actions-pull-request-target.md | GitHub's security change to `pull_request_target` | high |
+| ✅17-PR404-repair-flags-of-files-already-split.md | repair files split before 02's fix | medium |
+| ✅50-PR394-pc-library-functions-named-by-function-id.md | PC/Xbox library functions Ghidra names stay unnamed and open to agents | medium |
+| ✅63-PR398-database-reads-and-syncs-for-busy-projects.md | busy projects read and write the database too much | medium |
+| ✅65-PR401-migrate-a-retro-save-to-main.md | a restore drops functions the import didn't find (the RetroReversing save converter in `repro/` is drafted, not yet reviewed or run) | medium |
+| ✅03-PR371-own-wine-compiler-preflight.md | an own Visual C++ that needs wine skips the wine check | medium |
+| ✅04-PR350-debug-units-case-collision.md | source names that differ only in case collide on macOS/Windows | medium |
+| ✅05-PR363-file-ranges-noncontiguous.md | a debug-info file's range covers other files | medium |
+| ✅06-PR364-base-relocations.md | plain numbers become relocations; base relocations are never read | medium |
+| ✅11-PR365-reanalyse-needs-every-source.md | one broken source blocks every reanalysis | medium |
+| ✅18-PR351-x64-pdb-never-found.md | a 64-bit game's own .pdb is refused | medium |
+| ✅07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium |
+| ✅08-PR372-cxx-import-names.md | C++ imports lose their names | low-medium |
+| ✅55-PR411-later-doesnt-stop-an-automatic-update.md | "Later" doesn't stop an automatic update | low-medium |
+| ✅09-PR356-small-items.md | four small items | low |
+| ✅10-PR344-setup-x64-missing-amend-281.md | Setup doesn't say a copy has no 64-bit compiler (issue #278) | low |
+| ✅13-PR353-truncated-program-crashes-reader.md | a truncated program gives a Python error | low |
+| ✅14-PR381-github-actions-node24-upgrade.md | GitHub Actions' Node.js 20 warnings | low |
+| ✅19-PR419-compiler-folder-with-no-version-hides-the-next.md | a compiler folder with no version hides the whole one beside it | low |
+| ✅20-PR370-programs-cache-ignores-dll-changes.md | a changed DLL isn't read again | low |
+| ✅22-PR375-log-driver-none-linux-runner.md | the macOS Linux runner logs every compile's output | low |
+| ✅23-PR362-helper-stderr-race.md | a helper's "isn't signed in" can be missed | low |
+| ✅24-PR378-ltcg-harness-compiles-skip-runner-and-dll-folders.md | LTCG harness compiles ignore the runner and DLL folders | low |
+| ✅56-PR412-gamecube-wii-folder-holds-no-game-file.md | a GameCube/Wii folder is refused with a message about Windows games | low |
+| ✅15-PR380-own-visual-cpp-names-by-product.md | an own Visual C++ is named by file version, not product | low (wording) |
+| ✅16-PR355-pc-project-header-says-codewarrior.md | a PC project's header says "CodeWarrior" | low (wording) |
+| ✅29-PR376-ui-spent-amount-confusion.md | the "$14 spent" figure looks like a real charge | low (wording) |
+| ✅38-PR388-pull-request-template.md | a pull request template | low (process) |
+| ✅12-PR354-pc-tests-depend-on-order.md | two PC demo tests depend on test order | low (tests only) |
+| ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails where PyGObject is for another Python | low (tests only) |
+| ✅26-PR368-tests-fail-on-arm-linux.md | demo tests fail instead of skipping on ARM Linux | low (tests only) |
+| ✅36-PR386-cleanup-pc-tests.md | tests in test_pc.py that belong elsewhere | low (tests only) |
+| ✅39-library-functions-named-by-ghidra-function-id.md | library functions named by Ghidra's Function ID; became 50, 51 and 53 | feature study |
 
 ## Other PRs (no brief)
 
-| PR | What it does | Status |
-|---|---|---|
-| #389 | a big game is read where it is on Windows only, in WebView2; follow-ups to #216 (#154) | merged |
-| #392 | a batch of recipes counts against the claim after letting go of its build locks | merged (2026-12-15, `cb7e842`); its review note is in the follow-up PR below |
-| #399 | macOS Intel checks run their tests again instead of building LLVM for hours (the "Demo linker and object tools" step runs on ARM64 only); ROADMAP.md: Intel Mac support ends August 2027 | merged (2026-12-15, `a7b46a0`) |
-| #402 (branch `fix/review-follow-ups-392-401-394`) | the non-blocking notes from the reviews of #392, #401 and #394: `compile_patch` waits for the autopilot before taking the unit lock (it held up the autopilot's draft for up to 20 s), GBA `function_at` takes no code where nothing decodes (a restore made 0xFF bytes a function), `rooms.py:213` skips a row with a NULL size; and from #394's, an Xbox import no longer lists its XDK library code in `set_aside.json` until a Reimport (`unlist_generated`), and `DecompWtfFunctions.java` skips a Function ID bookmark with no comment. Work folder `~/tmp/decomp-PC/prs/review-follow-ups-392-401` | opened 2026-12-15, last pushed 2026-12-16 (`bbd8708`), a draft on GitHub. #394 merged 2026-12-18 (`43269a2`), and GitHub reports the PR as conflicting with main: it still carries #394's pre-squash commit (`56cddcc`), so rebase onto main (`git fetch upstream`, then `git rebase --onto upstream/main 56cddcc fix/review-follow-ups-392-401-394`), which drops that commit. Mac (at opening): 586 passed, 14 skipped (small); 2422 passed, 163 skipped (full). `PR2.md` adds those to the PR body |
-| #406 (branch `test/405-map-test-waits`) | fixes #405, the TUI map test failing now and then on Windows CI (`5 == 36`): on a slow runner the first `/api/projects` after `add_functions` (20,000 functions) synced the project's progress for longer than the client's 5 s timeout, so screen 1 stayed empty and Enter opened no map. `add_functions` now does the sync itself before the TUI starts, and `open_map` waits (up to 30 s) for screen 1's list and then the map. Tests only. Work folder `~/tmp/I405` | merged (2026-12-18, `645c3da`; opened 2026-12-17 as `1a2a882`). Windows, test and 8 busy loops on one CPU: main failed on run 16, the fix passed 100 of 100. Mac: 2412 passed, 163 skipped (full); Windows `test_tui.py`: 41 passed, 4 skipped. Issue comment: `ISSUE-405-comment2.md` |
-| #409 (branch `fix/import-finds-no-functions`) | an import that can read none of a PC game's functions, because the program's headers mark its code as data (a protected or still-packed program; #408's reporter had unpacked a Visual C++ .NET 2003 game), stops after the analysis with a message naming the sections and what to do, before the project folder is made; before, it failed at ninja's `build.ninja:22: expected path` (`scratch.no_code`, and a guard where `groups` is empty). Xbox, which imports through the same `create`, gets the check too | merged (2026-12-18, `ce36af2`; opened 2026-12-18 as `fdf0a00`), fixes #408 |
+All merged.
+
+| PR | What it does |
+|---|---|
+| #389 | big games are read in place on Windows (WebView2 only); follow-ups to #216 (#154) |
+| #392 | a batch of recipes counts against the claim's compile limit |
+| #399 | macOS Intel CI runs its tests again; Intel Mac support ends August 2027 (ROADMAP.md) |
+| #402 | review follow-ups to #392, #394 and #401 |
+| #406 | the TUI map tests no longer fail on slow Windows CI (#405) |
+| #409 | an import that finds no readable code says why (#408) |

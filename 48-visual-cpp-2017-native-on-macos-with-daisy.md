@@ -139,8 +139,8 @@ with `script`. Commands for the user must work in csh. Stop and report at each g
    archive's sha256 against `toolchains.toml:1164`.
 2. **Convert it** with DAISY from the command line (find what `app/convert.sh` runs for a 64-bit program; `--arch
    arm64`). Write the commands down so the tool can repeat them. Record DAISY's version, the time, the size.
-3. **One file.** Compile one of the test project's sources with `MyCL` under `W64_STRICT=1`, `W64_MISSING=1` and `W64_ROOT` set
-   to the project folder, the way `compile.py` would. **Gate:** list every missing function it calls. If cl can't
+3. **One file.** Compile one of the test project's sources with `MyCL` under `W64_STRICT=1`, `W64_MISSING=1` and `W64_ROOT`
+   set to the project folder, the way `compile.py` would. **Gate:** list every missing function it calls. If cl can't
    produce an object, find out why and stop there.
 4. **The 10 samples** (a quick check before the big one; no real game's code or name): C arithmetic with a jump table
    and 64-bit math; floating point; string literals and inline `memcpy`/`memset`; classes with virtuals and multiple
@@ -151,17 +151,18 @@ with `script`. Commands for the user must work in csh. Stop and report at each g
 5. **Compare.** A small standard-library Python script that reads two COFF objects and names what differs: the
    header's time stamp, each section's bytes, relocations, symbols, strings, and the `.debug$S` records (`S_OBJNAME`
    is the object's full path). Try `/Brepro` (cl 19.16 should take it) to fix the time stamp; otherwise the script
-   ignores it. Use the same path spelling in every run. Put the script in `~/tmp/decomp-PC/repro/` (the tool will
-   need it). `llvm-readobj --sections --relocations --symbols --codeview` is a second opinion.
+   ignores it. Use the same path spelling in every run. Put the script in `~/tmp/decomp-PC/fix-briefs/repro/` (the tool
+   will need it). `llvm-readobj --sections --relocations --symbols --codeview` is a second opinion.
 6. **The real test: the test project.** Its `build/<version>/src/auto/` holds the objects wine's `cl` made (after
    `names.py`). Build every source again with `MyCL` through `compile.py` without `--wine`, into a separate folder
    (never over the project's own build), and compare each pair. Check whether its rebuild report counts any function
    as coming from the compiled sources: if not ("0 of them from C" in the project read for this brief), its
    "identical" says nothing about the compiler, and only the object compare does. In what you write, name objects by
-   their address-based file names (`text_<address>.obj`) and give counts, never the game's symbols or code. **Gate:** every object identical apart from the time stamp. Each difference found is a finding: which file,
+   their address-based file names (`text_<address>.obj`) and give counts, never the game's symbols or code.
+7. **Gate:** every object identical apart from the time stamp. Each difference found is a finding: which file,
    which section, and whether `Hostx64/x64` under wine shows it too (the host) or only `MyCL` (DAISY).
-7. **Measure** the test project's build: wall time with ninja's default jobs, wine against `MyCL`.
-8. **Check for game names** in everything in the work directory (see "Game names"), then **write the briefs**: the
+8. **Measure** the test project's build: wall time with ninja's default jobs, wine against `MyCL`.
+9. **Check for game names** in everything in the work directory (see "Game names"), then **write the briefs**: the
    in-between tool (its steps, where its stamp lives, what it compares), the decompdecomp PR (above, corrected by what
    was found; 64-bit only), and a DAISY PR only for what neither an environment variable nor the tool
    can handle (likely candidates: the C runtime functions, `w64/crt.c`, if 3 or 6 show they matter).

@@ -3,7 +3,7 @@
 Severity: feature study (not a bug). Read 00-README.md first for setup. **Depends on study 48**: start only after 48
 passed its gates, and read its write-up and the briefs it wrote first. This brief is 48 again for the pack's other
 compiler: everything 48 settled (the in-between tool, the `HostMacArm64` folder and its stamp, the comparison script in
-`~/tmp/decomp-PC/repro/`, how `compile.py` runs a converted compiler, `/Brepro` or not, the missing C runtime
+`~/tmp/decomp-PC/fix-briefs/repro/`, how `compile.py` runs a converted compiler, `/Brepro` or not, the missing C runtime
 functions) is reused here, not worked out again; this brief covers what is different. decompdecomp line numbers are at
 `19328fd` (upstream main on 2026-12-10); DAISY's at `ad7f83d` (nullmoth/daisy main on 2026-12-09). The research behind
 this brief was shallow, and written before 48 ran: expect errors, and correct them.
