@@ -6,6 +6,14 @@ first for setup, tests and the deliverable. Line numbers here are at `5182113` (
 checks for a compiler of the user's own; it's merged (PR #371): `scratch.check_wine` (`src/decompnet/consoles/pc/scratch.py:2798-2814`),
 called by `create()` before `ensure_ghidra` (:3154-3155). Build on it rather than beside it.
 
+**What changed since (2026-12-20):**
+- PRs #371 (brief 03) and #378 (brief 24) have merged.
+- PR #413 (brief 42, open) starts a PC game built with /GL in the same harness, and leaves this gap: without wine, such
+  a game also finds out at its first harness link. Once it merges, this brief is for PC and Xbox alike: check in
+  `create`, where both know the answer, not only in the Xbox's `create_project`.
+- wibo 1.3.0 should run the linkers of Visual C++ .NET 2002 to 2008 (brief 85). Once that's in, only a game whose
+  linker still needs wine (2010 and newer) must be told, so ask which linker it is, not only whether it's /GL.
+
 ## Background
 
 - An Xbox game built with link-time code generation (/GL, /LTCG) has its units built in harness mode: the unit, a
@@ -130,8 +138,7 @@ and skip without them; the rest can run anywhere:
 
 - Brief 03 (PR #371, merged): `scratch.check_wine`, `wine_compilers`, `dll_own`, called in `create()` before
   `ensure_ghidra`. The Xbox console goes through that `create` too (`create_project` calls it).
-- Brief 24 (PR #378, open: harness compiles' runner and DLL folders): the same `tools/ltcg.py`. If it merges first,
-  check its lines again.
+- Brief 24 (PR #378, merged: harness compiles' runner and DLL folders): the same `tools/ltcg.py`.
 - PR 185 (closed, not merged) had "incremental harness builds". PRs 220, 302, 342 and 343 changed the PC analysis
   around code sections; nothing of LTCG.
 
@@ -146,9 +153,8 @@ The nearest:
   runs. The Xbox console's `create` goes through it, and an Xbox game's own compilers (an XDK's) run under wibo, so
   it never asks for wine; its "Not in this change" leaves Setup out too. The /LTCG link through wine (PR #160) is
   checked nowhere.
-- PR #378 (brief 24, open): harness compiles run through each version's runner with its compiler's DLL folders. It
-  changes how `tools/ltcg.py` runs wine, not whether the user is told wine is missing. Build on it, or after it
-  merges: the same `ltcg.py` lines.
+- PR #378 (brief 24, merged): harness compiles run through each version's runner with its compiler's DLL folders. It
+  changes how `tools/ltcg.py` runs wine, not whether the user is told wine is missing. Build on it.
 - PR #185 (closed, not merged): LTCG units over files, incremental harness builds, `ninja export`. Its relink runs
   through wine off Windows, as the harness links do; no check that wine is there.
 - PR #160 (merged): the harness itself, "linked `/LTCG` by the compiler's own linker through wine". No issue reports

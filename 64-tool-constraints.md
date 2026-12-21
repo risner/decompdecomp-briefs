@@ -20,6 +20,10 @@ An empty `asm("")` pin, or any inline assembly, is rejected by the judge: "inlin
 must come from C". The fake-match last resort is unavailable in this app. Do not submit such a candidate; restore
 the saved best and record the rejection.
 
+Issue #317 asks n-delic's app for an exception: inline asm in a function a person writes by hand, marked by the user,
+for code no C makes (a Visual C++ 6.0 game's `cpuid` probe). Agents would still be refused. The rule is `_CHEAT` in
+`app/forkengine.py`.
+
 ## Boundary actions
 
 `propose_change` trim/split, `suggest_boundary`, `get_boundary_evidence` and join-previous are MIPS-only. On a

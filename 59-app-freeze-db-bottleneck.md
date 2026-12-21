@@ -188,42 +188,20 @@ them. Measure each before fixing it.
     adds another copy;
   - `events` (`network.py:577` `_event`): small rows, but many.
 
-### Reading the header reads every old version of it
+### Reading the header: done
 
-`network.py:535` `_context` picks the header a function compiles against:
+Finding a function's header used to read every old version of it: 214 ms a call with 1,000 versions of a 512 KB header.
+Brief 63 (PR #398, merged 2026-12-15) fixed that. `_context` is two look-ups in an index on `(project_id, unit,
+version)`, the Deep permuter's `input_scope` reads only which header it is and not its text, `_renew` writes about once
+a search, and `synchronous` is NORMAL. Don't repeat any of it. `context_versions` still keeps a whole copy of the header
+for every edit, so the file still grows.
 
-```sql
-SELECT * FROM context_versions WHERE project_id=? AND unit IN (?, '') ORDER BY unit=? DESC, version DESC LIMIT 1
-```
+### A forced sync may soon do more while it holds the lock
 
-The primary key is `(project_id, version)` and there's no index with `unit`, so SQLite reads every version of the
-project's header (each one's whole text, through its overflow pages) to sort them and keep one. The cost grows with
-the number of versions times the header's size: the size of the table.
-
-Measured here (Linux, the `Store` from `19328fd`, a 512 KB header, the query above run warm 5 times):
-
-| Header versions | Database | One `_context` |
-|---|---|---|
-| 1 | 0 MB | 0.7 ms |
-| 100 | 53 MB | 17 ms |
-| 500 | 263 MB | 103 ms |
-| 1,000 | 525 MB | 214 ms |
-
-At 13 GB that's on the order of 5 s a call with everything in memory, and much worse when the file doesn't fit in
-the page cache. The Deep permuter calls it about three times per variant:
-
-- `app/deep_permuter.py:152` `_score` calls `input_scope` (:108, which calls `_context` at :115) before the compile
-  (:159) and again after it (:175);
-- `Permuter._score` (`app/permute.py:376`) calls `_context` again (:382) for the compile itself;
-- `input_scope` also hashes the header's whole text each time (:121-126), and `_renew` (:90) writes to `claims` for
-  every variant (brief 21 / PR #357 changes `_renew`; check where that PR stands before touching it).
-- Not the database's waits for the disk: main leaves `synchronous` at SQLite's default (FULL), a wait of about a
-  millisecond per commit, far below `_context`'s cost, and in ROM mode a variant commits only `_renew`'s claim
-  (`Permuter._score`, `app/permute.py:392`, records an attempt only when it beats the best). PR #357 makes `_renew`
-  write about once per search and sets `synchronous=NORMAL`: leave both to it.
-
-Everything else that compiles in ROM mode (agents' `compile_and_diff`, the automatic permuter, autopilot, drafts)
-goes through `_context` too: there are 63 calls in `src/`. So the whole app slows down, not just the Deep permuter.
+PR #417 (brief 83, open) makes a forced sync hash every progress file changed in the last two seconds, inside
+`Progress.sync`, with the project's lock held. By its own measurements, with 18,000 files all just changed that's 0.5 to
+0.6 s on macOS and 1.3 s on Windows (9.4 s the first time); with none just changed it costs next to nothing. A restore
+or a big import is when many files are new at once. If it has merged, measure the queue with it.
 
 ## Before you start
 
@@ -233,14 +211,11 @@ goes through `_context` too: there are 63 calls in `src/`. So the whole app slow
    table's and index's size whatever the schema (Retro's is not main's), and comes in SQLite's
    `sqlite-tools-win-x64` zip. Ask them where Retro's fork keeps that project's database file (under
    `~/Decomp-RetroReversing`), and for the size of its `-wal` file while the Deep permuter runs.
-3. **Measure main.** Re-run the `_context` measurement above on today's `upstream/main` (a script that makes a
-   `Store`, a project, N header versions of a given size, and times `_context`; keep it in the work directory), also
-   with the file bigger than the free memory, or after purging the page cache. Then do the same for `attempts` at
-   the reporter's scale: 1.4 million rows across 4,900 functions, sources the size of a GBA function's. Time the
-   queries that read it while agents work: `stall_status` (`network.py:1250`, :1262 and :1267), `:616`, `:628`,
-   `:1120`, `:1186`, `app/agents.py:953` and `:1210`, `app/collab.py:295-299`, `app/engine/gui.py:244`, with
-   `EXPLAIN QUERY PLAN`. Only `idx_attempts_fn(function_id)` and `idx_attempts_agent_time` index it on main;
-   Retro's fork added `(function_id, agent_id)` and `(function_id, score, id)` (its `store.py:190`, `:835`).
+3. **Measure main** for `attempts` at the reporter's scale: 1.4 million rows across 4,900 functions, sources the size of
+   a GBA function's. Time the queries that read it while agents work: `stall_status` in `network.py` and its other reads
+   of `attempts`, and those in `app/agents.py`, `app/collab.py` and `app/engine/gui.py`, with `EXPLAIN QUERY PLAN`. Only
+   `idx_attempts_fn(function_id)` and `idx_attempts_agent_time` index it on main; Retro's fork added `(function_id,
+   agent_id)` and `(function_id, score, id)` (its `store.py:190`, `:835`). Keep the script in the work directory.
 4. **Ask the reporter which machine and version** their findings above come from (see that section).
 5. **Gate: stop and report** with main's measurements (the record above gives Retro's chain of waits) before
    changing anything. The user decides with you which of the fixes below go in, and whether a write-up for Retro's
@@ -256,9 +231,7 @@ goes through `_context` too: there are 63 calls in `src/`. So the whole app slow
 
 ## What a fix to main may do (after the gate)
 
-Brief 65 takes the header-lookup fix (`_context`, the other `context_versions` queries, the Deep permuter's
-`input_scope`) and #357's `synchronous=NORMAL` and `_renew` changes: don't repeat them here. What's left for this
-brief:
+Brief 63 (PR #398) did the header look-up, `synchronous=NORMAL` and `_renew`. What's left for this brief:
 
 - **A project lookup doesn't wait behind someone else's sync.** First reproduce the queue on main: a ROM project
   with thousands of functions and a large manifest, the Deep permuter and two agents, and `py-spy dump` while it's

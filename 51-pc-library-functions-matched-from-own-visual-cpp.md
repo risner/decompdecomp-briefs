@@ -24,6 +24,11 @@ accepted when a library neighbour vouches for them (`match_small`, :158). Only n
 project, never the library's bytes. PC has the same libraries within reach: the user's own Visual C++ copy (the
 `visualcpp` kit, `kits/visualcpp.py`), and the archives the compiler packs come from.
 
+Issue #299 asks for this: its reporter matched 300 library functions from `.lib` files with a script of their own
+(https://github.com/monyarm/outmatch). n-delic answered that the Xbox matcher pointed at a Visual C++ copy's `Lib`
+folder, or at any folder of `.lib` files, is the part he'd most like to see. Brief 50 (PR #394) covers what Ghidra
+recognises.
+
 ## Where things are
 
 - `src/decompnet/consoles/xbox/xdklib.py`: `members` (:47), `code_sections` (:71), `_pattern` (:121), `libraries`
@@ -54,9 +59,11 @@ project, never the library's bytes. PC has the same libraries within reach: the 
      in 2002 and 2003; `VC/Tools/MSVC/<version>/lib/x86` and `atlmfc/lib/x86` from 2017), and, from 2015, the
      Windows Kits' `ucrt` libraries (`libucrt.lib`) beside it;
    - the pack's, if the pack keeps them (below).
-   Match only libraries a game of that build can have linked: `libc`, `libcmt`, `libcp`, `libcpmt`, `libvcruntime`,
-   `libucrt`, `nafxcw`/`uafxcw`, `atls` and their debug forms. Don't use import libraries (`msvcrt.lib`'s members are
-   mostly import stubs), and never write library bytes into the project.
+   Decide with the user whether a folder of `.lib` files the user picks (#299: middleware, a game's own libraries) is
+   part of this PR or a later one. The list below doesn't apply to such a folder. Match only libraries a game of that
+   build can have linked: `libc`, `libcmt`, `libcp`, `libcpmt`, `libvcruntime`, `libucrt`, `nafxcw`/`uafxcw`, `atls`
+   and their debug forms. Don't use import libraries (`msvcrt.lib`'s members are mostly import stubs), and never write
+   library bytes into the project.
 3. **Packs (decide with the user).** Keeping the archives' `lib/` folders makes the matcher work without a copy of
    the user's own. The cost is disk space and a `toolchains.toml` change (`keep` entries for the lib folders, or for
    the few `.lib` files above). Measure the sizes first. If the user prefers, leave the packs as they are and match

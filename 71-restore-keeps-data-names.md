@@ -33,7 +33,12 @@ Brief 65's reporter has about 4,300 matches; any whose C names a global would be
   them). Renames go from guests to the host (`collab.py:438-441`). Check whether a guest ends up without the host's
   data names, and whether its compiles of C that names them then fail or link elsewhere.
 - Overlays: two overlays' data can share an address. `layout_symbols` gives a function's `unit` only for function
-  twins (:291-298). Decide how a data name picks its overlay, or leave twins alone, as the function pass does.
+  twins (:291-298). A data symbol has no unit in the database, so nothing says which overlay a data name is for. Leave
+  an address alone when it has more than one symbol, or add the saved name beside them; never take away a name the
+  project still has. PR #427 (issue #169, open) settles the same question for functions that way: a row at the same
+  address is a rename only when the project no longer has the old name. It changes the first sync and
+  `_join_saved_layout`, not this names pass, so the two don't conflict. If it has merged, add a test with two
+  overlays' data at one address.
 - `_layout_matches_db` (`saves.py:883`): when the saved layout already matches, the names pass doesn't run at all
   (:737-738). That's a restore into the database the save came from, which already has its names: check that it
   needs nothing.

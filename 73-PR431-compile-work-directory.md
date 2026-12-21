@@ -5,6 +5,12 @@ Severity: high. Read 00-README.md first for setup, tests and the deliverables. L
 makes a smaller first piece of its SSD work: a compile work directory the user picks (a RAM disk, later), plus a cached
 include/context directory so a compile doesn't copy the project's headers and `context.h` every time.
 
+**Overlap (2026-12-20):** n-delic's PR #422 (issue #403) changes the same `Popen` call in `compiler.py`'s `_exec` as
+this brief's PR #431, so whichever merges second conflicts. Keep both sides: #422's `limits.popen_in_job(...)`, which
+passes its arguments on to `Popen`, with #431's `_wrap(cfg, work, argv, bind)` and
+`env=_compiler_env(work) if tmp_env else None`; and drop the `limits.attach_job(proc)` line after it, as `popen_in_job`
+does that.
+
 Branch: `perf/compile-work-directory`. It covers only ROM-mode compiles that run directly on the host, with sandbox
 mode `none` or `bwrap` (the native and wibo compilers on Linux, macOS and Windows). WSL compiles (the PS2 report),
 the macOS Linux runner and PROJECT/fork-mode builds are not in this PR; see "Not in this PR".
@@ -250,7 +256,7 @@ unless a test explicitly needs a real compiler; tests without a real compiler mu
   brief 21, and follow 00-README.md's deliverable rules (no attribution line unless code came from another fork/PR).
 - **Not in this PR:**
   - WSL staging, WSL `/dev/shm` probing, `\\wsl.localhost` UNC work folders, `wsl.path` UNC handling, WSL script
-    location/TMPDIR and `wsl.sees` - brief 74 later.
+    location/TMPDIR and `wsl.sees` - a later brief (brief 21 has the notes).
   - The macOS Linux runner's transfer file and Docker disk.
   - Picking `/dev/shm` automatically without a setting, mount-point tracking, 256 MB/free-space checks, fill
     counting, one-retry when a compile fails because the folder filled, `Require it`/`WorkDirProblem`, status/Check

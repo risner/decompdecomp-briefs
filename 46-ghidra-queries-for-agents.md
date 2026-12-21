@@ -11,6 +11,8 @@ who calls a function, every reference to a piece of data, strings, the types it 
 or faster, if they could ask Ghidra? And if so, through a Ghidra MCP server, or through new decompdecomp tools backed by
 Ghidra?
 
+Brief 52 asks the same with Zword as the tool (issue #391). Read it first: the two may end up as one set of tools.
+
 ## Where things stand
 
 - **Agents have exactly one MCP server: decompdecomp's.** `app/tools.py:487` makes it ("decomp"). Claude Code runs

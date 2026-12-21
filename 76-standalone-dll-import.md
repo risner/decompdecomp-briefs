@@ -182,8 +182,8 @@ In `create`:
   knowledge and rooms are untouched. If n-delic wants that merge later, this PR is what makes it possible rather
   than something it forecloses.
 - **No folder-of-DLLs import.** `scratch.program_in` (`:824-836`) still picks the biggest `.exe` in a folder, and
-  `consoles.game_in` still says "pick the game's file itself" when there is none. Which DLL of a folder is "the
-  game" isn't something to guess; the user picks the file.
+  `consoles.game_in` refuses a folder whose only game file is a DLL, on purpose (PR #412 rewrote it). Which DLL of a
+  folder is "the game" isn't something to guess; the user picks the file.
 - **No DLLs added to an existing project.** `functions.json`'s `"modules"` and `find_modules` are unchanged; adding a
   DLL to a project that was made from an `.exe` is the existing Reimport path, not this one.
 

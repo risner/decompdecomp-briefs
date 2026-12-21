@@ -33,6 +33,10 @@ Where a function's definition is written:
   the first differing 4 KiB block, seeks there, writes the rest and truncates; when the bytes are equal it only
   `os.utime`s. There's no fsync, and nothing checks that what it wrote is what the file now returns. The tree lock
   (`:3402`) covers decompdecomp's own writers, not a build tool or the user's editor.
+- PR #430 (issue #330, open) adds a third writer, `ForkEngine.unmatch`: the user takes a matched function's definition
+  out of its file. It writes with `_rewrite` too. It seems safe already: after the build it refuses when the function
+  still matches, which is what a write that didn't land gives. If it has merged, check that, and use the same landing
+  check there only if it costs nothing.
 - `edit_file` (`:4283`) writes text that isn't a definition: `replace_once` (`src/decompnet/textedit.py:45`) already
   refuses an `old` that isn't found once, and `_edit_source`/`_edit_shared` (`:4297-4400`) write with `_rewrite` and
   rebuild. Check whether they verify the edit landed, and whether the same check fits them.

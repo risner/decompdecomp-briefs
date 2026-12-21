@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 19, 2026.
+Status is as of December 20, 2026.
 
 A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs by state: started, not started (in the order to do them), open PRs, deferred or waiting, studies, complete, and PRs that had no brief.
 
@@ -218,13 +218,13 @@ In the order to do them.
 | 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started |
 | 74-missing-tests.md | no test covers a PC project with only the user's own x64 Visual C++ | medium (tests only) | not started; after 78 merges |
 | 76-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) | not started |
-| 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first |
+| 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up) |
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
 | 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started |
-| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries | medium | not started |
-| 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries | medium | not started; after 53 merges |
-| 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game needs wine until a build fails | low-medium | not started; overlaps 42 (PR #413) |
-| 79-open-a-saved-project-from-its-project-folder.md | "Open a saved project" refuses the project folder (issue #400); two small fixes from #387 | low | not started; check #400 for a reply first |
+| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299) | medium | not started |
+| 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
+| 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game (and, after 42, a PC /GL game) needs wine until a build fails | low-medium | not started; after 42 (PR #413) merges |
+| 79-open-a-saved-project-from-its-project-folder.md | "Open a saved project" refuses a ROM project's folder (found through issue #400, but doesn't fix it); two small fixes from #387 | low | not started |
 | 84-unreadable-copy-tests-as-root.md | two tests rely on `chmod(0o000)`, which does nothing for root | low (tests only) | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | not started; measure the cost first |
 | 37-visual-cpp-inventory-against-setup-msvc.md | docs/VISUAL-CPP.md doesn't mention setup-msvc | low (docs only) | not started |
@@ -233,9 +233,9 @@ In the order to do them.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open |
-| 42-PR413-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; start it in the Xbox's LTCG harness (ROADMAP item E) | medium | PR #413 draft |
-| 57-PR415-gamecube-wii-library-functions-dtk-names-set-aside.md | GameCube/Wii library functions that dtk names stay open to agents | low-medium | PR #415 draft |
+| 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open; conflicts with n-delic's PR #422 in `compiler.py` |
+| 42-PR413-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; start it in the Xbox's LTCG harness (ROADMAP item E) | medium | PR #413 open, ready for review |
+| 57-PR415-gamecube-wii-library-functions-dtk-names-set-aside.md | GameCube/Wii library functions that dtk names stay open to agents (part of issue #379) | low-medium | PR #415 draft; conflicts with main in `tests/test_scope.py` |
 | 83-PR417-windows-forced-sync-misses-an-in-place-edit.md | on Windows a forced sync can miss a file just edited in place (`_signature`, `progress.py:397-417`) | low | PR #417 draft |
 | 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open; may never merge; main has the workaround |
 | 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open; may never merge |
@@ -243,16 +243,16 @@ In the order to do them.
 
 ## Deferred or waiting
 
-Nothing waits for a brief in this table.
+Nothing waits for a brief in this table. One brief here waits for another: 85 for 42.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs | medium-high | deferred: PR #357 won't merge as is. Its parts become their own briefs (72, 73, more later) |
 | 62-import-extent-defects.md | GBA functions imported with wrong extents (17 in one real game on main) | high | deferred: from RetroReversing's fork; adapt to main first |
-| 60-adding-missing-functions.md | GBA functions the import missed have to be added by hand | high | deferred: from RetroReversing's fork; adapt to main first |
-| 64-tool-constraints.md | tools that don't work on GBA: phase capture, `asm`, boundary repairs | medium | deferred: from RetroReversing's fork; adapt to main first |
+| 60-adding-missing-functions.md | nothing finds the GBA functions the import missed, and agents add them one at a time | medium | deferred: rewritten for main; after 62 |
+| 64-tool-constraints.md | tools that don't work on GBA: phase capture, `asm`, boundary repairs (issue #317 asks for hand-written `asm`) | medium | deferred: from RetroReversing's fork; adapt to main first |
 | 70-agbcc-pins-follow-pret-after-68-and-66.md | agbcc's pinned download and source go stale when pret/agbcc's master moves | high once triggered | waiting for pret's master to move from `da598c1`; may never start |
-| 85-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | started; waiting for a wibo release 1.3.0 and for 42 (PR #413) |
+| 85-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | started; wibo 1.3.0 is out (2026-12-20); waiting for 42 (PR #413) |
 
 ## Studies
 
@@ -261,12 +261,12 @@ Nothing waits for a brief in this table.
 | 27-arm-windows-and-linux.md | ARM Windows and ARM Linux: what each console needs | feature study | not started |
 | 28-freebsd-x64.md | FreeBSD amd64 without the Linux compatibility layer | feature study | not started |
 | 30-charm-library-signature-database.md | a signature database for libraries Ghidra doesn't cover | feature study | not started |
-| 40-ida-users-own-copy-names.md | names and library functions from the user's own IDA | feature study | not started |
-| 41-visual-cpp-2012-to-2022-phase-d.md | Visual C++ 2012, 2013, 2015 and 2019+ (ROADMAP item D) | feature study | not started |
+| 40-ida-users-own-copy-names.md | names and library functions from the user's own IDA (issue #270 is close) | feature study | not started |
+| 41-visual-cpp-2012-to-2022-phase-d.md | Visual C++ 2012, 2013, 2015 and 2019+ (ROADMAP item D; issue #303) | feature study | not started |
 | 43-64-bit-pc-games-what-is-left.md | 64-bit PC games: the four gaps left (ROADMAP item F) | feature study | not started |
-| 44-visual-cpp-2005-to-2010-what-is-left.md | Visual C++ 2005-2010: EH stubs, wibo's linker, the pack on Windows | feature study | not started |
+| 44-visual-cpp-2005-to-2010-what-is-left.md | Visual C++ 2005-2010: EH stubs, the pack on Windows | feature study | not started |
 | 45-visual-cpp-2017-on-windows-and-zi-under-wine.md | the 2017 pack on Windows, and /Zi under wine | feature study | not started |
-| 46-ghidra-queries-for-agents.md | what agents could ask Ghidra while they work | feature study | not started |
+| 46-ghidra-queries-for-agents.md | what agents could ask Ghidra while they work (read with 52) | feature study | not started |
 | 47-tell-visual-cpp-2005-rtm-from-sp1.md | tell a 2005 RTM game from an SP1 one at import | feature study | not started |
 | 48-visual-cpp-2017-native-on-macos-with-daisy.md | Visual C++ 2017's 64-bit compiler as a native Mac program (DAISY) | feature study | not started |
 | 49-wibo-compilers-native-on-macos-with-daisy.md | Visual C++ 6.0-2010 as native Mac programs (DAISY) | feature study | not started; after 48 |

@@ -1,8 +1,8 @@
 # Fix 35: two Visual C++ copies of the user's own that differ only in their revision (2005's RTM and SP1) give one compiler id, so the second is never offered
 
 Severity: low. Read 00-README.md first for setup, tests and the deliverable. Line numbers here are at `20c2b67` (main
-on 2026-12-07). Brief 15 isn't merged: it moves three tables and `rich_version` into the same module, so with it the
-kit's lines from the class on move by 52, and by two more below `compilers`' docstring. Found while testing brief 15.
+on 2026-12-07). Brief 15 (PR #380) and brief 19 (PR #419) have merged since and changed the same module, and the id is
+still made from three numbers. Found while testing brief 15.
 
 ## The problem
 

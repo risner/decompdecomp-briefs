@@ -11,6 +11,9 @@ A user with their own IDA (Free, Home or Pro) opens the game by hand. IDA names 
 it reads a game's own .map or .pdb. decompdecomp never runs IDA, never ships it, and never sends anything anywhere: it
 reads a file the user gives it. Brief 39 does the same from Ghidra's Function ID; this adds what IDA knows.
 
+Issue #270 asks for something close: feeding a game's existing Ghidra project, or names from other work on it, into a
+decompdecomp project. A reader for a names file could serve both, whichever tool wrote the file.
+
 ## Where things stand
 
 - **decompdecomp already reads a names file beside the program.** `consoles/pc/debuginfo.py`: `find` (:477-...)

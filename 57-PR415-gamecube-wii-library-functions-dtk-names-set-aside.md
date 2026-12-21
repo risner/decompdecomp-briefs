@@ -3,6 +3,8 @@
 Severity: low-medium. Read 00-README.md first for setup and the deliverables. Line numbers here are at `19328fd`
 (1.0.11-alpha.3, main on 2026-12-10). Comes from study 39 (its "Steps, and which are worth doing", step 4) and
 brief 50 (PR #394, merged 2026-12-18 as `43269a2`), which did the same for PC and Xbox with Ghidra's Function ID.
+Part of issue #379, which also asks for the SDK's matrix and vector functions (`PSMTX`, `PSVEC`, `C_MTX`, `C_VEC`):
+dtk's signatures name none of those, so they're left for brief 30.
 Branch: `feat/gamecube-wii-library-functions-set-aside`. It waited for brief 50's PR, which is merged: start from
 `upstream/main` (see "Before you start").
 

@@ -35,8 +35,19 @@ anything, and where a claim is wrong, say so to the user and in the PR.
   definition in a file the unit includes.
 - CRLF: `_rewrite` (`:96-115`) writes `os.linesep`; `comment_above` (`src/decompnet/forks/csource.py:122-137`) strips
   each line. A file written with `\r\n` and read back.
-- Two definitions in one submission: the second one's comment must not attach to the first (`_place` takes the span of
-  the named function, `:3315`).
+- Two definitions in one submission: one's comment must not attach to the other. `_place` takes the span of the named
+  function (`:3315`), but a batch is cut up before that, and the cut leaves comments behind. `ForkEngine.one_definition`
+  removes the other functions with `_pragmas_around`, which takes the comment above a definition only when there's a
+  `#pragma` above it. Given `// A: adds one.`, `A`, `// B: doubles.`, `B`, removing `A` leaves both comments above `B`,
+  and `comment_above` then gives both as B's. Project mode only writes a comment when polishing, so check whether a
+  polish can send a batch. PR #424 (issue #420, open) does the same cut for ROM projects (`csource.without`), where the
+  whole text is saved as the function's matched C, so there A's comment is kept and exported with B. Test both, and
+  fix it if #424 merged as it was on 2026-12-20.
+- `_pragmas_around` itself: PR #424 moves it to `csource.pragmas_around` and leaves the old name as an alias. Test it
+  where it is when you start.
+- Unmatch (PR #430, issue #330, open): `ForkEngine.unmatch` takes out the definition with the comment and the marker
+  above it, but leaves a `#pragma` wrapper. If it has merged: is the function's own comment gone, is the comment of the
+  function before it still there, and what happens to a polish's `#pragma push` and `pop` around it?
 - A comment-only submission (no definition): "send the complete definition of ..." (`:3316-3317`), not a comment
   written into the file.
 - ROM mode: a polished function's comment lives in `matched_source` (`app/readable.py:108-113`); what a re-polish does

@@ -1,10 +1,10 @@
 # Fix 85: update wibo to its next release, and link Visual C++ .NET 2002 to 2008's /GL games with it instead of wine
 
 Severity: medium (PC and Xbox games of 2002-2008 built with /GL need wine today only for their linker). Read
-00-README.md first for setup, tests and the deliverables. **Waiting on two things:** a wibo release newer than 1.2.0,
-and brief 42 merged (it adds the PC's harness links). Line numbers here are at `645c3da` (upstream/main, 2026-12-18) with
-brief 42's change on top; code moves, so find things by name and give today's numbers in what you deliver.
-Branch: `feat/wibo-links-visual-cpp-2002-to-2008`.
+00-README.md first for setup, tests and the deliverables. **Waiting on one thing:** brief 42 (PR #413) merged, which
+adds the PC's harness links. The wibo release it also waited for is out: 1.3.0, on 2026-12-20. Line numbers here are
+at `645c3da` (upstream/main, 2026-12-18) with brief 42's change on top; code moves, so find things by name and give
+today's numbers in what you deliver. Branch: `feat/wibo-links-visual-cpp-2002-to-2008`.
 
 ## Why
 
@@ -45,15 +45,22 @@ file as wine's, timestamps aside.
 - **Not tried:** the released program itself, a user's own copies, cross-hosted
   linkers (`bin/x86_amd64`), and every other console's compilers under the new wibo.
 
-Take these as claims: run the script again with the released wibo, on the Mac first.
+The table was made with wibo's source of 2026-12-09, not with 1.3.0 itself. Take it as a claim: run the script again
+with the released 1.3.0, on the Mac first.
 
 ## First: is the release the right one?
 
-- It has all three changes (`lstrcmpi`, `GetTempPathW`, `oleaut32`): its `test/` has `test_oleaut32.c`, and the script's
-  table says so.
-- It has `wibo-x86_64` and `wibo-macos`, as 1.2.0 does.
-- If there's no release yet, stop and say so. Don't build wibo at install time: it needs CMake, Ninja, LLVM and a MinGW
-  cross-compiler on the user's computer.
+wibo 1.3.0 (https://github.com/decompals/wibo/releases/tag/1.3.0) looks right, from reading its source and its release
+page on 2026-12-20. Nothing was run:
+
+- It has all three changes: `lstrcmpiA` and `lstrcmpiW`, `GetTempPathW`, and the `oleaut32` module with its
+  `test/test_oleaut32.c`.
+- It has `wibo-x86_64` and `wibo-macos`, as 1.2.0 does. GitHub gives these sha256s; check them against the files:
+  - `wibo-x86_64`: `450e321223362a4c09ddc8606f9d6a5722965c290661be20012a4933740dd3c3`
+  - `wibo-macos`: `2fc6f818520bc722cddac353c4b5d4c6fa6d5650417299fed2def3831e05ed89`
+- It still has no `EnumSystemLocalesEx` and no `EventRegister`, so 2010's /GL links and 2017 stay on wine.
+
+What's left to do first is the script's table with these files. If a row differs from the one above, stop and say so.
 
 ## What the PR does
 

@@ -26,13 +26,19 @@ are at `5182113` (main on 2026-12-07). Deliverable: a write-up and one brief per
    other packs' are (CONTRIBUTING.md:228). Does Update 3 differ enough in code from 14.16 that a 2015 game matches
    with it and not with 14.16? (`RICH_BUILDS`' comment at :99-101 names the update builds.) It joins `msvc2015`.
 2. **2012 (11.0) and 2013 (12.0):** archives, the SDK each was used with (`headers`, as `msvc2015`'s
-   `winsdk-10.0.17763`), and whether wibo runs them or wine must (`wine = true`).
+   `winsdk-10.0.17763`), and whether wibo runs them or wine must (`wine = true`). wibo 1.3.0 (2026-12-20) added what
+   2012 Update 4's `cl.exe` needs (its PR #164), so try that release.
 3. **2019 and newer (14.2x, 14.3x):** which builds games use most, archives, `msvc2019`-style entries.
 4. **SSE2 by default from 2012:** what the project's flags must say for 2012+ games (`/arch:` in `CL_FLAGS`,
    `configure.py`).
 5. **/MD before 2015:** a game importing `msvcr71.dll`, `msvcr80.dll`... builds with /MD and the right headers.
    Per-program /MD or /MT for a game's DLLs (needs per-file flags a file keeps through `split_file`: brief 17's area).
 6. For each: the demo or a real game the user owns, built with it, rebuilt identical, and functions matching.
+
+7. **Other 6.0 builds:** issue #303 asks for all of decomp.me's compilers (https://github.com/decompme/compilers). Its
+   reporter got nearly 100 matches in a stalled game from `msvc6.5pp`, which no pack has. Is that 6.0 with the
+   Processor Pack, and where does its code differ from the 6.0 the `msvc` pack has? Only builds whose code differs are
+   worth adding.
 
 ## Order to suggest
 

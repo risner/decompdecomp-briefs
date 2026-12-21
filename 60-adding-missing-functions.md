@@ -1,59 +1,46 @@
-# Import 60: workaround for adding missing functions to the project
+# Import 60: find the GBA functions the import missed, and add them all at once
 
-Severity: high. Read 00-README.md first for the matching loop and who runs what.
+Severity: medium. Read 00-README.md first for setup and the deliverables. First written 2026-12-12 from
+RetroReversing's fork, where 282 functions were added by editing the database by hand; rewritten 2026-12-20 against
+n-delic's main (`9161cc5`, 1.0.11-alpha.4). The hand-editing procedure is gone: main doesn't need it.
 
-State: written 2026-12-12. The agent writes the finding and the exact procedure; the user performs the data edits.
-The app has no supported GBA path for this — see brief 64.
+## What main can do already
 
-## The workaround
+- **Add one function at a known address.** An agent calls `split_function` with an address outside the function it
+  names. `EditMixin.split_function` (`app/engine/editing.py`) reads the new function from the game's bytes with the
+  console's `function_at` (GBA's is in `consoles/gba/split.py`) and adds it, with its symbol, target and assembly.
+- **Keep it.** A save has it in its layout, and a restore or a room puts it back at its saved size, also where the
+  import misses it (PR #401). Bytes that aren't code are refused (PR #402).
 
-The importer misses real functions: a literal-pointer and call-target scan over the ROM found gaps containing code
-with no function entry at all. Because there is no GBA function finder or bulk-add path in the app, these are added by
-editing the project's data directly, with the app closed, backed up and validated. Done correctly this is the cleanest
-work in the project — 282 functions were added this way in batches, each with a symbol, target bytes, a disassembly
-and a layout entry, with no attempt or note history. One matched at score 0 within 13 attempts.
+## What's missing
 
-## Procedure
+1. **Nothing says where the missed functions are.** Agents only add one they happen to notice.
+2. **One at a time, by an agent.** There's no way to add a list, and the function named in the call must be one that
+   isn't matched yet.
+3. **New functions aren't offered first.** On the fork they were put first in the project's `priority` list, so agents
+   took them while they were fresh.
 
-1. **Close the app first.** It holds DB write locks for minutes; an in-place insert once waited over five minutes.
-2. **Find the start** from pointer/`bl` evidence, then derive the extent with the GBA splitter's `function_at`, which
-   reads the prologue, first return and owned literal pool. In a comparison it rejected a candidate a custom heuristic
-   accepted; custom heuristics without it passed only a handful of raw candidates.
-3. **Check ownership:** all own literal references inside the extent, no literal owned by an existing function inside
-   it, no overlap, and an end at a prologue or an existing function's start. A mid-body jump target is not a function.
-4. **Back up** the project data file and DB to `backups/` on real disk, fresh for each batch (not a small tmpfs).
-5. **Insert** in one transaction: the row, symbol, target and disassembly, plus the manifest layout entry. Re-derive
-   `rom_offset` from the ROM, not from a note — some notes carry typo'd addresses.
-6. **Prepend** the new names to `priority` in both the DB config and the manifest (the app's own `set_priority`
-   prepends too — newest first) so agents work fresh functions first.
-7. **Validate** with the app's manifest validator, then restart. Check for stale priority names afterwards: when the
-   app renames and matches a function, the old name can be left behind and break claim dispatch until removed.
+## What a fix may do (check with the user first)
 
-Batches used the forced-stop window of a frozen app whenever one occurred: stop → verify → insert → validate →
-detached restart, so no extra downtime was needed. Each batch was backed up and validated on its own.
+- A finder over the bytes no function holds: places that a `bl` or a literal-pool pointer in a known function refers to,
+  and that start with a real prologue. On the fork, such a scan found the gaps. A public static recompilation's list of
+  addresses that really ran was a good second source.
+- The user sees the list and adds all or some, through `_insert_function`, the same code `split_function` uses.
 
-## Independent cross-check used to find candidates
+## Checks for each candidate
 
-A public static recomp of the same ROM publishes runtime-discovered function seeds and a guest symbol map — addresses
-the recomp actually executed, hence independent evidence of real code. Of its seeds, a portion matched existing starts,
-some were mid-body jump targets and some were in gaps; only gap addresses with a real prologue that passed ownership
-checks were added. After this, every gap prologue in the map was covered and the recomp angle was exhausted. Its
-published C is machine-translated CPU-state code, not a usable semantic donor.
-
-## Checks
-
-- The app's UI function finder is N64-only; the GBA implementation lives in the console module but is not exposed.
-- Do not claim a gap function without a prologue and an ownership check.
-- Validate the manifest after every batch, and confirm no other function starts inside the new range.
-- Watch for the "you hold another claim" cached sync error after a batch; it is a stale-name problem, not a held claim.
+- A prologue at the start. A jump target in the middle of a function isn't a function.
+- Its own literals are inside it, and no literal of another function is.
+- It overlaps no function, and ends where the next one starts or before. From reading the code, `split_function` checks
+  the address against the function it was given and takes the next function's start as the limit, but doesn't check
+  whether a third function already holds that address. Try it: if it adds an overlapping function, fix that first.
+- `function_at` ends at the first return, so a function with an early return can come out short (brief 62).
 
 ## Related
 
-- Brief 62: repairing extents of functions that exist but have wrong ends.
-- Brief 59: the DB/lock stalls that make batching with the app closed necessary.
-- A boundary report is not proof a cut is correct — verify bytes before acting (brief 62, "Checks").
+- Brief 62: functions the import finds with the wrong start or end. Its fix changes what's left to find here: do it
+  first.
 
 ## Correctness
 
-Do not assume anything in this brief is necessarily correct; independently verify these claims, question the
-assumptions and challenge or correct them wherever they may be wrong.
+Do not assume anything in this brief is necessarily correct; verify each claim first, and say which were wrong.

@@ -7,6 +7,8 @@ Branch: `feat/visual-cpp-runtime-libraries`.
 
 ## The problem
 
+This is the first step of what issue #299 asks for (brief 51 is the second).
+
 A PC game links in the static C/C++ runtime of the Visual C++ that built it, and often MFC or ATL. Two pieces of work
 need those libraries, exactly as that Visual C++ shipped them:
 
