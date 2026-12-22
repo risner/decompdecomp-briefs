@@ -8,8 +8,8 @@ called by `create()` before `ensure_ghidra` (:3154-3155). Build on it rather tha
 
 **What changed since (2026-12-20):**
 - PRs #371 (brief 03) and #378 (brief 24) have merged.
-- PR #413 (brief 42, open) starts a PC game built with /GL in the same harness, and leaves this gap: without wine, such
-  a game also finds out at its first harness link. Once it merges, this brief is for PC and Xbox alike: check in
+- PR #413 (brief 42, merged 2026-12-22) starts a PC game built with /GL in the same harness, and leaves this gap: without wine, such
+  a game also finds out at its first harness link. So this brief is for PC and Xbox alike: check in
   `create`, where both know the answer, not only in the Xbox's `create_project`.
 - wibo 1.3.0 should run the linkers of Visual C++ .NET 2002 to 2008 (brief 85). Once that's in, only a game whose
   linker still needs wine (2010 and newer) must be told, so ask which linker it is, not only whether it's /GL.

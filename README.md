@@ -1,6 +1,6 @@
 # decompdecomp briefs
 
-Work briefs for [decompdecomp](https://github.com/n-delic/decompdecomp): one Markdown file per bug, small feature or
+Work briefs for [decompdecomp](https://github.com/decompteam/decompdecomp): one Markdown file per bug, small feature or
 study, each written to be handed to a coding agent, together with [00-README.md](00-README.md), as a self-contained
 work item. These are a contributor's working notes, not the project's own documentation, and not an official issue
 tracker: decompdecomp's issues and pull requests are on its own repository.

@@ -2,11 +2,11 @@
 
 This file is a source of truth, follow these above any other outside files, documents, or memories.
 
-Each numbered file is a self-contained brief for the agent that received it as a work item. These briefs have been hastily prepared and cover one issue. They are expected to have errors, omissions, inconsistencies, and may even be entirely unfounded. Before working on any deliverables for a brief you have been tasked to perform, you must verify every claim and ask questions to clarify any inconsistencies.
+Each numbered file is a self-contained brief for the agent that received it as a work item. These briefs have been hastily prepared and cover one issue. They are expected to have errors, omissions, inconsistencies, and may even be entirely unfounded. Before working on any deliverables for a brief you have been tasked to perform, you must verify every claim and ask questions to clarify any inconsistencies. The brief's fix, design, tests and scope are claims too: check each against the code before building it, and say so when the brief shouldn't be done at all.
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 20, 2026.
+Status is as of December 22, 2026.
 
 A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs by state: started, not started (in the order to do them), open PRs, deferred or waiting, studies, complete, and PRs that had no brief.
 
@@ -79,7 +79,7 @@ Make the work directory and clone the user's fork into it, as `decompdecomp/`:
 | cd ~/tmp/decomp-PC/prs/{work}
 | git clone git@github.com:risner/decompdecomp.git decompdecomp
 | cd decompdecomp
-| git remote add upstream https://github.com/n-delic/decompdecomp.git
+| git remote add upstream https://github.com/decompteam/decompdecomp.git
 | git fetch upstream
 ```
 
@@ -93,7 +93,7 @@ moves `main` forward; if it can't, the fork has commits of its own: stop and ask
 A brief can name another base instead (for example "on top of PR #NNN" for a stacked PR). Then the brief, or the chat,
 gives the commands for that base.
 
-Never commit to `upstream` or open a PR from it; the PR is from `risner:<branch>` into `n-delic:main`.
+Never commit to `upstream` or open a PR from it; the PR is from `risner:<branch>` into `decompteam:main`.
 
 The branch is named `<type>/<short-name>`: the type is one of `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `ci`,
 `build`, `chore`, `revert`, and the short name is lowercase kebab-case (`fix/ps2-long-symbol-names`).
@@ -157,7 +157,7 @@ No test should fail. Investigate any failure and resolve it; if you can't, stop 
 # Only if `git merge --ff-only upstream/main` moved main, bring the fork's main up to date:
 : git push origin main
 : git push -u origin <type>/<short-name>
-: gh pr create --repo n-delic/decompdecomp --base main --head risner:<type>/<short-name> --title "{title}" --body-file ../PR.md
+: gh pr create --repo decompteam/decompdecomp --base main --head risner:<type>/<short-name> --title "{title}" --body-file ../PR.md
 ```
 
 Choose a title that says what the PR does for users. Special circumstances, such as a PR stacked on another, may
@@ -197,15 +197,13 @@ brief gives.
 
 Each brief says, near its top, the commit its line numbers are at (e.g. "Line numbers here are at `906cf90`"). Code
 moves after that: find it by name, not by line number, and give the current line numbers (at today's `upstream/main`)
-in what you write and deliver. Where a brief's numbers are off, tell the user which ones and what they are now.
+in what you write and deliver. Old numbers in a brief are expected: don't report them, and don't update the brief for them.
 
 ## Started
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 72-fork-mode-try-rewrites-claim.md | project mode writes a claim's hold to the database on every try | high | started |
-| 34-pack-compiler-names-by-product.md | pack compilers are named by version, a game's by product | low (wording) | started |
-| 35-own-copies-with-one-build-number-give-one-compiler.md | own 2005 RTM and SP1 copies share one id, so the second is never offered | low | started |
+| 85-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | started, waits for nothing; next: run the link matrix with the released wibo 1.3.0 |
 
 ## Not started
 
@@ -214,16 +212,20 @@ In the order to do them.
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | 71-restore-keeps-data-names.md | opening a save loses data names, so matches that use a global are lost | high | not started |
+| 88-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | not started |
+| 89-gamecube-wii-ds-ps4-build-in-the-temp-folder.md | GameCube, Wii, DS and PS4 games started from scratch write every try in their project folder | high | not started; after 87 (PR #437) merges |
+| 86-compile-sandbox-per-system.md | with bwrap installed, every ROM compile fails on Ubuntu 23.10 and later; each system gets its own sandbox | high | not started; best after 73 (PR #431) merges |
 | 80-compiles-that-dont-land.md | a match can be recorded for code that never reached the file | medium-high | not started |
 | 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started |
 | 74-missing-tests.md | no test covers a PC project with only the user's own x64 Visual C++ | medium (tests only) | not started; after 78 merges |
 | 76-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) | not started |
+| 90-ghidra-on-windows-without-java.md | on Windows without a JDK the app installs a Linux one, says Ghidra is ready, and PC imports fail | medium | not started |
 | 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up) |
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
-| 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started |
+| 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; after PR #424 merges |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299) | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
-| 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game (and, after 42, a PC /GL game) needs wine until a build fails | low-medium | not started; after 42 (PR #413) merges |
+| 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; 85 leaves it only 2010 and newer |
 | 79-open-a-saved-project-from-its-project-folder.md | "Open a saved project" refuses a ROM project's folder (found through issue #400, but doesn't fix it); two small fixes from #387 | low | not started |
 | 84-unreadable-copy-tests-as-root.md | two tests rely on `chmod(0o000)`, which does nothing for root | low (tests only) | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | not started; measure the cost first |
@@ -233,26 +235,25 @@ In the order to do them.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open; conflicts with n-delic's PR #422 in `compiler.py` |
-| 42-PR413-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; start it in the Xbox's LTCG harness (ROADMAP item E) | medium | PR #413 open, ready for review |
-| 57-PR415-gamecube-wii-library-functions-dtk-names-set-aside.md | GameCube/Wii library functions that dtk names stay open to agents (part of issue #379) | low-medium | PR #415 draft; conflicts with main in `tests/test_scope.py` |
-| 83-PR417-windows-forced-sync-misses-an-in-place-edit.md | on Windows a forced sync can miss a file just edited in place (`_signature`, `progress.py:397-417`) | low | PR #417 draft |
+| 87-PR437-project-builds-in-the-compile-folder.md | a game started from scratch writes every try in its project folder, on the disk | high | PR #437 open, on top of 73 (PR #431); review answered, waiting for a new one |
+| 34-PR436-pack-compiler-names-by-product.md | pack compilers are named by version, a game's by product | low (wording) | PR #436 open; rebased, waiting for a new approval |
+| 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open; review answered, waiting for a new one |
+| 57-PR415-gamecube-wii-library-functions-dtk-names-set-aside.md | GameCube/Wii library functions that dtk names stay open to agents (part of issue #379) | low-medium | PR #415 open; review answered, waiting for a new one |
 | 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open; may never merge; main has the workaround |
 | 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open; may never merge |
 | 69-PR96-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes wrong `double` and `float` constants that change each run | medium | pret/agbcc PR #96 open; may never merge, then decompdecomp has to build `agbcc_arm` with the fix itself |
 
 ## Deferred or waiting
 
-Nothing waits for a brief in this table. One brief here waits for another: 85 for 42.
+Nothing outside this table waits for a brief in it. One brief here waits for another: 60 for 62.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs | medium-high | deferred: PR #357 won't merge as is. Its parts become their own briefs (72, 73, more later) |
+| 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs | medium-high | deferred: PR #357 won't merge as is. Its parts are briefs 72, 73, 87, 88 and 89; WSL has none yet |
 | 62-import-extent-defects.md | GBA functions imported with wrong extents (17 in one real game on main) | high | deferred: from RetroReversing's fork; adapt to main first |
 | 60-adding-missing-functions.md | nothing finds the GBA functions the import missed, and agents add them one at a time | medium | deferred: rewritten for main; after 62 |
 | 64-tool-constraints.md | tools that don't work on GBA: phase capture, `asm`, boundary repairs (issue #317 asks for hand-written `asm`) | medium | deferred: from RetroReversing's fork; adapt to main first |
 | 70-agbcc-pins-follow-pret-after-68-and-66.md | agbcc's pinned download and source go stale when pret/agbcc's master moves | high once triggered | waiting for pret's master to move from `da598c1`; may never start |
-| 85-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | started; wibo 1.3.0 is out (2026-12-20); waiting for 42 (PR #413) |
 
 ## Studies
 
@@ -281,6 +282,7 @@ Every PR here is merged.
 | File | Issue | Severity |
 |---|---|---|
 | ✅67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac | high |
+| ✅72-PR433-fork-mode-try-rewrites-claim.md | project mode writes a claim's hold to the database on every try | high |
 | ✅75-PR407-x64-whole-register-crash.md | some 64-bit PC games crash the import (an operand with an index and no base) | high |
 | ✅61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`) can't be picked | high |
 | ✅77-PR416-pc-own-compilers-alone.md | a PC project can't use only the user's own Visual C++ | high |
@@ -290,6 +292,7 @@ Every PR here is merged.
 | ✅17-PR404-repair-flags-of-files-already-split.md | repair files split before 02's fix | medium |
 | ✅50-PR394-pc-library-functions-named-by-function-id.md | PC/Xbox library functions Ghidra names stay unnamed and open to agents | medium |
 | ✅63-PR398-database-reads-and-syncs-for-busy-projects.md | busy projects read and write the database too much | medium |
+| ✅42-PR413-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; start it in the Xbox's LTCG harness (ROADMAP item E) | medium |
 | ✅65-PR401-migrate-a-retro-save-to-main.md | a restore drops functions the import didn't find (the RetroReversing save converter in `repro/` is drafted, not yet reviewed or run) | medium |
 | ✅03-PR371-own-wine-compiler-preflight.md | an own Visual C++ that needs wine skips the wine check | medium |
 | ✅04-PR350-debug-units-case-collision.md | source names that differ only in case collide on macOS/Windows | medium |
@@ -306,6 +309,7 @@ Every PR here is merged.
 | ✅14-PR381-github-actions-node24-upgrade.md | GitHub Actions' Node.js 20 warnings | low |
 | ✅19-PR419-compiler-folder-with-no-version-hides-the-next.md | a compiler folder with no version hides the whole one beside it | low |
 | ✅20-PR370-programs-cache-ignores-dll-changes.md | a changed DLL isn't read again | low |
+| ✅35-PR434-own-copies-with-one-build-number-give-one-compiler.md | own 2005 RTM and SP1 copies share one id, so the second is never offered | low |
 | ✅22-PR375-log-driver-none-linux-runner.md | the macOS Linux runner logs every compile's output | low |
 | ✅23-PR362-helper-stderr-race.md | a helper's "isn't signed in" can be missed | low |
 | ✅24-PR378-ltcg-harness-compiles-skip-runner-and-dll-folders.md | LTCG harness compiles ignore the runner and DLL folders | low |
@@ -315,6 +319,7 @@ Every PR here is merged.
 | ✅29-PR376-ui-spent-amount-confusion.md | the "$14 spent" figure looks like a real charge | low (wording) |
 | ✅38-PR388-pull-request-template.md | a pull request template | low (process) |
 | ✅12-PR354-pc-tests-depend-on-order.md | two PC demo tests depend on test order | low (tests only) |
+| ✅83-PR417-windows-forced-sync-misses-an-in-place-edit.md | on Windows a forced sync can miss a file just edited in place (`_signature`, `progress.py:397-417`) | low (tests only) |
 | ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails where PyGObject is for another Python | low (tests only) |
 | ✅26-PR368-tests-fail-on-arm-linux.md | demo tests fail instead of skipping on ARM Linux | low (tests only) |
 | ✅36-PR386-cleanup-pc-tests.md | tests in test_pc.py that belong elsewhere | low (tests only) |
@@ -322,7 +327,7 @@ Every PR here is merged.
 
 ## Other PRs (no brief)
 
-All merged.
+All merged except #439, which is open and waits for its first review.
 
 | PR | What it does |
 |---|---|
@@ -332,3 +337,4 @@ All merged.
 | #402 | review follow-ups to #392, #394 and #401 |
 | #406 | the TUI map tests no longer fail on slow Windows CI (#405) |
 | #409 | an import that finds no readable code says why (#408) |
+| #439 | review follow-ups to #413, #433 and #434 |

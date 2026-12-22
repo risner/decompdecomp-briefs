@@ -5,10 +5,12 @@ at `906f7bc` (main on 2026-12-02). Work so far is draft PR #357 (fork risner/dec
 `perf/compiles-spare-the-ssd`), based on `906f7bc` plus #352's commit; #352 has since merged. See "Where the work
 stands".
 
-**What's left here (2026-12-20):** PR #357 won't merge as it is. Brief 72 takes the claim write in project mode, and
-brief 73 (PR #431) takes ROM-mode compiles that run directly on the computer. Neither covers either report below in
-full. Still to become briefs: compiles in WSL (report 2, the PS2 game) and a project's own build, objects and ninja
-logs (report 1, the PC game). The macOS Linux runner and Wine's temp files come after those.
+**What's left here:** PR #357 won't merge as it is; its parts are briefs of their own.
+- Brief 72 (PR #433, merged): the claim write in project mode.
+- Brief 73 (PR #431, open): ROM-mode compiles that run directly on the computer.
+- Brief 87 (PR #437, open): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 does the same for
+  GameCube, Wii, DS and PS4, and brief 88 is what's left of the database.
+- No brief yet: compiles in WSL (report 2, the PS2 game), then the macOS Linux runner and Wine's temp files.
 
 ## Who reported it, and what they run
 

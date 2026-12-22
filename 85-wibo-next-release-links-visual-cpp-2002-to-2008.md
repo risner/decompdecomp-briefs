@@ -1,8 +1,8 @@
 # Fix 85: update wibo to its next release, and link Visual C++ .NET 2002 to 2008's /GL games with it instead of wine
 
 Severity: medium (PC and Xbox games of 2002-2008 built with /GL need wine today only for their linker). Read
-00-README.md first for setup, tests and the deliverables. **Waiting on one thing:** brief 42 (PR #413) merged, which
-adds the PC's harness links. The wibo release it also waited for is out: 1.3.0, on 2026-12-20. Line numbers here are
+00-README.md first for setup, tests and the deliverables. It waits for nothing now: brief 42
+(PR #413), which adds the PC's harness links, merged on 2026-12-22, and wibo 1.3.0 came out on 2026-12-20. Line numbers here are
 at `645c3da` (upstream/main, 2026-12-18) with brief 42's change on top; code moves, so find things by name and give
 today's numbers in what you deliver. Branch: `feat/wibo-links-visual-cpp-2002-to-2008`.
 

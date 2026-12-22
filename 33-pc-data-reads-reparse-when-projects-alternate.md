@@ -1,10 +1,8 @@
 # Fix 33: PC data reads parse every program again when two projects take turns, and the .exe twice
 
 Severity: low; the cost on a real game is unmeasured (measure it first, see "Decide first"). Read 00-README.md first
-for setup, tests and the deliverable. It needed #370 (brief 20), which rewrote `_programs_of` and merged on
-2026-12-10: branch from `main` as the README says. Line numbers here are at `9f3194f` (an earlier head of #370, on
-#356's `ae6e995`) with #370's `fix-20-3.diff` applied; #370's head is `8ad47ec` now (2026-12-08), and once merged its
-lines will be on `main`.
+for setup, tests and the deliverable. Line numbers here are at `9f3194f`, an earlier head of PR #370
+(brief 20), which rewrote `_programs_of` and has merged.
 
 ## The problem
 

@@ -196,13 +196,6 @@ version)`, the Deep permuter's `input_scope` reads only which header it is and n
 a search, and `synchronous` is NORMAL. Don't repeat any of it. `context_versions` still keeps a whole copy of the header
 for every edit, so the file still grows.
 
-### A forced sync may soon do more while it holds the lock
-
-PR #417 (brief 83, open) makes a forced sync hash every progress file changed in the last two seconds, inside
-`Progress.sync`, with the project's lock held. By its own measurements, with 18,000 files all just changed that's 0.5 to
-0.6 s on macOS and 1.3 s on Windows (9.4 s the first time); with none just changed it costs next to nothing. A restore
-or a big import is when many files are new at once. If it has merged, measure the queue with it.
-
 ## Before you start
 
 1. Check every claim here (00-README.md), in both forks at the commits named at the top.

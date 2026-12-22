@@ -41,12 +41,13 @@ anything, and where a claim is wrong, say so to the user and in the PR.
   `#pragma` above it. Given `// A: adds one.`, `A`, `// B: doubles.`, `B`, removing `A` leaves both comments above `B`,
   and `comment_above` then gives both as B's. Project mode only writes a comment when polishing, so check whether a
   polish can send a batch. PR #424 (issue #420, open) does the same cut for ROM projects (`csource.without`), where the
-  whole text is saved as the function's matched C, so there A's comment is kept and exported with B. Test both, and
-  fix it if #424 merged as it was on 2026-12-20.
-- `_pragmas_around` itself: PR #424 moves it to `csource.pragmas_around` and leaves the old name as an alias. Test it
-  where it is when you start.
-- Unmatch (PR #430, issue #330, open): `ForkEngine.unmatch` takes out the definition with the comment and the marker
-  above it, but leaves a `#pragma` wrapper. If it has merged: is the function's own comment gone, is the comment of the
+  whole text is saved as the function's matched C. Since 2026-12-22 its `without` takes the comment out too, with a test.
+  So project mode's `one_definition` is what's left: test it, and fix it the same way.
+- `_pragmas_around` itself: PR #424 moves it to `csource.pragmas_around`, leaves the old name as an alias and changes
+  which pragmas it takes. The review of 2026-12-22 asked for more changes and for tests of them, so start after #424 merges
+  and add only what its tests leave out.
+- Unmatch (PR #430, issue #330, merged 2026-12-22): `ForkEngine.unmatch` takes out the definition with the comment and the marker
+  above it, but leaves a `#pragma` wrapper. Is the function's own comment gone, is the comment of the
   function before it still there, and what happens to a polish's `#pragma push` and `pop` around it?
 - A comment-only submission (no definition): "send the complete definition of ..." (`:3316-3317`), not a comment
   written into the file.

@@ -5,6 +5,9 @@ deliverable. Line numbers here are at `a7b46a0` (main on 2026-12-15). Paths are 
 `src/decompnet/consoles/pc/project_template/` unless they start with `src/` or `tests/`. Related: brief 32 (the
 Xbox's LTCG wine check) and brief 24 (PR #378, harness compiles' runner and DLL folders) touch the same harness.
 
+**Status: done.** PR #413 was approved by n-delic and merged on 2026-12-22 as `3b56704`. The review's notes are in PR
+#439. Briefs 32 and 85 waited for this and can start. The rest of this brief is as it stood before the merge.
+
 ## The problem
 
 - `Build.blockers` (`src/decompnet/consoles/pc/scratch.py:515-535`): when more than half a PC game's compiled files

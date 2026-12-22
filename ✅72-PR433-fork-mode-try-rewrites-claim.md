@@ -4,6 +4,9 @@ Severity: high. Read 00-README.md first for setup, tests and the deliverables. L
 (upstream/main on 2026-12-15, with #398, #399 and #401 merged). This is split out of brief 21 (draft PR #357): it is
 the one piece of #357's database work that #398 (brief 63) didn't take. Branch: `perf/fork-mode-claim-writes`.
 
+**Status: done.** PR #433 was approved by n-delic and merged on 2026-12-22 as `b6546d0`. The review's notes are in PR
+#439. Brief 88 waited for this and can start. The rest of this brief is as it stood before the merge.
+
 ## Why
 
 Brief 21: users saw their SSDs wear down, because a Deep permuter search compiles every variant it tries and writes to
@@ -60,7 +63,13 @@ In `ForkEngine._attempt` (`src/decompnet/app/forkengine.py:3404-3415`):
    that doesn't need to write doesn't; a hold near its end is still renewed (half of 30 min is plenty of room).
 3. Write `SET expires_at=MAX(expires_at, ?)` so a longer hold, such as a Deep permuter search's, is never shortened.
 
-Get the hunk and its test from #357's branch rather than retyping them:
+The same guard goes into `compile_tools._hold` (`src/decompnet/app/compile_tools.py:158-176`), which made the same
+unconditional write once per `try_recipes` batch: a batch that runs during a Deep permuter search cut the search's
+longer hold back to `claim_ttl`, and the search wrote it again on its next variant. Its test goes in
+`tests/test_compile_tools.py` on the `rig` fixture (no tools needed). (Added during the work: the brief first said to
+leave this site.)
+
+Get the `forkengine.py` hunk and its test from #357's branch rather than retyping them:
 
 ```text
 git show 58f7bbe -- src/decompnet/app/forkengine.py tests/test_forks.py

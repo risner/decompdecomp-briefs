@@ -5,11 +5,15 @@ Severity: low (a test that fails now and then on Windows CI; the same gap could 
 2026-12-18). Found on PR #397's Windows check (brief 67). Branch: `fix/windows-sync-sees-in-place-edits` (or `test/...`
 if the cause turns out to be in the test alone).
 
-**What it turned out to be (PR #417, 2026-12-19):** the lead below is wrong. Windows' folder listing wasn't stale in
+**What it turned out to be (PR #417):** the lead below is wrong. Windows' folder listing wasn't stale in
 any of 1,700 runs. The edit had the same size and the same time as the file it replaced: `write_text` makes
 `known match` 13 bytes on Windows (CRLF), the same as `compile error`, and both writes can fall in one 15.6 ms tick of
-Windows' clock. The fix adds a digest of the files changed in the last two seconds to a forced sync's signature. The
-rest of this brief is as it was written, before that was known.
+Windows' clock.
+
+**Status: done, in the tests only.** PR #417 was approved by n-delic and merged on 2026-12-22 as `c9992d1`. An earlier
+version hashed recently changed files in `Progress.sync`; what merged only gives the tests' edits another size. So the app
+can still miss an edit of the same size made in the same clock tick as a sync. No brief covers that. The rest of this
+brief is as it was written, before the cause was known.
 
 ## What happens
 

@@ -5,15 +5,23 @@ Severity: high. Read 00-README.md first for setup, tests and the deliverables. L
 makes a smaller first piece of its SSD work: a compile work directory the user picks (a RAM disk, later), plus a cached
 include/context directory so a compile doesn't copy the project's headers and `context.h` every time.
 
-**Overlap (2026-12-20):** n-delic's PR #422 (issue #403) changes the same `Popen` call in `compiler.py`'s `_exec` as
-this brief's PR #431, so whichever merges second conflicts. Keep both sides: #422's `limits.popen_in_job(...)`, which
-passes its arguments on to `Popen`, with #431's `_wrap(cfg, work, argv, bind)` and
-`env=_compiler_env(work) if tmp_env else None`; and drop the `limits.attach_job(proc)` line after it, as `popen_in_job`
-does that.
-
 Branch: `perf/compile-work-directory`. It covers only ROM-mode compiles that run directly on the host, with sandbox
 mode `none` or `bwrap` (the native and wibo compilers on Linux, macOS and Windows). WSL compiles (the PS2 report),
 the macOS Linux runner and PROJECT/fork-mode builds are not in this PR; see "Not in this PR".
+
+## What was built instead (2026-12-22)
+
+PR #431 is right where this brief differs from it. PR.md has the details.
+
+- **Default folder:** `/dev/shm` on Linux, else the app's own `.decomp/tmp`, emptied at start. Never the system's temp
+  folder while the app runs, as macOS deletes files over 3 days old from it, in use or not. Backups aren't excluded.
+- **Header cache:** one per app process. It keeps what a compile is reading and the 8 used last. A lock file shows
+  whether its app still runs. An entry with a file missing is built again.
+- **Headers** are read before a folder is chosen, so a project's error is never blamed on the compile folder.
+- **`include/`** is a link to the cache (a junction on Windows), or a read-only mount in bwrap.
+- **Measured:** 3,000 compiles with a real 21 KB header wrote 136 MB on main and 101 MB with the PR. Most of the rest is
+  each compile's own work folder, which only a RAM disk keeps off the SSD.
+- **Not covered:** WSL, the macOS Linux runner, and project-mode builds (brief 87).
 
 ## Why
 

@@ -4,6 +4,10 @@ Severity: low. Read 00-README.md first for setup, tests and the deliverable. Lin
 on 2026-12-07). Brief 15 (PR #380) and brief 19 (PR #419) have merged since and changed the same module, and the id is
 still made from three numbers. Found while testing brief 15.
 
+**Status: done.** PR #434 was approved by n-delic and merged on 2026-12-22 as `745d0d4`. The review's note on
+CONTRIBUTING.md is in PR #439; its other two describe what the PR does on purpose. The rest of this brief is as it
+stood before the merge.
+
 ## The problem
 
 - A copy's compiler id is the first three numbers of its c2.dll's file version: `short = ".".join(build.split(".")[:3])`
