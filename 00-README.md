@@ -212,10 +212,13 @@ In the order to do them.
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | 71-restore-keeps-data-names.md | opening a save loses data names, so matches that use a global are lost | high | not started |
+| 91-gamecube-import-stops-at-a-cyclic-link-order.md | a GameCube game with two code sections can't be started (issue #316) | medium-high | not started; a tester is waiting for a build |
 | 88-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | not started |
 | 89-gamecube-wii-ds-ps4-build-in-the-temp-folder.md | GameCube, Wii, DS and PS4 games started from scratch write every try in their project folder | high | not started; after 87 (PR #437) merges |
 | 86-compile-sandbox-per-system.md | with bwrap installed, every ROM compile fails on Ubuntu 23.10 and later; each system gets its own sandbox | high | not started; best after 73 (PR #431) merges |
 | 80-compiles-that-dont-land.md | a match can be recorded for code that never reached the file | medium-high | not started |
+| 92-a-patch-revision-covers-only-its-own-file.md | an agent's patch goes stale when another function changes, and projects over 4,096 files can't use patches (issue #393) | medium | not started |
+| 93-recipe-previews-build-less.md | a batch of eight recipes builds 27 times (issue #393) | medium | not started; after 87 (PR #437) merges |
 | 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started |
 | 74-missing-tests.md | no test covers a PC project with only the user's own x64 Visual C++ | medium (tests only) | not started; after 78 merges |
 | 76-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) | not started |
@@ -223,6 +226,7 @@ In the order to do them.
 | 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up) |
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
 | 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; after PR #424 merges |
+| 94-patch-tools-run-on-each-console-that-offers-them.md | the patch tools are offered on consoles they've never been run on (issue #393) | low-medium | not started; best after 92 and 93 |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299) | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
 | 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; 85 leaves it only 2010 and newer |
@@ -239,9 +243,9 @@ In the order to do them.
 | 34-PR436-pack-compiler-names-by-product.md | pack compilers are named by version, a game's by product | low (wording) | PR #436 open; rebased, waiting for a new approval |
 | 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open; review answered, waiting for a new one |
 | 57-PR415-gamecube-wii-library-functions-dtk-names-set-aside.md | GameCube/Wii library functions that dtk names stay open to agents (part of issue #379) | low-medium | PR #415 open; review answered, waiting for a new one |
-| 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open; may never merge; main has the workaround |
-| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open; may never merge |
-| 69-PR96-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes wrong `double` and `float` constants that change each run | medium | pret/agbcc PR #96 open; may never merge, then decompdecomp has to build `agbcc_arm` with the fix itself |
+| 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open, not expected to merge; nothing to follow up; main has the workaround |
+| 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open, not expected to merge; nothing to follow up |
+| 69-PR96-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes wrong `double` and `float` constants that change each run | medium | pret/agbcc PR #96 open, not expected to merge; nothing to follow up; decompdecomp has to build `agbcc_arm` with the fix itself |
 
 ## Deferred or waiting
 

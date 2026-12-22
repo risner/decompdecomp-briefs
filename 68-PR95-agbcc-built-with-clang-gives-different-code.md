@@ -1,6 +1,7 @@
 # Fix 68: agbcc built with clang (every Mac) gives different code from pret's Linux release
 
-**Status (2026-12-15): pret/agbcc PR #95 open; may never merge.** pret/agbcc isn't taking new PRs (2026-12-15), so this may never merge. decompdecomp doesn't need it: #397
+**Status (2026-12-22): pret/agbcc PR #95 is open and not expected to merge.** pret isn't taking new
+PRs, and there's nothing to follow up. decompdecomp doesn't need it: #397
 applies the same fix itself when it builds agbcc on a Mac (`_AGBCC_CSE_EDITS`, fix 1 here).
 
 Severity: medium-high. Read 00-README.md first, but **this brief's repository is pret/agbcc, not decompdecomp**, like

@@ -11,7 +11,8 @@ every run, and the Mac's output byte-identical to Linux's. The work directory (s
 `~/tmp/decomp-PC/prs/69-agbcc-arm-doubles-differ-every-run`) has the diff, `do.sh`, `check.sh`, `COMMIT.txt`,
 `PR.md`, the corpus, `small.log` and `full.log`. Next: pret's review; when it merges, brief 70.
 
-**Status (2026-12-15): may never merge.** pret/agbcc isn't taking new PRs (2026-12-15), so this may never merge. Making `agbcc_arm` selectable in decompdecomp then means
+**Status (2026-12-22): not expected to merge.** pret isn't taking new PRs, and there's nothing to follow up.
+So making `agbcc_arm` selectable in decompdecomp means
 decompdecomp builds it with this fix applied itself, as #397 applies brief 68's (`_AGBCC_CSE_EDITS`), not waiting for
 pret.
 
