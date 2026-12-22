@@ -2,3 +2,5 @@ test-games/
 TODO.txt
 PR-links.md
 audit/
+repro/__pycache__
+

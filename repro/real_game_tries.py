@@ -50,8 +50,11 @@ def main(exe, work, again):
         score = net._function(NAME, slug)["best_score"]
         d = net.forks.function_diff(slug, NAME)
         check("after a restart: the best score is still there", score == int(again), score)
-        check("after a restart: the kept C is built again in B and compared", d.get("percent") is not None, d.get("percent"))
-        check("after a restart: nothing written in A", files(Path(net.project_row(slug)["root"])) == before)
+        check("after a restart: the kept C is compared", d.get("percent") is not None, d.get("percent"))
+        after = files(Path(net.project_row(slug)["root"]))
+        wrote = sorted(f for f in before.keys() | after.keys() if before.get(f) != after.get(f))
+        check("after a restart: in A only what the kept C builds", all(f.startswith(("build/", ".ninja")) for f in wrote),
+              [Path(f).name for f in wrote] or "nothing")
         return
     if net.store.one("SELECT slug FROM projects"):
         sys.exit(f"{home} has a project already: give a new folder")

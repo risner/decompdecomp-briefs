@@ -4,7 +4,7 @@ Severity: high (the user's priority). Read 00-README.md first for setup, tests a
 2026-12-22 after measuring; the first version moved only part of what a try writes. Line numbers here are at `fbf0088`
 (#431's branch).
 
-**Depends on PR #431 (brief 73)**, which adds the compile folder. It doesn't depend on #433 (brief 72).
+**Depends on PR #431 (brief 73)**, which adds the compile folder. It doesn't depend on #433 (brief 72). Part of issue #440.
 
 ## The goal
 
@@ -41,8 +41,9 @@ several KB from run to run.
 2. **What builds or reads objects uses it** (`ForkEngine.work`): tries, `edit_file`, `try_compiler`, `search_flags`,
    `try_recipes`, range checks, progress reports, briefs and diffs. Each makes its change in B and takes it back there when
    it fails.
-3. **A is written only with what's kept** (`ForkProject.save`): the source, header or config file. Never an object, never
-   ninja's log.
+3. **A is written only with what's kept** (`ForkProject.save`): the source, header or config file. Its objects
+   and ninja's log are written once, at the first use after the app starts, and only when something kept since made them out
+   of date: else each start built it again in B, every file of it after a header edit.
 
    | Result | A written? |
    |---|---|

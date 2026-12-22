@@ -4,6 +4,7 @@ Severity: high. Read 00-README.md first for setup, tests and the deliverables. L
 (upstream/main on 2026-12-15, with #398, #399 and #401 merged). This is split out of brief 21 (draft PR #357) and
 makes a smaller first piece of its SSD work: a compile work directory the user picks (a RAM disk, later), plus a cached
 include/context directory so a compile doesn't copy the project's headers and `context.h` every time.
+Part of issue #440.
 
 Branch: `perf/compile-work-directory`. It covers only ROM-mode compiles that run directly on the host, with sandbox
 mode `none` or `bwrap` (the native and wibo compilers on Linux, macOS and Windows). WSL compiles (the PS2 report),

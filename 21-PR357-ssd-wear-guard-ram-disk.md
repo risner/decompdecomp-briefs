@@ -5,7 +5,8 @@ at `906f7bc` (main on 2026-12-02). Work so far is draft PR #357 (fork risner/dec
 `perf/compiles-spare-the-ssd`), based on `906f7bc` plus #352's commit; #352 has since merged. See "Where the work
 stands".
 
-**What's left here:** PR #357 won't merge as it is; its parts are briefs of their own.
+**What's left here:** PR #357 won't merge as it is; its parts are briefs of their own. Issue #440 tracks them all, so each
+PR says "Part of #440".
 - Brief 72 (PR #433, merged): the claim write in project mode.
 - Brief 73 (PR #431, open): ROM-mode compiles that run directly on the computer.
 - Brief 87 (PR #437, open): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 does the same for

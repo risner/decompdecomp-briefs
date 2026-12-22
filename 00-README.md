@@ -200,10 +200,16 @@ moves after that: find it by name, not by line number, and give the current line
 in what you write and deliver. Old numbers in a brief are expected: don't report them, and don't update the brief for them.
 
 ## Started
+84, 92, 80, 91, 71, 89
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 85-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | started, waits for nothing; next: run the link matrix with the released wibo 1.3.0 |
+| 71-restore-keeps-data-names.md | opening a save loses data names, so matches that use a global are lost | high | not started |
+| 98-toolchain-path-with-a-space.md | on a Mac with the default folder, no GameCube or Wii game can be started, nor a PS2 game with two of its compilers | high | not started |
+| 91-gamecube-import-stops-at-a-cyclic-link-order.md | a GameCube game with two code sections can't be started (issue #316) | medium-high | started; a tester is waiting for a build |
+| 02-wii-import-stops-at-modules-and-small-data.md | Wii games with modules can't be started | medium-high | not started; read 91 first |
+| 89-gamecube-wii-ds-ps4-build-in-the-temp-folder.md | GameCube, Wii, DS and PS4 games started from scratch write every try in their project folder | high | started; after 87 (PR #437) merges |
+| 84-unreadable-copy-tests-as-root.md | two tests rely on `chmod(0o000)`, which does nothing for root | low (tests only) | started |
 
 ## Not started
 
@@ -211,15 +217,13 @@ In the order to do them.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 71-restore-keeps-data-names.md | opening a save loses data names, so matches that use a global are lost | high | not started |
-| 91-gamecube-import-stops-at-a-cyclic-link-order.md | a GameCube game with two code sections can't be started (issue #316) | medium-high | not started; a tester is waiting for a build |
-| 88-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | not started |
-| 89-gamecube-wii-ds-ps4-build-in-the-temp-folder.md | GameCube, Wii, DS and PS4 games started from scratch write every try in their project folder | high | not started; after 87 (PR #437) merges |
 | 86-compile-sandbox-per-system.md | with bwrap installed, every ROM compile fails on Ubuntu 23.10 and later; each system gets its own sandbox | high | not started; best after 73 (PR #431) merges |
-| 80-compiles-that-dont-land.md | a match can be recorded for code that never reached the file | medium-high | not started |
-| 92-a-patch-revision-covers-only-its-own-file.md | an agent's patch goes stale when another function changes, and projects over 4,096 files can't use patches (issue #393) | medium | not started |
 | 93-recipe-previews-build-less.md | a batch of eight recipes builds 27 times (issue #393) | medium | not started; after 87 (PR #437) merges |
-| 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started |
+| 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 stops at `EventRegister` under wibo, and at four more things after it (repository: decompals/wibo) | medium | not started; after 95 |
+| 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | not started |
+| 01-ps4-on-macos.md | the Mac app refuses PS4 projects | feature (medium) | not started; after 04 |
+| 99-psp-on-macos.md | no PSP compiler can be installed on a Mac | feature (medium) | not started |
+| 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started; do after wibo 1.3.0 merges |
 | 74-missing-tests.md | no test covers a PC project with only the user's own x64 Visual C++ | medium (tests only) | not started; after 78 merges |
 | 76-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) | not started |
 | 90-ghidra-on-windows-without-java.md | on Windows without a JDK the app installs a Linux one, says Ghidra is ready, and PC imports fail | medium | not started |
@@ -227,11 +231,11 @@ In the order to do them.
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
 | 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; after PR #424 merges |
 | 94-patch-tools-run-on-each-console-that-offers-them.md | the patch tools are offered on consoles they've never been run on (issue #393) | low-medium | not started; best after 92 and 93 |
+| 96-wibo-gettemppath-follows-tmp.md | wibo's `GetTempPath` ignores a `TMP` the program set itself (repository: decompals/wibo) | low | not started; after 97, and only if a real program needs it |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299) | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
 | 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; 85 leaves it only 2010 and newer |
 | 79-open-a-saved-project-from-its-project-folder.md | "Open a saved project" refuses a ROM project's folder (found through issue #400, but doesn't fix it); two small fixes from #387 | low | not started |
-| 84-unreadable-copy-tests-as-root.md | two tests rely on `chmod(0o000)`, which does nothing for root | low (tests only) | not started |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | not started; measure the cost first |
 | 37-visual-cpp-inventory-against-setup-msvc.md | docs/VISUAL-CPP.md doesn't mention setup-msvc | low (docs only) | not started |
 
@@ -239,6 +243,12 @@ In the order to do them.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
+| 80-PR445-compiles-that-dont-land.md | a match can be recorded for code that never reached the file | medium-high | PR #445 open |
+| 85-PR443-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | PR #443 open |
+| 88-PR44\[12\]-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | PR #441 open; 88-last-seen-in-memory |
+| 88-PR44\[12\]-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | PR #442 open; 88-tries-in-memory |
+| 92-PR444-a-patch-revision-covers-only-its-own-file.md | an agent's patch goes stale when another function changes, and projects over 4,096 files can't use patches (issue #393) | medium | PR #444 open |
+| 95-PR180-wibo-enumsystemlocalesex.md | wibo has no `EnumSystemLocalesEx`, so Visual C++ 2010 can't link /GL code (repository: decompals/wibo) | medium | Wibo PR #180 open |
 | 87-PR437-project-builds-in-the-compile-folder.md | a game started from scratch writes every try in its project folder, on the disk | high | PR #437 open, on top of 73 (PR #431); review answered, waiting for a new one |
 | 34-PR436-pack-compiler-names-by-product.md | pack compilers are named by version, a game's by product | low (wording) | PR #436 open; rebased, waiting for a new approval |
 | 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open; review answered, waiting for a new one |
@@ -263,6 +273,7 @@ Nothing outside this table waits for a brief in it. One brief here waits for ano
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
+| 03-macos-without-rosetta.md | what still runs on Apple silicon when macOS 28 drops Rosetta 2, and what replaces the rest | feature study | not started |
 | 27-arm-windows-and-linux.md | ARM Windows and ARM Linux: what each console needs | feature study | not started |
 | 28-freebsd-x64.md | FreeBSD amd64 without the Linux compatibility layer | feature study | not started |
 | 30-charm-library-signature-database.md | a signature database for libraries Ghidra doesn't cover | feature study | not started |
