@@ -54,7 +54,7 @@ Ghidra 12.1.4 (`toolchains.toml:823`), headless, through `forks/ghidra.py` (158 
    (`consoles/pc/__init__.py:463`, `own_drafts = True`).
 
 Agents can't ask Ghidra anything while they work: each agent CLI gets decompdecomp's own MCP server and no other
-(`agents/claude.py:1-2`, `--strict-mcp-config`; `agents/codex.py:43-50` turns the user's servers off). Their tools are
+(`agents/`, one file for each CLI: the user's own servers are off for the run). Their tools are
 decompdecomp's (`app/tools.py:316-`, `HANDLERS`). So handing agents `zword-mcp` as is would go against that design; a
 decompdecomp tool that asks Zword would not.
 

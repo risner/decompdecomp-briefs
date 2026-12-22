@@ -15,9 +15,9 @@ Brief 52 asks the same with Zword as the tool (issue #391). Read it first: the t
 
 ## Where things stand
 
-- **Agents have exactly one MCP server: decompdecomp's.** `app/tools.py:487` makes it ("decomp"). Claude Code runs
-  with `--strict-mcp-config --allowedTools mcp__decomp` (`agents/claude.py:102`); Codex switches the user's other MCP
-  servers off for the run (`agents/codex.py:43-50`). Its tools: `project_info`, `claim_function`, `get_function`,
+- **Agents have exactly one MCP server: decompdecomp's.** `app/tools.py:487` makes it ("decomp"). Each agent
+  program is started with only that server, and the user's other MCP servers are off for the run (`agents/`, one file for each
+  program). Its tools: `project_info`, `claim_function`, `get_function`,
   `compile_and_diff`, `last_diff`, `get_context`, `edit_context`, `rename_symbol`, `read_data`, `redraft`,
   `get_class`, `guess_struct`, `compiler_map`, `list_functions`, `search_flags`, `try_compiler`, `find_similar`,
   `search_code`, `read_file`, `edit_file`, `standins_for`, `split_function`, `split_file`, `join_functions` and more

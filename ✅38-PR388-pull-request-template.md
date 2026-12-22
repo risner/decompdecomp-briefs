@@ -71,7 +71,7 @@ perf, chore, ci 1 each.
 | "Not in this PR" / "Not covered" / "What this doesn't fix" | 5 | |
 | Questions for review | 3 | |
 | Which app features were run (CONTRIBUTING.md asks for it on console/feature changes) | 3 | 346, 351, 371 |
-| A "Generated with Claude Code" footer | 8 | all from n-delic or RetroGameDeveloper |
+| A "Generated with [redacted] AI" footer | 8 | all from n-delic or RetroGameDeveloper |
 | A checklist (`- [ ]`) | 0 | |
 
 What the docs ask that PRs most often leave out: which features were run (3 of 41). What no PR used: checklists.

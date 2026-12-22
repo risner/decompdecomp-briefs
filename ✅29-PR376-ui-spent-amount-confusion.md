@@ -12,7 +12,7 @@ none working right now
 $14 spent * $0.72 per match
 ```
 
-and worried decompdecomp was charging their credit card, even though they had paid for a Claude subscription and never added an API key. The "$14" is not real money spent — it is a representation of token burn ("the cost of tokens burned to land a match"), which matters only when using a model that actually costs money. But nothing in the UI says that, so users who have not added any key and see no usage on their provider's dashboard are alarmed.
+and worried decompdecomp was charging their credit card, even though they had paid for an AI subscription and never added an API key. The "$14" is not real money spent — it is a representation of token burn ("the cost of tokens burned to land a match"), which matters only when using a model that actually costs money. But nothing in the UI says that, so users who have not added any key and see no usage on their provider's dashboard are alarmed.
 
 Open question from the reporter: where does the "$14" figure come from?
 
