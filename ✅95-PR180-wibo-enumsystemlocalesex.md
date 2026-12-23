@@ -4,6 +4,9 @@ Severity: medium. Read 00-README.md first, but **this brief's repository is deco
 `uv sync`, ruff and pytest steps don't apply. Read wibo's `AGENTS.md` for its build, tests and style. Written against wibo main
 `f951cde` (2026-12-22). Branch: `enum-system-locales-ex`.
 
+**Status: done.** wibo PR #180 merged on 2026-12-23 as `ddca376`. wibo 1.3.0 doesn't have it: it needs the next release. Briefs 96 and
+97 refer to this one's rules and its Wine path. The rest of this brief is as it stood before the merge.
+
 ## No Wine code
 
 **Wine's code can't be used here, not even a few lines.** Wine is LGPL and wibo is MIT.

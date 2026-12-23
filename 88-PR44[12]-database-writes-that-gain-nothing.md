@@ -3,8 +3,8 @@
 Severity: high (part of the user's priority: no disk write until a try makes progress). Read 00-README.md first. Line
 numbers are at `fbf0088` (#431's branch). `PR.md` says "Part of #440".
 
-**PR #433 (brief 72) merged on 2026-12-22:** measure on top of it. PR #439, open, changes the same claim code a
-little. Part 1 is known from reading the code; part 2 is research. Verify part 1 as well.
+**PR #433 (brief 72) merged on 2026-12-22:** measure on top of it. PR #439, which changes the same claim
+code a little, merged on 2026-12-24 as `cb17f0a`. Part 1 is known from reading the code; part 2 is research. Verify part 1 as well.
 
 ## Why
 

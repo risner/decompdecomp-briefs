@@ -62,6 +62,12 @@ PS4 imports analyse with Ghidra: check one on the Mac, from the default toolchai
 - Objects from the two builds are identical on some C++ too, with the project's own flags. If one differs, stop and say so: the
   Linux build in the VM is then the way.
 
+- **A test to fix on the way** (found with brief 89; tests only): `test_a_machine_draft` in `tests/test_consoles.py`, which this PR runs for the
+  PS4, fails for the DS where m2c is installed and Ghidra isn't. Its skip takes "the console has an m2c target" for "m2c can draft it". m2c
+  reads assembly files, and a DS project has none (`ROADMAP.md`, "Drafts in project mode"), so only Ghidra drafts it. Skip it there, saying it needs
+  Ghidra. Reproduce: `DECOMPNET_TOOLCHAINS` set to a folder with links to the installed toolchains, all but `ghidra`, then
+  `uv run pytest -q tests/test_consoles.py -k "nds and draft"`.
+
 ## Not in this PR
 
 - Windows. LLVM may have a Windows build of 5.0.2 too. If it does, say so.

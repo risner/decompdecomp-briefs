@@ -1,7 +1,7 @@
-# Study 03: decompdecomp on Apple silicon once Rosetta 2 is gone
+# Study 11: decompdecomp on Apple silicon once Rosetta 2 is gone
 
 Severity: feature study (not a bug), with a deadline: macOS 28. Read 00-README.md first for setup. Line numbers are at `33510fe`
-(upstream/main on 2026-12-22). Deliverable: `03-macos-without-rosetta-study.md` in the work directory (what was run, what came
+(upstream/main on 2026-12-22). Deliverable: `11-macos-without-rosetta-study.md` in the work directory (what was run, what came
 out, and a way forward for each row of the table below), and one brief for each PR-sized step.
 
 ## The deadline

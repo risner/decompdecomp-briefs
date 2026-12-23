@@ -1,4 +1,4 @@
-# 53: each Visual C++ that decompdecomp offers also has its static runtime libraries
+# 53: each Visual C++ that decompdecomp offers also has its static runtime libraries, and the headers it lacks
 
 Severity: medium (it enables briefs 50 and 51; no bug). Read 00-README.md first for setup and the deliverables. Line
 numbers here are at `5182113` (main on 2026-12-09). Comes from study 39
@@ -22,18 +22,18 @@ decompdecomp's packs don't install them. Each pack keeps only a version's `Bin` 
 `.downloads` folder to get them.
 
 What the archives the packs already download hold (study 39 checked 8.0, 9.0 SP1, 10.0 SP1, 14.16 and the Windows 10
-SDK by unpacking them; 9.0 and 10.0 by listing them with `git ls-tree`):
+SDK by unpacking them; the 6.0 to 10.0 SP1 rows were checked again by unpacking every archive on 2026-12-23):
 
 | Pack, version (`toolchains.toml`) | Archive | Static runtime in it | Release libraries' size |
 |---|---|---|---|
 | `msvc` 6.0 (:1029-1056) | `OmniBlade/decomp.me` `msvc6.0.tar.gz` | none (no `Lib` folder) | — |
-| `msvc` 7.0 | `roblabla/MSVC-7.0-Portable` | none found (check) | — |
-| `msvc` 7.1 | `OmniBlade` `msvc7.0.tar.gz` (holds 7.1) | MFC and ATL only (`MFC/lib`, `ATL/lib`), no C runtime | (check) |
+| `msvc` 7.0 | `roblabla/MSVC-7.0-Portable` | none (no `.lib` file at all) | — |
+| `msvc` 7.1 | `OmniBlade` `msvc7.0.tar.gz` (holds 7.1) | MFC and ATL only (`nafxcw`, `uafxcw`, `atls`, all in `MFC/lib`), no C runtime; already installed, as this part has no `keep` | 35 MB |
 | `msvc2005` 8.0 (:1072) | `widberg/msvc8.0` | `libcmt`, `libcpmt`, `nafxcw`, `uafxcw`, `atls` | 52 MB |
-| `msvc2005` 8.0 SP1 (:1078) | `Drahsid/ffxiv_msvc8.0sp1` | none | — |
-| `msvc2005` 9.0 (:1084) | `archaic-msvc/msvc900` | `libcmt`, `libcpmt`, `nafxcw`, `atls` | (check) |
+| `msvc2005` 8.0 SP1 (:1078) | `Drahsid/ffxiv_msvc8.0sp1` | none (only pieces of the C runtime's own build, in `crt/src`) | — |
+| `msvc2005` 9.0 (:1084) | `archaic-msvc/msvc900` | `libcmt`, `libcpmt`, `nafxcw`, `uafxcw`, `atls`; x64 ones too (`lib/amd64`) | 55 MB (x64: 63) |
 | `msvc2005` 9.0 SP1 (:1090) | `Marvisak/msvc900_sp1` | `libcmt`, `libcpmt` (no MFC or ATL) | 15 MB |
-| `msvc2005` 10.0 (:1096) | `archaic-msvc/msvc1000` | `libcmt`, `libcpmt`, `nafxcw`, `atls` | (check) |
+| `msvc2005` 10.0 (:1096) | `archaic-msvc/msvc1000` | `libcmt`, `libcpmt`, `nafxcw`, `uafxcw`, `atls` | 151 MB |
 | `msvc2005` 10.0 SP1 (:1102) | `archaic-msvc/msvc1000_sp1` | `libcmt`, `libcpmt`, `nafxcw`, `uafxcw`, `atls` | 154 MB |
 | `msvc2015` 14.16, 14.16-x64 (:1147) | `ojdkbuild/tools_toolchain_vs2017bt_1416` | `libcmt`, `libcpmt`, `libvcruntime`, x86 and x64 (no MFC) | 36 MB |
 | `winsdk-10.0.17763` (:1124-1135) | `ojdkbuild/tools_toolchain_sdk10_17763` | `libucrt` x86 and x64 (2015+'s C runtime) | 129 MB |
@@ -41,9 +41,38 @@ SDK by unpacking them; 9.0 and 10.0 by listing them with `git ls-tree`):
 The libraries are large because they carry debug information. The debug variants (`libcmtd` and the like) roughly
 double each figure. MFC is most of it: 10.0 SP1's `nafxcw` and `uafxcw` are 127 MB of its 154.
 
+These are libraries to match and link with. The runtime **DLLs** that `cl.exe` itself needs to start are brief 44's.
+
+## The headers
+
+A project's build does use the packs' headers: `cl.exe` searches the project's `include/`, then the version's `Include`
+(and for 14.16 the Windows 10 SDK's). Checked on 2026-12-23 at `33510fe`: each pack version extracted with
+`toolchains._extract` and its `keep`, then a file including each header compiled through wibo 1.2.0.
+
+| Version | Compiles | Missing |
+|---|---|---|
+| 6.0 | C, C++, `windows.h`, `ddraw.h`, `dsound.h`, `dinput.h`, `GL/gl.h` | `atlbase.h`, `afxwin.h` (installed in `ATL/Include` and `MFC/Include`, which the build doesn't search) |
+| 7.0 | the same, and `d3d8.h`, `xmmintrin.h` | `atlbase.h`, `afxwin.h` |
+| 7.1 | C, C++, `xmmintrin.h` | **`windows.h`** and every Windows and DirectX header; `atlbase.h`, `afxwin.h` (installed in `MFC/include`, not searched) |
+| 8.0, 8.0SP1 | C, C++, `windows.h`, `GL/gl.h`, `xmmintrin.h` | `ddraw.h`, `dsound.h`, `dinput.h`, `d3d8.h`, `d3d9.h`; `atlbase.h`, `afxwin.h` |
+| 9.0, 9.0SP1 | the same, and `ddraw.h`, `d3d9.h` | `dsound.h`, `dinput.h`, `d3d8.h`; `atlbase.h`, `afxwin.h` |
+| 10.0, 10.0SP1 | not checked: they need the pack's `msvcp100.dll`, whose host was blocked | `d3d8.h`; `atlbase.h`, `afxwin.h` (seen in the files) |
+| 14.16, 14.16-x64 | not checked: they need wine | not checked |
+
+- **7.1 without `windows.h` is the one that matters most:** a 7.1 game's file that includes it can't compile. Its archive
+  has no Windows SDK. 7.0's `Include` has one of about the same time: find out whether 7.1 compiles against it, and
+  whether its declarations are the ones 7.1's own SDK had. Until then a project declares what it needs itself.
+- **MFC and ATL:** the 8.0, 9.0, 10.0 and 10.0SP1 archives have `atlmfc/include`, which `keep` drops. The 8.0SP1 and 9.0SP1
+  archives have none; RTM's differ from SP1's, so don't mix them without asking.
+- **DirectX:** only 7.0 has `d3d8.h`, and no 2005 or 2008 version has `dsound.h` or `dinput.h`: games took them from the
+  separate DirectX SDK, which no pack brings.
+- No version's `keep` folders overwrite each other's files: the SDK's and Visual C++'s headers have no name in common in
+  2005 to 2010.
+
 ## What to find out first (a short study inside the PR; stop and ask at the end of it)
 
-1. The "(check)" cells: 7.0's and 7.1's archives, and 9.0's and 10.0's sizes.
+1. The headers' "not checked" cells, and which missing headers real projects need. Ask the user which to add: MFC and
+   ATL's are `keep` entries and search folders, `windows.h` for 7.1 needs a choice of SDK.
 2. Whether games use the debug runtime. A shipped game rarely does, but some ship debug builds. If none of the user's
    projects do, keep release libraries only.
 3. What a matcher needs from a library: only each member's code, relocations and symbol names (`xdklib.members`,
@@ -69,6 +98,17 @@ double each figure. MFC is most of it: 10.0 SP1's `nafxcw` and `uafxcw` are 127 
 - **Setup says what is missing**: a version without its runtime libraries still builds games (only matching and test
   programs need them). The Compilers & tools page says so for that version, in one line, with what to do (a copy of
   your own Visual C++ of that build).
+- **Add the headers the user chose**, in the same `keep` entries, and make the build search them after `Include`: the
+  packs' `includes.txt` (`toolchains.py`) already names more folders for a version. A pack changed this way installs again.
+- **Document it in `docs/VISUAL-CPP.md`**, in a new section after "The builds decompdecomp has". That page is about PC
+  games only, so give the Xbox one short paragraph that says where it differs. The section says:
+  - for each step (import, compile, compare, rebuild, the link-time-code-generation harness), which headers, libraries and
+    DLLs it uses. Compiling makes objects only, comparing reads them, and `ninja rebuild` runs no linker. The harness
+    links with `/NODEFAULTLIB` and stubs of its own (`tools/ltcg.py`). `/MD` changes the code but loads no DLL;
+  - for each version: its headers and what it lacks, its static libraries, and the runtime DLLs its `cl.exe` needs on
+    Windows (brief 44's table, as it stands by then). wibo has the older runtimes built in on Linux and macOS;
+  - for the Xbox: the XDK is the user's own, and what it's used for (brief 51).
+  Write only what was checked, and say what wasn't.
 - **License**: the packs' archives and terms are unchanged, and decompdecomp ships nothing new. Say so in `PR.md`.
 
 ## How to reproduce
@@ -82,11 +122,15 @@ no `Lib`, although the archive in `.downloads` holds `lib/libcmt.lib`.
   list, as the existing pack tests do if they do; otherwise one marked to run only where the archives are present).
 - The lookup function: a pack version with `Lib`; one without but with a user's copy of that build; one with neither.
 - Setup's line appears for a version without libraries and not for one with them.
+- Where the packs are installed: each version compiles a file with the C and C++ headers, and one with `windows.h`, beside
+  `tests/test_pc.py`'s `test_each_visual_cpp_of_the_pack_compiles_on_this_computer`. It fails for 7.1 today.
 
 Commands: as 00-README.md, with the toolchain and kit tests (`tests/test_toolchains.py`, `tests/test_kits.py`, or
 whatever covers `toolchains.install` and `kits`) as the relevant tests.
 
 ## Not in this brief
+
+The runtime DLLs the compilers and tools need on Windows: brief 44.
 
 Other consoles' runtime libraries (CodeWarrior's MSL and runtime for GameCube, Wii and DS; the PS2 and PSP SDKs;
 libultra): the same idea, but none of their packs carry them, and they are the users' own SDKs (`kits/`). That is brief

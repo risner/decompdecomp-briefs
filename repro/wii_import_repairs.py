@@ -1,4 +1,4 @@
-"""Brief 02: runs a Wii import with two repairs patched in: a module dtk cannot load is left out, and .sbss2 gets its name.
+"""Brief 06: runs a Wii import with two repairs patched in: a module dtk cannot load is left out, and .sbss2 gets its name.
 
 From a clone, with DECOMPNET_TOOLCHAINS set to a folder with no space in its path:
     PYTHONPATH=. .venv/bin/python ~/tmp/decomp-PC/fix-briefs/repro/wii_import_repairs.py GAME OUT_FOLDER

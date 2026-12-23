@@ -107,6 +107,27 @@ off-Windows branch so the test behaves the same on every CI host, and monkeypatc
 Run `uv run pytest tests/test_pc.py -q` first, then ruff and the full suite, as 00-README.md says. Brief 74's full
 real-compiler test does not test itself; don't add a real wibo download to these unit tests.
 
+## Tests that skip on Windows because they ask for wibo
+
+Found on 2026-12-23 while testing brief 89 on Windows; tests only. wibo has no Windows build, and Windows runs the compilers itself, so a test
+that requires `toolchains.installed("wibo")` skips there even with every compiler installed. Three do:
+
+| Where | What it skips on Windows |
+|---|---|
+| `tests/test_ds.py`, `ds_demo` | `test_autopilot_refuses_a_project_with_no_assembly_and_writes_no_macros` |
+| `tests/test_xbox.py`, `demo` | the tests that use the Xbox demo |
+| `tests/test_ltcg.py`, `_pc_ltcg_ready` | the PC demo with whole-program optimisation. It has a Windows case for wine, but wibo stops it first |
+
+`_missing` in `tests/test_consoles.py` had the same mistake. Brief 89's PR fixes it: start after that merges, or make that fix here too.
+
+- One helper that says whether wibo is needed here and missing, used by all four. `tests/test_gc.py` and `tests/test_pc.py` write the condition out
+  already: off Windows, where wibo is supported, and it isn't installed.
+- Leave the PS2 and PSP tests that ask for wibo (`test_ps2.py`, `test_psp.py`, `test_dwarf1.py`): their compilers have no Windows part in
+  `toolchains.toml`. Leave `demo` in `test_ltcg.py`, which also needs wine.
+- Test the helper without a compiler, with Windows and Linux stood in for.
+- Then run the three files on Windows with the compilers installed (the user can). The Xbox and whole-program tests have probably never run there, so
+  they may fail for real reasons. Report those to the user; don't fix them in this PR.
+
 ## Commit and PR
 
 - Branch `fix/pc-wibo-only-when-needed` from `upstream/main` (`a7b46a0` or later).

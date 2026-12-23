@@ -16,6 +16,8 @@ tracker: decompdecomp's issues and pull requests are on its own repository.
 - **`NN-PRnnn-short-name.md`**: a brief that became pull request #nnn on decompdecomp.
 - **`✅NN-…`**: the brief is complete. For `✅NN-PRnnn-short-name.md`, its pull request was merged; for a study, its
   write-up is done and its briefs are written.
+- **[_deprecated.md](_deprecated.md)**: the finished briefs that nothing refers to any more. Their numbers are used
+  again after 99.
 
 Each brief names the commit its line numbers are at. Code moves after that; the briefs are expected to have errors,
 and the agent working one checks every claim before acting on it.

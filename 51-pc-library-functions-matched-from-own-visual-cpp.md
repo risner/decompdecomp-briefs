@@ -48,6 +48,31 @@ recognises.
   and the x64 ones. The `[msvc]` pack's 6.0, 7.0 and 7.1 archives have no C runtime libraries (7.1 has only
   `MFC/lib`).
 
+## The XDK's libraries: where they come from, and whether the version matters
+
+Read at `33510fe`; no XDK was at hand. Check each point on the user's copies, and answer the questions in `PR.md`.
+
+- **Where they come from:** only the user's own XDK, set up in Setup (`kits/xdk.py`). decompdecomp downloads none of it
+  and copies none of it into a project. `libcmt.lib` here is the XDK's; no Visual C++ pack installs one (brief 53).
+- **What they're used for:** matching. The matched functions are set aside. The libraries read are the ones the XBE's
+  version table names, plus `libcmt`, `libcpmt`, `libc` and `libcp` (`xdklib.py`, `ALWAYS`). Without an XDK the game still
+  imports and builds, but that code stays open to agents.
+- **The one place they're linked:** a harness file's `// HARNESS-LINK: d3d8ltcg.lib` line
+  (`pc/project_template/tools/ltcg.py`). Nothing found gives `link.exe` the XDK's `lib` folder: no `/LIBPATH`, no `LIB`.
+  So the bare name should fail unless the user's environment has it. Try it, and write a brief if it does.
+- **The compiler is a separate matter.** The version table's XDK build picks it (`xbox/scratch.py`, `game_info`): 5233
+  and later is 7.1, 4627 is the pack's 7.0, and earlier ones are 7.0 builds only that XDK has.
+- **Which copy is matched:** the one whose build is the game's, else the first copy set up, whatever its build
+  (`set_aside_libraries`). The message says "your XDK's libraries" either way, not that the build differs.
+
+Questions to answer:
+
+1. How much does the build matter? Match one game against its own XDK and against another build, and count the functions
+   found, and any found wrongly. A match is byte for byte, so another build should find fewer, not wrong ones; the small
+   functions (`match_small`) are the likeliest exception.
+2. Should the import name the build it matched with when it isn't the game's? If yes, it's a small part of this PR.
+3. The version table gives each library its own build. Do games mix builds, so that one copy isn't enough?
+
 ## What to do
 
 1. **Make the matcher shared.** Move `members`, `code_sections`, `_pattern`, `libraries`, `match` and `match_small`

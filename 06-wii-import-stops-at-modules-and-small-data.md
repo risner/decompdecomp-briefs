@@ -1,6 +1,6 @@
-# Fix 02: Wii games with modules can't be started: dtk stops at a module, and the linker at `.sbss10`
+# Fix 06: Wii games with modules can't be started: dtk stops at a module, and the linker at `.sbss10`
 
-Severity: medium-high (a Wii game with modules can't be started). Read 00-README.md first for setup, tests and the deliverables.
+Severity: medium-high (a Wii game with modules can't be started; nor one GameCube game: problems 4 and 5). Read 00-README.md first for setup, tests and the deliverables.
 Line numbers here are at `33510fe` (upstream/main on 2026-12-22). Found while testing brief 92, which doesn't cause it.
 Branch: `fix/wii-import-modules-and-small-data`.
 
@@ -44,6 +44,21 @@ The first is `.sbss` and the last `.sbss2`. (`dtk dol info` calls the last one `
 **3. One module has four `.rodata` sections**, named `.rodata1` to `.rodata3` and `.rodata`. dtk warns `Unknown section .rodata3`,
 and the module's link fails. Its linker message wasn't read.
 
+**4. A GameCube program whose exception table dtk doesn't recognise** (found 2026-12-23 while testing brief 89, which doesn't cause it). The first
+analysis stops, so there is nothing to repair yet:
+
+    WARN module{name=main}: Failed to locate extab/etabindex: Failed to locate section @ <address>
+    Failed: While processing object 'main.dol' (module ID 0)
+    Caused by:
+        Failed to find extab section
+
+`dtk dol info` shows why: the small section between `.init` and `extabindex`, which should be `extab`, is called `.data2`. `extabindex` has its
+name, so dtk looks for its partner. (The last section, `.sdata2`, is called `.data9` too.)
+
+**5. The same program then crashes CodeWarrior's linker.** With 4 worked around, `GC/1.3.2`'s `mwldeppc.exe` ends with code 139 (through wibo, on a
+Mac) and prints no message. `_next_linker` goes on to a newer one only after "internal linker error" or a checksum that differs, so
+the import stops.
+
 ## What was tried
 
 A prototype (`repro/wii_import_repairs.py`) made `_drop_module` take the message in 1 as well, and gave the two sections in 2 their right
@@ -53,11 +68,24 @@ names:
 - The same program with its modules: gets past 1 and 2, then stops at 3.
 - Another program with modules: the bad one is left out, and it starts. A function compiles and is compared, and `rename_symbol` works. `split_file` was refused once: "the game didn't build identically". Not looked at.
 
+- The GameCube program in 4, with a `splits.txt` that names all its sections written before the first analysis:
+  - `extab` and `extabindex` by their right names: dtk goes on, then stops at `extabindex symbol ... has mismatched size (0x24, expected 0xC)`.
+    It wants one symbol for each 12-byte entry, and its own analysis had made one of three.
+  - `extab0` and `extabindex0`, names dtk gives no meaning to: dtk works. The linkers `GC/1.2.5n`, `1.3`, `1.3.2`, `2.0` and `2.6` fail (only
+    1.3.2's failure was read). `GC/2.7` links, and the project is made. `main.dol` differs from the original, which the import accepts.
+    Tries, matches and header edits then work.
+
 ## What the PR does
 
 1. The names in 2, for a program only. A module has no small data.
 2. The repair in 1: find what is wrong in the files dtk wrote. Correct that if it's one line, else leave the module out.
 3. Problem 3, once its cause is known. If it's a different kind of problem, stop and report: it's another brief.
+4. Problem 4: name the sections before the analysis when dtk stops at this message. Right names with one symbol for each entry are better than
+   made-up ones, if they work: `_declare_function` reads sizes from the section named `extabindex`.
+5. Problem 5: a linker that crashes without a message is a reason to try the next one. Find out first whether the crash is wibo's (try the same link on
+   Windows) or comes from 4's made-up names.
+
+If 4 and 5 turn out large, make them a PR of their own: they're about GameCube, and share only the repair loop with 1 to 3.
 
 dtk is pinned at v1.8.4. v1.9.1 (2026-11-15) fixes a cyclic link order. Try it on both before writing any repair, as
 brief 91 may need it too. If it fixes 1, updating it is the better fix.
@@ -68,7 +96,9 @@ In `tests/test_gc.py` or beside the tests of the other repairs, with files made 
 
 - Sections `.sdata .sbss .sdata2 .sbss`: named `.sdata .sbss .sdata2 .sbss2`. A program with two `.rodata` is named as today.
 - dtk's message in 1 is repaired. A message naming `main.dol` isn't taken for a module.
-- Both programs start with their modules, and one function in each compiles and is compared.
+- dtk's message in 4 is repaired, for a program with these sections. A linker that ends with no message but a crash code leads to the next one.
+- The GameCube program in 4 starts, and one function compiles and is compared.
+- Both Wii programs start with their modules, and one function in each compiles and is compared.
 
 ## Correctness
 

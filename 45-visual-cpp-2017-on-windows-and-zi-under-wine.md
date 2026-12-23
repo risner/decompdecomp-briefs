@@ -14,7 +14,9 @@ ROADMAP.md, "Visual C++ 2017 on Windows, and /Zi under wine" (:803-804):
    (`.github/workflows/check.yml:21`) has no compiler packs, so nothing runs it there. Find out on the user's Windows
    machine: does Setup install the pack, does each of its two compilers (32- and 64-bit) compile the PC demo and
    match, does the LTCG harness link (`tools/ltcg.py:185`, :204 run the linker directly on Windows), and does the
-   user's own 2017 copy (the `visualcpp` kit) behave the same.
+   user's own 2017 copy (the `visualcpp` kit) behave the same. Its runtime DLLs shouldn't be what stops it: both
+   `Bin` folders hold the `vcruntime140.dll` and `msvcp140.dll` their `cl.exe` and `link.exe` import (read from the
+   pinned archive at `33510fe`, not run). The 2005-2010 pack lacks its own: brief 44.
 2. **/Zi with /FS fails under wine** (C1902: no mspdbsrv). No project's build uses /Zi today (`compile.py:59`'s
    `_MSPDB` lists the DLLs cl loads; mspdbsrv.exe is the server it starts). Find out: does any game need /Zi to match
    (a game whose code differs with /Zi, as some do with /Z7 vs none), and does wine run mspdbsrv.exe at all? If

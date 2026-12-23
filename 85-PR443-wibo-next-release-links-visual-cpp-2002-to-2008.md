@@ -121,7 +121,7 @@ On the Mac 9 compilers took 2 hours 10 minutes; `--only 9.0SP1` does one. On the
 
 ## Not in this PR
 
-- 2010's linker with /GL, and 2017's: wibo lacks `EnumSystemLocalesEx` (brief 95) and `EventRegister` (brief 97). They stay on wine.
+- 2010's linker with /GL, and 2017's: wibo 1.3.0 lacks `EnumSystemLocalesEx` (brief 95, merged since) and `EventRegister` (brief 97). They stay on wine.
 - Brief 78 (wibo fetched only when needed): the same area of `scratch.tool_args`. A harness project of 2002-2008 needs
   wibo for its linker exactly when it does for its compiler, so 78's rule still holds.
 
