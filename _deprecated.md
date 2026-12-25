@@ -29,3 +29,16 @@ The files are still in this folder. Their numbers are free, and newer briefs use
 |---|---|
 | #406 | the TUI map tests no longer fail on slow Windows CI (#405) |
 | #409 | an import that finds no readable code says why (#408) |
+
+## PRs by others that the user reviewed
+
+| PR | What it does |
+|---|---|
+| #228 [RetroGameDeveloper] | limits what native compilers and builds can start |
+| #240 [RetroGameDeveloper] | the Functions list shows when a function last improved and was last checked |
+| #275 [n-delic] | the Compiler panel says "checking…" only while it checks (#260) |
+| #358 [n-delic] | stopping a helper on Windows no longer loops or stops the app itself |
+| #359 [n-delic] | claims and rebuilds work with Windows' coarse clock |
+| #360 [n-delic] | GameCube and Wii imports find renamed code sections when functions overlap |
+| #361 [n-delic] | the server on Windows goes on after a client resets |
+| #390 [abilliontokens] | Oh My Pi helpers keep the app's MCP server |

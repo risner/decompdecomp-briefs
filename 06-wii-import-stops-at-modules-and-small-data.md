@@ -7,9 +7,6 @@ Branch: `fix/wii-import-modules-and-small-data`.
 Ask the user what to test with. This repository is public: write no game's name, id, module names or counts here, in tests, in
 commits or in the PR.
 
-**On a Mac, use a toolchains folder without a space in its path, or brief 98's bug comes first:** make a symlink to the default
-one and set `DECOMPNET_TOOLCHAINS` to it.
-
 ## The problems
 
 All in `create`'s repair loop (`src/decompnet/consoles/gc_wii/scratch.py`, near :895).

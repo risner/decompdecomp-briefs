@@ -5,13 +5,36 @@ at `906f7bc` (main on 2026-12-02). Work so far is draft PR #357 (fork risner/dec
 `perf/compiles-spare-the-ssd`), based on `906f7bc` plus #352's commit; #352 has since merged. See "Where the work
 stands".
 
-**What's left here:** PR #357 won't merge as it is; its parts are briefs of their own. Issue #440 tracks them all, so each
+**What's left here:** PR #357 won't merge as it was; its parts are briefs of their own. Issue #440 tracks them all, so each
 PR says "Part of #440".
 - Brief 72 (PR #433, merged): the claim write in project mode.
-- Brief 73 (PR #431, open): ROM-mode compiles that run directly on the computer.
-- Brief 87 (PR #437, open): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 does the same for
-  GameCube, Wii, DS and PS4, and brief 88 is what's left of the database.
-- No brief yet: compiles in WSL (report 2, the PS2 game), then the macOS Linux runner and Wine's temp files.
+- Brief 73 (PR #431, merged): ROM-mode compiles that run directly on the computer. It replaced this PR's compile folder
+  (`work_parent`, `configure_work_dir`) with its own (`chosen_compile_dir`, `configure_compile_dir`) and dropped `TMPDIR`
+  from the order.
+- PR #398 (brief 63, merged): `synchronous=NORMAL` and the Deep permuter's claim.
+- Brief 87 (PR #437, open): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 (PR #449, open)
+  does the same for GameCube, Wii, DS and PS4. They replace `forks/memory.py` and the `builddir` change.
+- Brief 88 (PRs #441 and #442, open) is what's left of the database.
+
+**What no PR has yet** (2026-12-25): the branch `perf/compiles-spare-the-ssd` in `~/tmp/pr357/357-trim/decompdecomp`, on main
+at `724b4d5`, one commit per feature, each with its docs. 1, 2, and 3 to 5 together become three PRs, in this order; 6 stays in PR #357, which
+merges last. Their diffs are in `~/tmp/pr357/357-trim/diffs`, since a rebase changes the commits:
+
+| Commit | Brief | Feature | Needs |
+|---|---|---|---|
+| 1 | 36 | compilers in WSL work in WSL's `/dev/shm` (report 2) | nothing |
+| 2 | 38 | the macOS Linux runner's work folder and transfer file go in the compile folder | 1 (a few lines) |
+| 3 | 83 | a compile folder that fills or goes away no longer fails the compile in it; 256 MB free needed; how to make a RAM disk | 1 (`ROOM_NEEDED`) |
+| 4 | 83 | the empty folder a RAM disk was mounted on isn't used | 3 |
+| 5 | 83 | Settings (Check) and the home page say where compiles work | 3 |
+| 6 | this one | Require it: compiles stop, with the project's helpers | 3, 5 |
+
+#431 left 3's room check and 4 out on purpose (`_why_unusable`'s docstring said so). 6 covers ROM projects only: once #437
+merges, `project_work_dir` calls `chosen_compile_dir`, which raises `WorkDirProblem` with Require it, and `ForkEngine` has to
+stop the project's helpers for it as `Network._compile` does. Not in the branch: Wine's `_CL_*` files, never written.
+
+Everything below describes PR #357 as it was on 2026-12-15 and is kept for the reasons and the measurements. Its names,
+line numbers, folder order and next steps are out of date.
 
 ## Who reported it, and what they run
 

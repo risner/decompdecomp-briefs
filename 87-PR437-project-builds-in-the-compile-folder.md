@@ -4,7 +4,7 @@ Severity: high (the user's priority). Read 00-README.md first for setup, tests a
 2026-12-22 after measuring; the first version moved only part of what a try writes. Line numbers here are at `fbf0088`
 (#431's branch).
 
-**Depends on PR #431 (brief 73)**, which adds the compile folder. It doesn't depend on #433 (brief 72). Part of issue #440.
+**Depends on PR #431 (brief 73, merged)**, which adds the compile folder. It doesn't depend on #433 (brief 72). Part of issue #440.
 
 ## The goal
 

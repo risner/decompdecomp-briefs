@@ -52,7 +52,7 @@ The user's, about running Intel programs on Apple silicon. The runner already do
 - https://stackoverflow.com/questions/75912343/how-to-use-dockers-rosetta-2-x86-64-emulation-when-building-a-docker-image-on-a
 - https://developer.apple.com/documentation/virtualization/running-intel-binaries-in-linux-vms
 - https://github.com/irina-exe/ARM-x86-Compatibility-Research (Rosetta 2 ends with macOS 28, and wibo's
-  Mac build needs it: study 03)
+  Mac build needs it: study 11)
 
 ## Correctness
 

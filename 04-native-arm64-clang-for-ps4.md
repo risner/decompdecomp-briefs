@@ -1,6 +1,6 @@
 # Build 04: a native ARM64 Clang 5.0.2 for Macs, built once in a `decompteam` repository
 
-Severity: feature, medium (PS4 on Apple silicon without Rosetta 2, which ends with macOS 28: study 03). Read 00-README.md first. Its
+Severity: feature, medium (PS4 on Apple silicon without Rosetta 2, which ends with macOS 28: study 11). Read 00-README.md first. Its
 commands are for the decompdecomp repository. This brief makes **a new repository**, so what to deliver is below. Brief 01 (PS4 on
 macOS) uses what it publishes.
 
@@ -19,7 +19,7 @@ It holds the build script, the workflow, the licence and a README. LLVM's source
 A fork of LLVM would bring its whole history for a one-line change. decompals does it this way for the old GCCs
 (https://github.com/decompals/old-gcc).
 
-Suggested name: `decompteam/clang-5.0.2-macos-arm64`. Ask the user. If other native builds are to follow (KMC GCC for N64, study 03),
+Suggested name: `decompteam/clang-5.0.2-macos-arm64`. Ask the user. If other native builds are to follow (KMC GCC for N64, study 11),
 a general name such as `decompteam/macos-arm64-compilers` saves a second repository.
 
 ## What was tried

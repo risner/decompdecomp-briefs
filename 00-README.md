@@ -6,7 +6,7 @@ Each numbered file is a self-contained brief for the agent that received it as a
 
 Once a brief's assertions have been verified with evidence, you will understand the files involved, how to reproduce the problem, what a fix should do, how to test, the commands you should run, and what you should deliver. The briefs don't depend on each other (except where one says so) and can be worked on in parallel.
 
-Status is as of December 23, 2026.
+Status is as of December 25, 2026.
 
 A brief that became a PR has the PR's number in its file name. A brief that's complete has a "✅" at the start of its file name; with a PR number, the ✅ means the PR merged. The tables at the end list the briefs by state: started, not started (in the order to do them), open PRs, deferred or waiting, studies, complete, and PRs that had no brief.
 
@@ -202,8 +202,10 @@ in what you write and deliver. Old numbers in a brief are expected: don't report
 ## Started
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | started |
-| 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 doesn't run under wibo: exceptions, `EventRegister` and nine more functions (repository: decompals/wibo) | medium | started; after wibo PR #181 merges |
+| 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | prepared: the user runs its `do.sh`, which makes the repository |
+| 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 doesn't run under wibo: exceptions, `EventRegister` and nine more functions (repository: decompals/wibo) | medium | started; after wibo PR #181 merges, which has a review to answer |
+| 79-open-a-saved-project-from-its-project-folder.md | "Open a saved project" refuses a ROM project's folder (found through issue #400, but doesn't fix it); two small fixes from #387 | low | prepared, no PR yet: the diff applies to `724b4d5` |
+| 99-psp-on-macos.md | no PSP compiler can be installed on a Mac | feature (medium) | prepared, no PR yet: the diff applies to `724b4d5` |
 
 ## Not started
 
@@ -211,42 +213,44 @@ In the order to do them.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
+| 36-wsl-compiles-work-in-memory.md | on Windows, compilers that run in WSL (PS2 and others) write every compile to the SSD (issue #440) | high | not started; the diff is made, tested on Windows, and applies to `724b4d5` |
+| 38-linux-runner-uses-the-compile-folder.md | on a Mac, three PS2 compilers don't use the compile folder (issue #440) | medium | not started; after 36 merges; its diff is made |
+| 83-a-compile-folder-that-fails.md | a compile folder that fills, goes away or isn't mounted (issue #440) | medium | not started; after 38 merges; its diff is made |
 | 13-visual-cpp-6pp-and-2012-to-2019.md | Adds the Processor Pack, 2012, 2013, 2015, earlier 2017 and 2019 | high | not started |
 | 14-c-runtime-as-a-dll-before-2015.md | Uses `/MD` for older games that need it | high | not started |
-| 12-gamecube-code-in-a-second-text-section-cant-match.md | in a GameCube or Wii program with two code sections, nothing in the renamed one can be matched (issue #377) | high | not started; best in the same alpha as 91 |
+| 12-gamecube-code-in-a-second-text-section-cant-match.md | in a GameCube or Wii program with two code sections, nothing in the renamed one can be matched (issue #377) | high | not started; can start now (91 merged), best in the same alpha |
 | 06-wii-import-stops-at-modules-and-small-data.md | Wii games with modules can't be started | medium-high | not started; read 91 first |
 | 86-compile-sandbox-per-system.md | with bwrap installed, every ROM compile fails on Ubuntu 23.10 and later; each system gets its own sandbox | high | not started |
 | 93-recipe-previews-build-less.md | a batch of eight recipes builds 27 times (issue #393) | medium | not started; after 87 (PR #437) merges |
-| 01-ps4-on-macos.md | the Mac app refuses PS4 projects | feature (medium) | not started; after 04 |
-| 99-psp-on-macos.md | no PSP compiler can be installed on a Mac | feature (medium) | not started |
-| 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started; do after wibo 1.3.0 merges |
+| 01-ps4-on-macos.md | the Mac app refuses PS4 projects | feature (medium) | not started; after 04 is published |
+| 78-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | not started; after 85 (PR #443, wibo 1.3.0) merges |
 | 74-missing-tests.md | no test covers a PC project with only the user's own x64 Visual C++ | medium (tests only) | not started; after 78 merges |
 | 90-ghidra-on-windows-without-java.md | on Windows without a JDK the app installs a Linux one, says Ghidra is ready, and PC imports fail | medium | not started |
+| 22-open-a-project-mode-project-from-its-folder.md | a GameCube, Wii, DS, PC, Xbox or PS4 project can't be opened again once the database is gone (issue #400) | medium | not started; after 79's PR merges |
+| 29-borland-and-gcc-programs-taken-for-visual-cpp-2.md | a PC program built with Borland C++ or MinGW is said to be Visual C++ 2.0 | medium | not started |
 | 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up) |
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
-| 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; after PR #424 merges |
+| 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; after PR #424 [n-delic] merges |
 | 94-patch-tools-run-on-each-console-that-offers-them.md | the patch tools are offered on consoles they've never been run on (issue #393) | low-medium | not started; best after 92 and 93 |
 | 96-wibo-gettemppath-follows-tmp.md | wibo's `GetTempPath` ignores a `TMP` the program set itself (repository: decompals/wibo) | low | not started; after 97, and only if a real program needs it |
-| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299), and 7.1's has no `windo
-ws.h`; documents what each version needs) | medium | not started |
+| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299), and 7.1's has no `windows.h`; documents what each version needs | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
-| 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; 85 leaves it only 2010 and newer |
-| 79-open-a-saved-project-from-its-project-folder.md | "Open a saved project" refuses a ROM project's folder (found through issue #400, but doesn't fix it); two small fixes from #387 | low | not started |
+| 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; after 85 (PR #443) merges, which leaves it only 2010 and newer |
 | 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | not started; measure the cost first |
+| 31-compilers-and-tools-in-order.md | Compilers & tools and the compiler menus aren't in order | low | not started; its diff is made and applies to `724b4d5` |
 
 ## Open PRs
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 71-PR448-restore-keeps-data-names.md | opening a save loses data names, so matches that use a global are lost | high | PR #448 open |
-| 76-PR454-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) | PR #454 open |
-| 85-PR443-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | PR #443 open |
-| 88-PR44\[12\]-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | PR #441 open; 88-last-seen-in-memory |
-| 88-PR44\[12\]-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | PR #442 open; 88-tries-in-memory |
-| 89-PR449-gamecube-wii-ds-ps4-build-in-the-temp-folder.md | GameCube, Wii, DS and PS4 games started from scratch write every try in their project folder | high | PR #449 open; after 87 (PR #437) merges |
-| 92-PR444-a-patch-revision-covers-only-its-own-file.md | an agent's patch goes stale when another function changes, and projects over 4,096 files can't use patches (issue #393) | medium | PR #444 open |
-| 87-PR437-project-builds-in-the-compile-folder.md | a game started from scratch writes every try in its project folder, on the disk | high | PR #437 open; needs fixes |
-| 73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high | PR #431 open; review answered, waiting for a new one |
+| 71-PR448-restore-keeps-data-names.md | opening a save loses data names, so matches that use a global are lost | high | PR #448 open; its blocking point answered 12-25, waiting for a new review |
+| 76-PR454-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) | PR #454 open; no review yet |
+| 85-PR443-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium | PR #443 open; its approval went with the rebase, and it has a change since (wibo's memory limit) |
+| 88-PR44\[12\]-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | PR #441 open (last seen, in memory); its approval went with the rebase |
+| 88-PR44\[12\]-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing | high | PR #442 open (tries, in memory); its blocking point answered 12-25, waiting for a new review |
+| 89-PR449-gamecube-wii-ds-ps4-build-in-the-temp-folder.md | GameCube, Wii, DS and PS4 games started from scratch write every try in their project folder | high | PR #449 open; its blocking point answered 12-25. Conflicts with main: rebase after 87 (PR #437) merges |
+| 92-PR444-a-patch-revision-covers-only-its-own-file.md | an agent's patch goes stale when another function changes, and projects over 4,096 files can't use patches (issue #393) | medium | PR #444 open; its blocking point answered 12-25, waiting for a new review |
+| 87-PR437-project-builds-in-the-compile-folder.md | a game started from scratch writes every try in its project folder, on the disk | high | PR #437 open; its approval went with the rebase, and it has a change since (for #445). First of the queue |
 | 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open, not expected to merge; nothing to follow up; main has the workaround |
 | 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open, not expected to merge; nothing to follow up |
 | 69-PR96-agbcc-arm-doubles-differ-every-run.md | `agbcc_arm` writes wrong `double` and `float` constants that change each run | medium | pret/agbcc PR #96 open, not expected to merge; nothing to follow up; decompdecomp has to build `agbcc_arm` with the fix itself |
@@ -257,7 +261,7 @@ Nothing outside this table waits for a brief in it. One brief here waits for ano
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs | medium-high | deferred: PR #357 won't merge as is. Its parts are briefs 72, 73, 87, 88 and 89; WSL has none yet |
+| 21-PR357-ssd-wear-guard-ram-disk.md | compiles wear out SSDs | medium-high | deferred: PR #357 was split. Its parts are briefs 72 and 73 (merged), 87, 88 and 89 (open PRs). The rest are briefs 36, 38 and 83; what stays in PR #357 (Require it) merges after them |
 | 62-import-extent-defects.md | GBA functions imported with wrong extents (17 in one real game on main) | high | deferred: from RetroReversing's fork; adapt to main first |
 | 60-adding-missing-functions.md | nothing finds the GBA functions the import missed, and agents add them one at a time | medium | deferred: rewritten for main; after 62 |
 | 64-tool-constraints.md | tools that don't work on GBA: phase capture, `asm`, boundary repairs (issue #317 asks for hand-written `asm`) | medium | deferred: from RetroReversing's fork; adapt to main first |
@@ -292,6 +296,7 @@ Every PR here is merged, and something unfinished still refers to it. The rest a
 | ✅41-visual-cpp-2012-to-2022-phase-d.md | Visual C++ 2012, 2013, 2015 and 2019+ (ROADMAP item D; issue #303) | feature study |
 | ✅67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac | high |
 | ✅72-PR433-fork-mode-try-rewrites-claim.md | project mode writes a claim's hold to the database on every try | high |
+| ✅73-PR431-compile-work-directory.md | ROM compiles copy all headers to the system disk on every try | high |
 | ✅75-PR407-x64-whole-register-crash.md | some 64-bit PC games crash the import (an operand with an index and no base) | high |
 | ✅61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`) can't be picked | high |
 | ✅77-PR416-pc-own-compilers-alone.md | a PC project can't use only the user's own Visual C++ | high |
@@ -331,21 +336,32 @@ Every PR here is merged, and something unfinished still refers to it. The rest a
 
 ## Other PRs (no brief)
 
-All merged except #452 and #453, wibo #181 and wibo #182, which are open and wait for their first review. Older ones are in `_deprecated.md`.
+The user's own, then the ones by others that the user reviewed, with their author as "[name]". Older ones are in `_deprecated.md`.
 
-| PR | What it does |
-|---|---|
-| #389 | big games are read in place on Windows (WebView2 only); follow-ups to #216 (#154) |
-| #392 | a batch of recipes counts against the claim's compile limit |
-| #399 | macOS Intel CI runs its tests again; Intel Mac support ends August 2027 (ROADMAP.md) |
-| #402 | review follow-ups to #392, #394 and #401 |
-| #439 | review follow-ups to #413, #433 and #434 |
-| wibo #181 | wibo no longer crashes on a folder it can't read, and opens DLLs as data (repository: decompals/wibo) |
-| wibo #182 | wibo's `WaitForMultipleObjects` no longer crashes or hangs, as with Visual C++ 2012 (repository: decompals/wibo) |
-| not started | Puts Compilers & tools and the compiler dropdown in order ~/tmp/decomp-PC/prs/41-visual-cpp-2012-to-2022-phase-d/compilers-and-tools-in-order.md |
-| #452 | review follow-ups to #415, #423, #425, #436, #439, #445, #446, #447, and #450 |
-| #453 | review follow-ups to #431 and #448 |
-
+| PR | What it does | State |
+|---|---|---|
+| #389 | big games are read in place on Windows (WebView2 only); follow-ups to #216 (#154) | merged |
+| #392 | a batch of recipes counts against the claim's compile limit | merged |
+| #399 | macOS Intel CI runs its tests again; Intel Mac support ends August 2027 (ROADMAP.md) | merged |
+| #402 | review follow-ups to #392, #394 and #401 | merged |
+| #439 | review follow-ups to #413, #433 and #434 | merged |
+| #452 | review follow-ups to #415, #423, #425, #436, #439, #445, #446, #447, and #450 | open; no review yet, nobody requested |
+| #453 | review follow-ups to #431 and #448 | open; no review yet, nobody requested |
+| wibo #181 | wibo no longer crashes on a folder it can't read, and opens DLLs as data (repository: decompals/wibo) | open; reviewed 12-24: a bool parameter instead of a second function |
+| wibo #182 | wibo's `WaitForMultipleObjects` no longer crashes or hangs, as with Visual C++ 2012 (repository: decompals/wibo) | open; reviewed 12-25: asks for a check of the rest of the code for races |
+| #424 [n-delic] | extra function definitions are taken out of batched ROM matches and exports (#420) | open; the user asked for changes again on 12-25 |
+| #428 [n-delic] | a Restart all paused button | open; approved 12-24 |
+| #198 [RetroGameDeveloper] | N64 compiler profiles, pinned and the user's own | open; the user asked for changes on 12-25; conflicts with main |
+| #308 [RetroGameDeveloper] | the permuters try ordering fixes first and read a large header once | open; the user asked for changes on 12-25 |
+| #422 [n-delic] | a Windows build joins its Job Object before it runs (#403) | merged; review notes left |
+| #423 [n-delic] | a Clear log button for each agent | merged; notes done in #452 |
+| #425 [n-delic] | "Smallest first" is followed strictly (#418) | merged; note done in #452 |
+| #426 [n-delic] | the window keeps its size after minimize and maximize (#384) | merged; review notes left |
+| #427 [n-delic] | overlay functions at a shared address are kept (#169) | merged; review notes left |
+| #429 [n-delic] | a reimport keeps why a function was set aside (#313) | merged; review notes left |
+| #430 [n-delic] | Unmatch, for people only (#330) | merged; review notes left |
+| #438 [n-delic] | the repository's new address | merged 8 seconds before the user asked for a change: installs made before it still follow `n-delic/decompdecomp` |
+| #242 [RetroGameDeveloper] | compiler profiles in groups and in order | merged; 79 mentions it |
 
 ## For audits only
 
@@ -367,4 +383,5 @@ its write-up's steps: which are done, which were dropped, and whether what was l
 still worth doing.
 
 Numbers have two digits and start again at 01 after 99. A number is free again once its brief's row is in `_deprecated.md`, so do that first.
+A PR by someone else that the user reviewed goes in "Other PRs" with its author, "#NNN [name]", and follows the same list once it's merged.
 No number may be in this file twice: a new brief takes one that no row above has, and if two clash, the new brief gets another number.

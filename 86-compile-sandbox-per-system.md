@@ -8,10 +8,10 @@ This is one change: the compiler sandbox moves from bwrap, which only Linux had,
 for an unprivileged program. It is done three ways, one per system. Verify every claim below before building, and
 say so if any of it shouldn't be done.
 
-**Overlap with PR #431 (brief 73):**
+**Overlap with PR #431 (brief 73), merged 2026-12-24 as `b666428`:**
 - #431 adds a bwrap branch to `_setup_compile` and `_wrap` (the header cache mounted at `/work/include`) and a
-  Linux CI matrix, `check (bwrap)` and `check (none)`, whose bwrap job loads an AppArmor profile. If #431 merges
-  first, this PR removes all of those.
+  Linux CI matrix, `check (bwrap)` and `check (none)`, whose bwrap job loads an AppArmor profile. This PR
+  removes all of those.
 - #431's `include/` link (a symlink, or a junction on Windows) then serves every system.
 - #431's tests that assume `/work` or bwrap change with this PR.
 
@@ -178,7 +178,7 @@ which lifts the restriction for every program on the machine. Neither is somethi
 
 ## Commit and PR
 
-- Branch: `feat/compile-sandbox-per-system`, from `upstream/main`, or from main after #431 if it has merged.
+- Branch: `feat/compile-sandbox-per-system`, from `upstream/main`.
 - Suggested title: `Compiles run in each system's own sandbox (Landlock, sandbox-exec, AppContainer) instead of
   bwrap, so Ubuntu 23.10 and later can compile`.
 

@@ -44,8 +44,8 @@ anything, and where a claim is wrong, say so to the user and in the PR.
   whole text is saved as the function's matched C. Since 2026-12-22 its `without` takes the comment out too, with a test.
   So project mode's `one_definition` is what's left: test it, and fix it the same way.
 - `_pragmas_around` itself: PR #424 moves it to `csource.pragmas_around`, leaves the old name as an alias and changes
-  which pragmas it takes. The review of 2026-12-22 asked for more changes and for tests of them, so start after #424 merges
-  and add only what its tests leave out.
+  which pragmas it takes. The review of 2026-12-25 asks to put it back in `forkengine.py` as main has it, so start after #424
+  merges, see where it ended up, and add only what its tests leave out.
 - Unmatch (PR #430, issue #330, merged 2026-12-22): `ForkEngine.unmatch` takes out the definition with the comment and the marker
   above it, but leaves a `#pragma` wrapper. Is the function's own comment gone, is the comment of the
   function before it still there, and what happens to a polish's `#pragma push` and `pop` around it?

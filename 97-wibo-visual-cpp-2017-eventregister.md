@@ -6,7 +6,7 @@ compiler of the `msvc2015` pack where nothing else is said. Branch: `visual-cpp-
 
 **The PR makes Visual C++ 2017 work.** That's its title and its whole story: everything `cl.exe` and `link.exe` need, in one PR.
 
-**After wibo #181** (the user's, open on 2026-12-24), which opens DLLs as data. Without it `cl.exe` can't open `1033\clui.dll`, its messages, and
+**After wibo #181** (the user's, open on 2026-12-25; its reviewer wants the data-only load as a parameter of `loadModuleInternal`, so names may change), which opens DLLs as data. Without it `cl.exe` can't open `1033\clui.dll`, its messages, and
 stops. If it isn't merged yet, ask the user whether to start on top of it.
 
 ## No Wine code

@@ -1,4 +1,4 @@
-# Feature 01: PS4 games on a Mac, with LLVM's own Mac build of the same compiler
+# Feature 01: PS4 games on a Mac, and every build of the PS4's compiler from our own repository
 
 Severity: feature, medium (the Mac app refuses PS4 projects). Read 00-README.md first for setup, tests and the deliverables. Line
 numbers here are at `33510fe` (upstream/main on 2026-12-22). Tried on an Apple silicon Mac in a throwaway copy of the source.
@@ -16,15 +16,20 @@ Python and ninja (`project_template/tools/`).
 - SHA-256 as downloaded 2026-12-23: `aa535704246f1cc55ec67b2b0579112c4bb1049c991a4bb0e1da7009bb1b832e`. There is a `.sig`
   beside it: check it.
 
-It's an Intel program, so Apple silicon runs it through Rosetta 2, which ends with macOS 28 (study 03).
+It's an Intel program, so Apple silicon runs it through Rosetta 2, which ends with macOS 28 (study 11).
 
 **A native ARM64 build works too,** from LLVM's own source of the same release. It needs neither Linux nor Rosetta, and was five times as
-fast. No fork of LLVM is needed: one header's include guard is the only change (brief 04).
+fast. Brief 04 builds it.
+
+**All three builds come from our repository** (the user's decision, 2026-12-25), so that none is lost if LLVM removes its files. The release of
+`decompteam/clang-5.0.2` has brief 04's ARM64 build, and unmodified copies of LLVM's Linux and Intel Mac builds. Linux moves
+over in this PR too: today it downloads from releases.llvm.org.
 
 ## What was tried
 
 - That build and the Linux one gave identical objects for every C file of musl 1.2.5 that compiles (1,483), with the project's
-  own flags (`compiler_flags.py`). C++ wasn't compared.
+  own flags (`compiler_flags.py`). Brief 04 repeated it with 1,343 C++ files, one `-flto` file and a linked program: the Linux, Intel Mac
+  and ARM64 builds all gave the same bytes (2026-12-25).
 - The ARM64 build gave the same 1,483 objects, and the same object as the Intel Mac build for one small C++ file (classes, a template, a
   lambda). All 1,483 took 5.8 s, against 29.3 s for the Intel build under Rosetta. The PS4 tests pass with it (69 passed, 4
   skipped).
@@ -35,22 +40,26 @@ fast. No fork of LLVM is needed: one header's include guard is the only change (
 - The Linux build runs in a Linux VM on the Mac too (Colima with Rosetta): 73 passed, 4 skipped. That's the way back if the Mac
   build has a problem. Docker Desktop 4.17 used QEMU, which was far slower.
 
-## Which build, and when
+## When
 
-Brief 04 builds the ARM64 one in a repository of `decompteam` and publishes it. **Do brief 04 first.** The app then downloads it, pinned by its
-SHA-256, as it does every other compiler. Nobody builds anything.
-
-If brief 04 has to wait, this PR can start with LLVM's Intel build for both kinds of Mac, and changing Apple silicon to the ARM64 one is a
-small PR later. Ask the user.
+**After brief 04's release is published.** Take each file's address and SHA-256 from the release (the last command of brief 04's `do.sh` prints
+them), not from a local build. If the release isn't there, stop and ask the user.
 
 ## What the PR does
 
-1. Parts for `clang-5.0.2`: LLVM's build for `macos-x86_64`, and brief 04's for `macos-arm64`.
+1. The parts for `clang-5.0.2`, all three from that release and none from releases.llvm.org:
+   - `linux-x86_64`: LLVM's Linux build. Only the address changes. The SHA-256 has to stay
+     `15a97aa654b529793da7d115bcfdd8b93281d94f86ec98f0850aff7cf82cbb3f`: it's the same file.
+   - `macos-x86_64`: LLVM's Intel Mac build. Its SHA-256 has to be the one above.
+   - `macos-arm64`: brief 04's build.
+
+   A new address makes `changed()` (`toolchains.py`) take every Linux install made before for an old one, though the file is the same. Look at
+   what those users then see, and whether they download 259 MB again for nothing. Tell the user before choosing what to do about it.
 2. `host_error` accepts a computer the compiler has a build for, instead of naming Linux. Windows still gets its message. Check
    the other places that say "Linux x86-64 app": the console's `packs`, the compiler's description, `README.md:129`,
    `ROADMAP.md` and the tests' skips.
 3. `native_only` stays, so nothing sends this compiler to a VM.
-4. Only if Apple silicon gets LLVM's Intel build: `rosetta = true` on that part, as wibo has.
+4. The compiler's `source` line in `toolchains.toml` names where the three builds come from.
 
 PS4 imports analyse with Ghidra: check one on the Mac, from the default toolchains folder, which has a space in its path (brief 98).
 
@@ -78,7 +87,7 @@ The user's, about running Intel programs on Apple silicon:
 
 - https://stackoverflow.com/questions/75912343/how-to-use-dockers-rosetta-2-x86-64-emulation-when-building-a-docker-image-on-a
 - https://developer.apple.com/documentation/virtualization/running-intel-binaries-in-linux-vms
-- https://github.com/irina-exe/ARM-x86-Compatibility-Research (Rosetta 2 ends with macOS 28: study 03)
+- https://github.com/irina-exe/ARM-x86-Compatibility-Research (Rosetta 2 ends with macOS 28: study 11)
 
 ## Correctness
 

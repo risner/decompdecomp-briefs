@@ -14,7 +14,7 @@ gives that code `.c` files. CodeWarrior puts their functions in `.text`. Then:
 1. **Nothing scores.** objdiff doesn't pair a function in `.text` with one in `.text3`: no percentage at all, not a low one.
 2. **A linked file goes to the wrong place** (what #377 asked): its function lands in the other section.
 
-In #316's game that's the lower section, with about 1,370 functions: nearly all the code dtk found. A REL module with two code
+In the game that needs this, that's nearly all the code dtk found. A REL module with two code
 sections (`.text1`) should have the same problem; not tried.
 
 ## Checked on 2026-12-23
@@ -62,7 +62,7 @@ can't be made right for every platform, use the file's first line instead, and p
 
 ## Not in this PR
 
-- The cyclic link order (91), and the toolchains folder's space (98: on a Mac, set `DECOMPNET_TOOLCHAINS` to a path without one).
+- The cyclic link order (91) and the toolchains folder's space (98): both merged.
 
 ## Correctness
 
