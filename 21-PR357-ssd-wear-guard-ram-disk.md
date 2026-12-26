@@ -12,9 +12,9 @@ PR says "Part of #440".
   (`work_parent`, `configure_work_dir`) with its own (`chosen_compile_dir`, `configure_compile_dir`) and dropped `TMPDIR`
   from the order.
 - PR #398 (brief 63, merged): `synchronous=NORMAL` and the Deep permuter's claim.
-- Brief 87 (PR #437, open): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 (PR #449, open)
+- Brief 87 (PR #437, merged): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 (PR #449, open)
   does the same for GameCube, Wii, DS and PS4. They replace `forks/memory.py` and the `builddir` change.
-- Brief 88 (PRs #441 and #442, open) is what's left of the database.
+- Brief 88 (PRs #441 and #442, merged) is what's left of the database.
 
 **What no PR has yet** (2026-12-25): the branch `perf/compiles-spare-the-ssd` in `~/tmp/pr357/357-trim/decompdecomp`, on main
 at `724b4d5`, one commit per feature, each with its docs. 1, 2, and 3 to 5 together become three PRs, in this order; 6 stays in PR #357, which
@@ -29,8 +29,8 @@ merges last. Their diffs are in `~/tmp/pr357/357-trim/diffs`, since a rebase cha
 | 5 | 83 | Settings (Check) and the home page say where compiles work | 3 |
 | 6 | this one | Require it: compiles stop, with the project's helpers | 3, 5 |
 
-#431 left 3's room check and 4 out on purpose (`_why_unusable`'s docstring said so). 6 covers ROM projects only: once #437
-merges, `project_work_dir` calls `chosen_compile_dir`, which raises `WorkDirProblem` with Require it, and `ForkEngine` has to
+#431 left 3's room check and 4 out on purpose (`_why_unusable`'s docstring said so). 6 covers ROM projects only: since #437
+merged (2026-12-26), `project_work_dir` calls `chosen_compile_dir`, which raises `WorkDirProblem` with Require it, and `ForkEngine` has to
 stop the project's helpers for it as `Network._compile` does. Not in the branch: Wine's `_CL_*` files, never written.
 
 Everything below describes PR #357 as it was on 2026-12-15 and is kept for the reasons and the measurements. Its names,

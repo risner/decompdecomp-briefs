@@ -68,7 +68,7 @@ Apple silicon passed.
 
 As brief 36: remind the user to rebase PR #357 and to update issue #440.
 
-PR #437 changes the same paragraph of `docs/GUIDE.md` and the same text in Settings: whichever is second has a conflict there.
+PR #437 (merged 2026-12-26) changed the same paragraph of `docs/GUIDE.md` and the same text in Settings: expect a conflict there, and keep both.
 
 ## Correctness
 

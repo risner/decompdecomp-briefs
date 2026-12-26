@@ -3,7 +3,7 @@
 Severity: high (part of the user's priority). Read 00-README.md, then brief 87, whose design this extends. Line numbers:
 find by name. `PR.md` says "Part of #440".
 
-**Depends on brief 87's PR, #437.** #431 doesn't cover these: it's for ROM mode (N64, GBA, PS1, PS2, PS3, PSP).
+**Depends on brief 87's PR, #437, merged on 2026-12-26.** #431 doesn't cover these: it's for ROM mode (N64, GBA, PS1, PS2, PS3, PSP).
 
 **A** is the project's folder, on the disk. **B** is the temp folder, a RAM disk later.
 

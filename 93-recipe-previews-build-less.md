@@ -4,7 +4,7 @@ Severity: medium (time, and other agents wait). Read 00-README.md first for setu
 here are at `33510fe` (upstream/main on 2026-12-22). Part of issue #393: its item 2, and the constant values of item 4.
 Branch: `perf/recipe-previews-build-once`.
 
-**Start after PR #437 (brief 87) merges.** It changes the same functions, and builds PC and Xbox previews in the compile folder.
+**Not blocked: PR #437 (brief 87) merged on 2026-12-26.** It changed the same functions, and builds PC and Xbox previews in the compile folder.
 
 ## The problem
 

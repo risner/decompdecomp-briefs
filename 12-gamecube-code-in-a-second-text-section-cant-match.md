@@ -3,7 +3,7 @@
 Severity: high for such a game (nothing in that section gets a score, whatever an agent writes). Read 00-README.md first for
 setup, tests and the deliverables. Line numbers here are at `33510fe`. For issue #377, the user's. Branch:
 `fix/gamecube-second-text-section`. Not blocked: brief 91 (PR #446) merged on 2026-12-24 as `7656464`, so start from `main`. The only
-game known to need this can't be imported without 91. Best in the same alpha as 91, since #316's reporter tests that one.
+game known to need this can't be imported without 91. 91 is in 1.0.12-alpha.1 (2026-12-26), which #316's reporter will try, so this one is what they meet next.
 
 ## What happens
 
