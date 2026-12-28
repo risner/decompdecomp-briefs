@@ -59,6 +59,9 @@ The user offered this branch to #462's author that day, and asked them to settle
 **2026-12-27:** #473 [n-delic], merged, downloads open-source packs from the project's own mirror first. It leaves proprietary packs out, and all the packs with a
 `files.decomp.dev` address are proprietary, so step 1 is still needed. It changed `toolchains.py`, not `toolchains.toml`.
 
+**2026-12-28:** #462 has all of this brief, checked against the branch (`b872991`): the new address, 64-bit programs, the old linkers and the tests. The user approved
+it, and it merged that day, so this brief is done and got no PR of its own. The first point of "Left out" stays open, as the user's review says.
+
 ## What to do
 
 1. **`toolchains.toml`**: the four parts' `url` becomes the GitHub address; the sha256 stays. No second address or fallback (the user's decision): each

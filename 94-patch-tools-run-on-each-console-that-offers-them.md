@@ -4,6 +4,8 @@ Severity: low-medium. Read 00-README.md first for setup, tests and the deliverab
 (upstream/main on 2026-12-22). Part of issue #393: item 3 without its file cap, and what's left of item 4. Branch:
 `test/patch-tools-on-each-console`.
 
+**Partly open by n-delic: #475 does problem 2.** The user asked for changes there on 2026-12-28. #477 (brief 93, approved, not merged) changes the tools that the runs here are to cover. Problems 1 and 3 are in no PR.
+
 It doesn't depend on briefs 92 and 93. If they're close to done, do it after them: the runs then cover their changes too.
 
 ## The problems
@@ -17,6 +19,10 @@ says "shared project engine", which is how it's built, not a check that ran.
 `compile_variants`, `get_assembly`, `try_local_repairs`, `compile_family`, `family_targets`, `report_candidate_issue`,
 `compiler_experiments` and `get_compiler_trial`. The issue lists six. They do nothing, but someone who reads a preset is told
 something false. Does another name do what `get_assembly` was meant to keep? Then the preset is hiding that tool.
+
+**Check first: open PR #475 [n-delic] takes all nine names out** and adds a test for it (checked again on 2026-12-28, `93eaf41`: still so; the user asked for
+other changes that day). If it has merged, check that the names are gone from main, and skip this problem, step 5 and the preset test. If it's still open,
+leave them to it. Do them here only if it was closed, or merged without them.
 
 **3. A guide sends agents to a file they can't open.** `src/decompnet/app/guide/fork.md:97` points to `docs/COMPILE_PATCHES.md`
 "outside your project". Check whether any tool an agent has can read it.
@@ -36,7 +42,7 @@ something false. Does another name do what `get_assembly` was meant to keep? The
    reviewer".
 4. **Public decomps:** run the three tools once on one real public decomp, and write what was run. Brief 92 has the file cap that
    probably stops them there.
-5. **The presets:** take the nine names out, or put the right name in. Add a test that every name in a preset is a handler.
+5. **The presets** (only if #475 didn't do it, see problem 2): take the nine names out, or put the right name in. Add a test that every name in a preset is a handler.
 6. **The guide:** say what an agent needs in `fork.md` itself, and drop the pointer if it can't be opened.
 
 ## The question for the reviewer
@@ -57,7 +63,7 @@ If every console was run, there is no question: leave it out, and tell the user.
 
 ## Tests
 
-- The preset test above: fails on main.
+- The preset test above, only if #475 didn't do it: fails on main.
 - If a console is held back because it failed: its projects aren't offered the three tools, and the others are.
 - `PR.md` lists each console, with the command and its result, and says which weren't run.
 

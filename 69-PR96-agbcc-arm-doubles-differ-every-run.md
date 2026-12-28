@@ -9,12 +9,11 @@ still the newest commit on 2026-12-14). Branch: `arm-double-constants` (pret has
 `risner:arm-double-constants`, one commit). Tested on Linux and on the user's Mac (arm64): every file the same on
 every run, and the Mac's output byte-identical to Linux's. The work directory (still
 `~/tmp/decomp-PC/prs/69-agbcc-arm-doubles-differ-every-run`) has the diff, `do.sh`, `check.sh`, `COMMIT.txt`,
-`PR.md`, the corpus, `small.log` and `full.log`. Next: pret's review; when it merges, brief 70.
+`PR.md`, the corpus, `small.log` and `full.log`. Next: see the status below.
 
 **Status (2026-12-22): not expected to merge.** pret isn't taking new PRs, and there's nothing to follow up.
-So making `agbcc_arm` selectable in decompdecomp means
-decompdecomp builds it with this fix applied itself, as #397 applies brief 68's (`_AGBCC_CSE_EDITS`), not waiting for
-pret.
+**2026-12-28:** the same PR goes to our own fork, `decompteam/agbcc`, from the same branch, and after
+brief 07 (releases), brief 70 moves decompdecomp to it. Making `agbcc_arm` selectable comes after that, from our release, not waiting for pret.
 
 **Round 2 (2026-12-15).** The PR text and a code comment were too long, and AI use is now disclosed. So the code now copies `c9378dc`'s added lines unchanged
 (checked line for line; same output as round 1 on all 232 files), the `real.h` comment change is gone, and

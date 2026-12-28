@@ -3,7 +3,8 @@
 Every PR here is merged. 00-README.md ("For audits only") says when a row comes here. If something needs one again, move its row back,
 unless its number has been used again.
 
-The files are still in this folder. Their numbers are free, and newer briefs use some of them.
+A brief's file is removed when its row comes here, and earlier commits have it: `git log --all -- '<file>'` finds them. The first 23 were removed on 2026-12-28.
+The numbers are free, and newer briefs use some of them.
 
 ## Briefs
 

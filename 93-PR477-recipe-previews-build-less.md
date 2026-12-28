@@ -5,7 +5,11 @@ here are at `33510fe` (upstream/main on 2026-12-22). Part of issue #393: its ite
 Branch: `perf/recipe-previews-build-once`.
 
 **Not blocked: PR #437 (brief 87) merged on 2026-12-26.** It changed the same functions, and builds PC and Xbox previews in the compile folder. PR #449 (brief 89, merged on
-2026-12-27) does the same for GameCube, Wii, DS and PS4. PR #467 [n-delic], open, changes `_TreeLock`: read it before touching the locks.
+2026-12-27) does the same for GameCube, Wii, DS and PS4. PR #467 [n-delic], merged on 2026-12-28, changed `_TreeLock`: read it before touching the locks.
+
+**Open by n-delic: PR #477, approved by the user on 2026-12-28, not merged yet. Don't start this.** On 2026-12-28 (`1be86f7`) it had 10 builds for eight recipes, a draft parked in an `#if` tried where the build
+sees it, and the constants' values in a recipe's diff. If it closes without merging, the user's patch for the last two is in
+`~/tmp/decomp-PC/prs/93-recipe-previews-build-less`.
 
 ## The problem
 

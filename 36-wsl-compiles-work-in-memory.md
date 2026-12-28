@@ -7,6 +7,10 @@ Severity: high (the PS2 report in issue #440). Read 00-README.md first. Line num
 `~/tmp/pr357/357-trim/diffs/1-wsl-compiles-in-memory.diff`, which applies to `724b4d5`. It's the first of six; briefs 38 and 83
 build on it, and the last one stays in PR #357. Your work is to check it, bring it to today's main and prepare the PR.
 
+**Prepared on 2026-12-27** in the work directory, on `d3ad492`, and not committed. Checked on 2026-12-28: its diff applies to main (`4fb9739`) and conflicts with no open PR but the user's own #357.
+WSL's folder is now asked for again every minute, and a cancelled compile's folder there is removed. Left, all the user's: commit and push, the Windows checks in `WINDOWS.txt`, then the PR.
+`PR.md` still counts 13 failing GameCube tests: #479, merged since, fixed them.
+
 ## The problem
 
 On Windows, the compilers that exist only for Linux run in WSL 2: PS2's EE-GCC, and those of the GBA, PS1, PS3, PSP and one

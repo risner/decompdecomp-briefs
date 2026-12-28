@@ -4,6 +4,10 @@ Severity: feature, medium (PS4 on Apple silicon without Rosetta 2, which ends wi
 commands are for the decompdecomp repository. This brief makes **a new repository**, so what to deliver is below. Brief 01 (PS4 on
 macOS) uses what it publishes.
 
+**Status (2026-12-28):** the repository is `decompteam/clang-5.0.2`, with LLVM's history and our change on top, not the small one suggested below. Its workflow passed on 2026-12-25 on GitHub's own Macs.
+It has no release yet: the tag `5.0.2-1` hasn't been pushed (part 5 of `do.sh`). Our own runners aren't needed for that, and the workflow
+needs no change: each tag makes a release of its own, and a published file is never replaced. The app still downloads Clang from releases.llvm.org until brief 01.
+
 ## What it is
 
 LLVM published Clang 5.0.2 for Intel Macs only. Its source is public (NCSA licence, `LICENSE.TXT`, which allows giving out builds as long as

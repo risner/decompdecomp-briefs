@@ -4,6 +4,22 @@ Severity: medium (the work is safe on disk, but the app can't open it). Read 00-
 deliverables. Line numbers here are at `724b4d5` (upstream/main on 2026-12-25). For issue #400; the reporter was told that this would be looked at.
 Branch: `feat/open-a-project-from-its-folder`. Not blocked: brief 79's PR, #458, merged on 2026-12-27. It changed the same function and gives such a folder a clear error.
 
+**Open by n-delic: PR #487, since 2026-12-28. Don't start this.** It says "Fixes #400", and opens the folder where it is, from "Open a saved project". The user asked for changes on 12-28 (at `a3c2000`):
+
+- **Blocking:** saving after a reopen deletes `progress/best/*.c`, and a project with several versions opens as the wrong one.
+- **Also asked for:** opening links finished files, which changes `configure.py` and commits (`check` calls `link_soon`); a Windows project that was moved isn't noticed; malformed JSON gives a 500.
+
+**Not in that review: opening a folder runs its own commands (step 4, security).** Read in the code at `a3c2000`, not run. Skipping `link_soon` doesn't stop any of these:
+
+- The game is there and `objdiff.json` is missing: `open_existing` runs `ForkProject.setup`, so the `setup` commands in the folder's `.decomp.wtf.json`, or its `configure.py` and build. The dialog says that its setup
+  will run, but not that these are the folder's own commands.
+- The game and `objdiff.json` are there and no target object is: the same, and the dialog doesn't say it.
+- `build.ninja` names a program that isn't on this computer: the configure step runs again. The dialog doesn't say it.
+
+The folder may be someone else's. Does the app treat a cloned decomp the same way, where the user starts the setup? Then opening should ask first too.
+
+If it closes without merging, the rest of this brief stands.
+
 ## The problem
 
 Projects are listed only in the database. When it's lost, a ROM project comes back from its save (`saves.restore`), but a project-mode one has no

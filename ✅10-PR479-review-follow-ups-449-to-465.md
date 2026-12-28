@@ -3,7 +3,7 @@
 Severity: low (no user meets the failing tests; the rest are small). Read 00-README.md first for setup, tests and the deliverables. Line numbers
 here are at `92bf1fa` (upstream/main on 2026-12-27). Branch: `fix/review-follow-ups-449-to-465`. One PR.
 
-**PR #479, opened on 2026-12-27.** Work folder: `~/tmp/decomp-PC/prs/10-review-follow-ups-449-to-465`. The PR's text says which notes were left out, and why.
+**Done: PR #479, merged on 2026-12-28.** Work folder: `~/tmp/decomp-PC/prs/10-review-follow-ups-449-to-465`. The PR's text says which notes were left out, and why.
 
 It goes before briefs 06 and 12: they change GameCube code, and their full test run fails on main until part 1 is in.
 

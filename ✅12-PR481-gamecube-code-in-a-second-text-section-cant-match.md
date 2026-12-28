@@ -5,6 +5,8 @@ setup, tests and the deliverables. Line numbers here are at `33510fe`. For issue
 `fix/gamecube-second-text-section`. Not blocked: brief 91 (PR #446) merged on 2026-12-24 as `7656464`, so start from `main`. The only
 game known to need this can't be imported without 91. 91 is in 1.0.12-alpha.1 (2026-12-26), which #316's reporter will try, so this one is what they meet next.
 
+**Done: PR #481, merged on 2026-12-28** (not in a release yet). Issue #377 is closed.
+
 **Changed since:** PR #449 (merged 2026-12-27) builds GameCube and Wii tries in a copy of the project in the temp folder, so measure again before relying on the
 table below. PR #467 [n-delic], open, changes when a file is linked (`ForkEngine.link`), which is problem 2's code.
 

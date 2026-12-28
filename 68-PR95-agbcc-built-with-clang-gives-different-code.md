@@ -3,6 +3,7 @@
 **Status (2026-12-22): pret/agbcc PR #95 is open and not expected to merge.** pret isn't taking new
 PRs, and there's nothing to follow up. decompdecomp doesn't need it: #397
 applies the same fix itself when it builds agbcc on a Mac (`_AGBCC_CSE_EDITS`, fix 1 here).
+**2026-12-28:** the same PR goes to our own fork, `decompteam/agbcc`, from the same branch. Then briefs 07 and 70.
 
 Severity: medium-high. Read 00-README.md first, but **this brief's repository is pret/agbcc, not decompdecomp**, like
 brief 66: the README's clone, `uv sync`, ruff and pytest steps don't apply, and this brief gives its own commands. Its

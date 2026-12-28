@@ -2,6 +2,7 @@
 
 **Status (2026-12-22): not expected to merge.** pret isn't taking new PRs, and there's nothing to follow up.
 decompdecomp doesn't need it: #397 builds agbcc and old_agbcc on a Mac from pret's pinned source at install time.
+**2026-12-28:** in our own fork, `decompteam/agbcc`, its commit goes in with brief 07, which changes how releases are made. Then brief 70. The work folders of 66, 68 and 69 are now `~/tmp/agbcc94`, `~/tmp/agbcc95` and `~/tmp/agbcc96`.
 
 Severity: medium. Read 00-README.md first, but **this brief's repository is pret/agbcc, not decompdecomp**: the
 README's clone, `uv sync`, ruff and pytest steps don't apply, and this brief gives its own commands. Its deliverables

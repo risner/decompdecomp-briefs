@@ -4,6 +4,9 @@ Severity: low; the cost on a real game is unmeasured (measure it first, see "Dec
 for setup, tests and the deliverable. Line numbers here are at `9f3194f`, an earlier head of PR #370
 (brief 20), which rewrote `_programs_of` and has merged.
 
+**Mostly open by n-delic: PR #474, approved by the user on 2026-12-28, not merged yet. Wait for it.** It keeps the parsed programs of eight projects, behind a lock (`_PROGRAMS_MAX`), which is the first two points of "What a fix
+should do". At `edae77a` it still parses the .exe twice on a miss. When it merges, only that is left: measure it, and drop this brief if it's a few milliseconds.
+
 ## The problem
 
 - `src/decompnet/consoles/pc/scratch.py`: `_PROGRAMS` (:2829) holds the parsed programs of one project for the

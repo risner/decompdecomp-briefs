@@ -4,6 +4,8 @@ Severity: feature, medium (no PSP compiler can be installed on a Mac today). Rea
 deliverables. Line numbers here are at `33510fe` (upstream/main on 2026-12-22). Tried on an Apple silicon Mac in a throwaway
 copy of the source. Branch: `feat/psp-on-macos`.
 
+**Done: PR #471, merged on 2026-12-28** (not in a release yet).
+
 ## Where things stand
 
 All 14 PSP compilers list only `linux-x86_64` in `src/decompnet/toolchains.toml` (:360-595), so Setup can't offer them on a Mac.

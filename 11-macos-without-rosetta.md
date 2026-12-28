@@ -25,7 +25,7 @@ From the programs installed on an Apple silicon Mac, read with `file` on 2026-12
 | KMC GCC 2.7.2 and its binutils | N64 | the pinned Mac builds are Intel |
 | the Linux runner (`linuxvm.py`) | PS2 (Sony's EE-GCC) | Intel Linux programs, through Rosetta in the VM |
 | planned: brief 01 (PS4) | PS4 | LLVM's Mac build of Clang 5.0.2 is Intel too. Solved: an ARM64 build from source works (brief 04) |
-| planned: brief 99 (PSP) | PSP | wibo, and the Linux runner |
+| all PSP compilers (PR #471, brief 99) | PSP | wibo, and the Linux runner |
 
 Already native: objdiff, dtk, dsd, binutils-mips, gc-wii-binutils, arm-gnu, agbcc, PS3's GCC, PS1's GCCs, the JDK and Ghidra.
 Not looked at: IDO, and why the permuter's folder has one Intel Mac program.
