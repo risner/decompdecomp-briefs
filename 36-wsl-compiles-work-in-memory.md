@@ -48,8 +48,8 @@ without measuring it. `wsl-check.py` looks at what's left in `TEMP`, so it can't
 - Whether a WSL compile that runs out of memory in `/dev/shm` can hurt the rest of WSL (its `/dev/shm` is half of WSL's memory
   by default). The check is 256 MB free, made once per run of the app.
 - If you change `wsl.py` or `compiler.py`, the user has to run both Windows checks again: ask, and give them the commands.
-- On `de56bf7` the diff conflicts only in `docs/GUIDE.md` and `index.html`, whose text PR #437 changed (merged 2026-12-26). Keep both.
-- PR #453 changes `compiler.py` and `tests/test_compile_work_dir.py` too. The tests conflicted on 2026-12-25; if it merged first, keep both.
+- On `92bf1fa` the diff conflicts in `docs/GUIDE.md` and `index.html`, whose text PR #437 changed (merged 2026-12-26), and in `tests/test_compile_work_dir.py`, which
+  PR #453 changed (merged 2026-12-27). Keep both.
 
 ## When it merges
 

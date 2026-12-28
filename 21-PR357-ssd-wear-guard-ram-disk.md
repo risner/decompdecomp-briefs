@@ -12,7 +12,7 @@ PR says "Part of #440".
   (`work_parent`, `configure_work_dir`) with its own (`chosen_compile_dir`, `configure_compile_dir`) and dropped `TMPDIR`
   from the order.
 - PR #398 (brief 63, merged): `synchronous=NORMAL` and the Deep permuter's claim.
-- Brief 87 (PR #437, merged): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 (PR #449, open)
+- Brief 87 (PR #437, merged): a PC or Xbox project's own build, objects and ninja log (report 1). Brief 89 (PR #449, merged)
   does the same for GameCube, Wii, DS and PS4. They replace `forks/memory.py` and the `builddir` change.
 - Brief 88 (PRs #441 and #442, merged) is what's left of the database.
 

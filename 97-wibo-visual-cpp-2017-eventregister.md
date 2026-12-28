@@ -6,7 +6,7 @@ compiler of the `msvc2015` pack where nothing else is said. Branch: `visual-cpp-
 
 **The PR makes Visual C++ 2017 work.** That's its title and its whole story: everything `cl.exe` and `link.exe` need, in one PR.
 
-**After wibo #181** (the user's, open on 2026-12-26; its reviewer wants the data-only load as a parameter of `loadModuleInternal`, so names may change), which opens DLLs as data. Without it `cl.exe` can't open `1033\clui.dll`, its messages, and
+**After wibo #181** (the user's, open on 2026-12-27; since its review the data-only load is an `asData` flag of `loadModule`), which opens DLLs as data. Without it `cl.exe` can't open `1033\clui.dll`, its messages, and
 stops. If it isn't merged yet, ask the user whether to start on top of it.
 
 ## No Wine code
@@ -102,6 +102,7 @@ open or copy their code: ours is written from the documentation. If one is merge
 that part out.
 
 - **#166** (open) and **#168** (closed): exceptions. #166 was in the throwaway wibo: with it the runs above exited 0.
+- **#183** (open since 2026-12-26): `NdrClientCall2` in rpcrt4, the last row of the table above, and `UuidCreate`.
 - **#127 and #144** (open, Visual C++ 2013): numbers 1, 2, 3, 5, 6 and 7.
 - **#167** (open, TI's compilers): `CoCreateGuid` and `StringFromGUID2`.
 
@@ -172,7 +173,8 @@ Here that's "Make Visual C++ 2017 work", what it needed, and what was compiled. 
 - The unreadable-folder crash and the DLLs opened as data: #181.
 - Other versions. Study 41 (`Wibo-bugs.md`, 2026-12-23) has the first stop of each: 2019 and 2022 also stop at `EventRegister`, 2017's 14.11
   and 14.12 at `CoCreateGuid`. What comes after isn't known.
-- `WaitForMultipleObjects`, which made 2012 Update 4 crash in about 1% of compiles: #182, the user's, open on 2026-12-24. 2017 imports it, but wasn't seen
+- `WaitForMultipleObjects`, which made 2012 Update 4 crash in about 1% of compiles: #182, the user's, open on 2026-12-27. It now fixes the other races in the wait
+  functions too; those in overlapped reads and child processes are to be a PR of their own. 2017 imports it, but wasn't seen
   to call it, and 555 compiles with the stubs had no crash or hang.
 - Using it in decompdecomp, which runs 2017 through wine (`wine = true` in `toolchains.toml`).
 - `GetTempPath` (brief 96). `link.exe` does call it, when the import library is already there.

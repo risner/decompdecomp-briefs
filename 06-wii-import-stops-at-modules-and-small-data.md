@@ -24,9 +24,19 @@ The loop has a repair for a module dtk can't analyse, `_drop_module` (:776): it 
 `Failed: ... module <name>`, and this message says `While loading object '<module>.rel'`. Seen twice, with one bad
 module each time.
 
-Leaving it out may be the wrong repair here. The first analysis got through, and the second one reads back the `symbols.txt`
-and `splits.txt` the first one wrote. The first may have written down a jump table that isn't one. Then
-correcting that line keeps the module. Brief 91 is about the same pattern (one analysis works, reading it back doesn't), so
+Leaving it out is the wrong repair (checked 2026-12-26 on one of the two programs). `_drop_module` then also leaves out every module that needs a
+module already left out, round after round: one bad module cost most of that program's modules.
+
+The cause there: dtk takes a table of numbers for a jump table. With no symbol at its address, dtk guesses the table's length and stops at the first entry that isn't
+an address (`get_jump_table_entries` in dtk's `src/analysis/mod.rs`). But the first analysis writes a symbol there with the size of all the
+numbers (`type:object size:0x... data:float`). The second one trusts that size, so every entry has to be an address, and it stops.
+
+The repair that worked, in the module's `symbols.txt`: make that symbol end where the bad entry starts (its size is the address in "Invalid jump table entry" minus the
+one in "entries starting at"). dtk then loads every module, twice in a row, and gives the rest a symbol of its own. Taking the line or its size out
+works once only: dtk writes the size back, and the next analysis stops again.
+
+Not checked: the other program's bad module, where the "entry" is text. If the bad entry is the table's first, the size would be 0, and it needs another way.
+The number before the address is the section's place in `splits.txt`, counted from 0. Brief 91 is about the same pattern (one analysis works, reading it back doesn't), so
 read it first.
 
 **2. The program's `.sbss` gets the wrong name.** A Wii program has two such sections: `.sbss` after `.sdata`, and `.sbss2`
@@ -63,7 +73,7 @@ names:
 
 - A `main.dol` alone: starts (it's taken for a GameCube program). `rename_symbol` and `split_file` keep it byte for byte.
 - The same program with its modules: gets past 1 and 2, then stops at 3.
-- Another program with modules: the bad one is left out, and it starts. A function compiles and is compared, and `rename_symbol` works. `split_file` was refused once: "the game didn't build identically". Not looked at.
+- Another program with modules: the bad one is left out with most of the others (problem 1), and it starts. A function compiles and is compared, and `rename_symbol` works. `split_file` was refused once: "the game didn't build identically". Not looked at.
 
 - The GameCube program in 4, with a `splits.txt` that names all its sections written before the first analysis:
   - `extab` and `extabindex` by their right names: dtk goes on, then stops at `extabindex symbol ... has mismatched size (0x24, expected 0xC)`.
@@ -75,14 +85,17 @@ names:
 ## What the PR does
 
 1. The names in 2, for a program only. A module has no small data.
-2. The repair in 1: find what is wrong in the files dtk wrote. Correct that if it's one line, else leave the module out.
-3. Problem 3, once its cause is known. If it's a different kind of problem, stop and report: it's another brief.
+2. The repair in 1: shorten the symbol, so that the module is kept. Leave a module out only when that can't be done, and say in the import's log how many
+   others went with it.
+3. Problem 3, once its cause is known: without it, one of the two Wii programs still doesn't start. If it's a different kind of problem, stop and report: it's another brief.
 4. Problem 4: name the sections before the analysis when dtk stops at this message. Right names with one symbol for each entry are better than
    made-up ones, if they work: `_declare_function` reads sizes from the section named `extabindex`.
 5. Problem 5: a linker that crashes without a message is a reason to try the next one. Find out first whether the crash is wibo's (try the same link on
    Windows) or comes from 4's made-up names.
 
 If 4 and 5 turn out large, make them a PR of their own: they're about GameCube, and share only the repair loop with 1 to 3.
+
+PR #452 (merged 2026-12-27) changed other functions of the same file, `_name_ctors_dtors` among them. #449, merged the same day, makes these consoles build in a copy in the temp folder.
 
 dtk is pinned at v1.8.4. v1.9.1 (2026-11-15) fixes a cyclic link order. Try it on both before writing any repair, as
 brief 91 may need it too. If it fixes 1, updating it is the better fix.
@@ -92,10 +105,11 @@ brief 91 may need it too. If it fixes 1, updating it is the better fix.
 In `tests/test_gc.py` or beside the tests of the other repairs, with files made by hand:
 
 - Sections `.sdata .sbss .sdata2 .sbss`: named `.sdata .sbss .sdata2 .sbss2`. A program with two `.rodata` is named as today.
-- dtk's message in 1 is repaired. A message naming `main.dol` isn't taken for a module.
+- dtk's message in 1 is repaired: the symbol ends at the bad entry, and the module stays in `config.yml`. A message naming `main.dol` isn't taken for a module.
 - dtk's message in 4 is repaired, for a program with these sections. A linker that ends with no message but a crash code leads to the next one.
 - The GameCube program in 4 starts, and one function compiles and is compared.
-- Both Wii programs start with their modules, and one function in each compiles and is compared.
+- Both Wii programs start with all their modules, and one function in a module of each compiles and is compared. Build each a second time after
+  changing its `symbols.txt` (a rename): dtk reads back what it wrote then too.
 
 ## Correctness
 

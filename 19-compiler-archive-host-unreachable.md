@@ -54,6 +54,10 @@ The same file, byte for byte (77,332,914 bytes, sha256 `69b0d498…0d1c`, downlo
 **2026-12-26:** #462 [n-delic], open, does step 2 below another way: each compiler says which `pack` it needs, and `pack_by_version` is empty for a version only
 the user has. Read it before touching step 2, and keep only what it leaves. It doesn't cover "Let decompdecomp pick" for a 64-bit program, nor linker versions 3.x and
 4.x. Step 1 is in no other PR; files.decomp.dev answered that day, with a valid certificate. This brief's diff no longer applies to main (`home.js`).
+The user offered this branch to #462's author that day, and asked them to settle the address too. Not answered on 2026-12-27: ask the user before starting.
+
+**2026-12-27:** #473 [n-delic], merged, downloads open-source packs from the project's own mirror first. It leaves proprietary packs out, and all the packs with a
+`files.decomp.dev` address are proprietary, so step 1 is still needed. It changed `toolchains.py`, not `toolchains.toml`.
 
 ## What to do
 

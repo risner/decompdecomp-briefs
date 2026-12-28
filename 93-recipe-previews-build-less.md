@@ -4,7 +4,8 @@ Severity: medium (time, and other agents wait). Read 00-README.md first for setu
 here are at `33510fe` (upstream/main on 2026-12-22). Part of issue #393: its item 2, and the constant values of item 4.
 Branch: `perf/recipe-previews-build-once`.
 
-**Not blocked: PR #437 (brief 87) merged on 2026-12-26.** It changed the same functions, and builds PC and Xbox previews in the compile folder.
+**Not blocked: PR #437 (brief 87) merged on 2026-12-26.** It changed the same functions, and builds PC and Xbox previews in the compile folder. PR #449 (brief 89, merged on
+2026-12-27) does the same for GameCube, Wii, DS and PS4. PR #467 [n-delic], open, changes `_TreeLock`: read it before touching the locks.
 
 ## The problem
 
@@ -53,7 +54,6 @@ In `tests/test_compile_tools.py` (no compiler needed; `rig.state.builds` counts 
 ## Not in this PR
 
 - What makes a revision stale (brief 92). It also changes `compile_tools.py`, but `snapshot`, not these functions.
-- GameCube, Wii, DS and PS4 previews still write in the project's folder: brief 89.
 
 ## Correctness
 

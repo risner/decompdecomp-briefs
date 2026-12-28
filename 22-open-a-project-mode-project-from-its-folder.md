@@ -2,7 +2,7 @@
 
 Severity: medium (the work is safe on disk, but the app can't open it). Read 00-README.md first for setup, tests and the
 deliverables. Line numbers here are at `724b4d5` (upstream/main on 2026-12-25). For issue #400; the reporter was told that this would be looked at.
-Branch: `feat/open-a-project-from-its-folder`. Start after brief 79's PR merges: it changes the same function and gives such a folder a clear error.
+Branch: `feat/open-a-project-from-its-folder`. Not blocked: brief 79's PR, #458, merged on 2026-12-27. It changed the same function and gives such a folder a clear error.
 
 ## The problem
 
