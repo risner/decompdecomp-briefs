@@ -205,6 +205,7 @@ in what you write and deliver. Old numbers in a brief are expected: don't report
 | 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | started: `decompteam/clang-5.0.2` is there and its builds pass, but nothing is published. Left: the tag `5.0.2-1` (part 5 of its `do.sh`, the user's), which makes the release |
 | 36-wsl-compiles-work-in-memory.md | on Windows, compilers that run in WSL (PS2 and others) write every compile to the SSD (issue #440) | high | started: prepared and tested on macOS and Linux, not committed. Its diff still applies to main (`4fb9739`). Left: the user's commit and push, the checks on real Windows (`WINDOWS.txt`), then the PR |
 | 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 doesn't run under wibo: exceptions, `EventRegister` and nine more functions (repository: decompals/wibo) | medium | started; after wibo PR #181 merges. Its review was answered on 12-26, and it waits for the reviewer |
+| issue-480-sn-2-95-3-builds | issue 480 | medium | started |
 
 ## Not started
 
@@ -233,14 +234,13 @@ In the order to do them.
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299), and 7.1's has no `windows.h`; documents what each version needs | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
 | 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; can start now. With 85 merged, it's only for 2010 and newer |
-| 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | mostly open by n-delic: #474, approved by the user on 12-28, not merged yet, keeps eight projects' programs. Only the .exe read twice is left then |
+| 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | mostly merged by n-delic: #474, approved by the user on 12-28, not merged yet, keeps eight projects' programs. Only the .exe read twice is left then; find what hasn't been done and the two optional from #474 not done |
 | 31-compilers-and-tools-in-order.md | Compilers & tools and the compiler menus aren't in order | low | not started; its diff is made. It applies to main (`4fb9739`), but conflicts in `toolchains.toml` with the change for issue #480: do it after that one |
 
 ## Open PRs
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 93-PR477-recipe-previews-build-less.md | a batch of eight recipes builds 27 times (issue #393) | medium | open by n-delic: PR #477, approved by the user on 12-28, not merged yet. No PR of the user's; complete when it merges |
 | 22-PR487-open-a-project-mode-project-from-its-folder.md | a GameCube, Wii, DS, PC, Xbox or PS4 project can't be opened again once the database is gone (issue #400) | medium | open by n-delic: PR #487; the user asked for changes on 12-28. One point isn't in that review: the brief's step 4. Complete when it merges |
 | 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open, not expected to merge; nothing to follow up there. The user opens the same PR in `decompteam/agbcc` (none there on 12-28); then briefs 07 and 70; main has the workaround |
 | 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open, not expected to merge; nothing to follow up there. In `decompteam/agbcc` it goes in with brief 07 |
@@ -285,7 +285,8 @@ Every PR here is merged, and something unfinished still refers to it. The rest a
 | File | Issue | Severity |
 |---|---|---|
 | ✅41-visual-cpp-2012-to-2022-phase-d.md | Visual C++ 2012, 2013, 2015 and 2019+ (ROADMAP item D; issue #303) | feature study |
-| ✅12-PR481-gamecube-code-in-a-second-text-section-cant-match.md | in a GameCube or Wii program with two code sections, matches in the renamed one didn't last and its files couldn't be linked (issue #377) | high |
+| ✅93-PR477-recipe-previews-build-less.md | a batch of eight recipes builds 27 times (issue #393) | medium | merged by n-delic: PR #477 with 4 non-blocking not done; No PR of the user's; complete when it merges non-blocking may go in a followup |
+| ✅12-PR481-gamecube-code-in-a-second-text-section-cant-match.md | in a GameCube or Wii program with two code sections, matches in the renamed one didn't last and its files couldn't be linked (issue #377 now closed) | high |
 | ✅19-PR462-compiler-archive-host-unreachable.md | compiler packs depended on decomp.dev's file host, and a game built with the user's own Visual C++ asked for a pack (done by #462 [n-delic]) | high while it failed, else low |
 | ✅67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac | high |
 | ✅72-PR433-fork-mode-try-rewrites-claim.md | project mode writes a claim's hold to the database on every try | high |
@@ -340,13 +341,13 @@ Open ones only: the user's own, then the ones by others that the user reviews, w
 | #246 [RetroGameDeveloper] | briefs and compile feedback say what a MIPS function's code shows | open; the user asked for changes on 12-25; conflicts with main |
 | #248 [RetroGameDeveloper] | Android ARMv7 games | open; the user asked for changes on 12-25 |
 | #466 [n-delic] | a PS1 disc with a demo of another game imports the right program, and overlays keep their jump tables (#456) | open; the user asked for changes on 12-28 |
-| #474 [n-delic] | PC and Xbox builds and briefs repeat less work | open; the user approved it on 12-28, not merged yet. Does most of brief 33 |
+| #474 [n-delic] | PC and Xbox builds and briefs repeat less work | merged with two optional not done; Does most of brief 33 |
 | #475 [n-delic] | helpers get only their task's tools, and prompts are cached better | open; the user asked for changes on 12-28. Does problem 2 of brief 94 |
-| #476 [n-delic] | less repeated JSON reading and unit scanning | open; the user approved it on 12-28, not merged yet |
-| #477 [n-delic] | the permuter, `try_recipes` and flag searches are faster | open; the user approved it on 12-28, not merged yet. Does brief 93 |
-| #483 [n-delic] | six tests pass on Windows with KMC GCC in WSL (#468) | open; the user approved it on 12-28, not merged yet |
+| #476 [n-delic] | less repeated JSON reading and unit scanning | merged with 3 small non blocking not done  |
+| #477 [n-delic] | the permuter, `try_recipes` and flag searches are faster | merged with 4 non-blocking not done; Does brief 93 |
+| #483 [n-delic] | six tests pass on Windows with KMC GCC in WSL (#468 closed now) | merged with 1 non-blocking |
 | #484 [n-delic] | an overlay's data right after its code is read when it's judged (#312) | open; the user asked for changes on 12-28 |
-| #485 [n-delic] | a forced sync sees a file edited to the same size in the same clock tick (#478) | open; the user approved it on 12-28, not merged yet |
+| #485 [n-delic] | a forced sync sees a file edited to the same size in the same clock tick (#478 closed now) | merged with 2 non-blocking |
 | #486 [n-delic] | a limit on the attempts for each function (#432) | open; the user asked for changes on 12-28 |
 | #487 [n-delic] | "Open a saved project" opens project-mode folders (#400) | open; the user asked for changes on 12-28. Does brief 22 |
 | #488 [n-delic] | the app reads console notes, an announcement and mirrors from decompdecomp.xyz | open; the user asked for changes on 12-28 |
