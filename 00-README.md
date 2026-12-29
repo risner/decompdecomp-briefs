@@ -226,6 +226,7 @@ In the order to do them.
 | 90-ghidra-on-windows-without-java.md | on Windows without a JDK the app installs a Linux one, says Ghidra is ready, and PC imports fail | medium | not started |
 | 29-borland-and-gcc-programs-taken-for-visual-cpp-2.md | a PC program built with Borland C++ or MinGW is said to be Visual C++ 2.0 | medium | not started |
 | 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up) |
+| 03-a-full-disk-pauses-the-work.md | when a disk is full, every compile and write fails in its own way and the work goes on; pause and say so once | medium | not started; can start now. Look into it first, and ask the user before building. Overlaps 83 and PR #357 |
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
 | 02-functions-json-read-half-written.md | a PC project's functions.json is read while it's half-written, and its library functions are given to agents until the next sync | low-medium | not started; can start now |
 | 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; can start now (#424 [n-delic] merged on 12-27) |
@@ -308,7 +309,6 @@ Every PR here is merged, and something unfinished still refers to it. The rest a
 | ✅63-PR398-database-reads-and-syncs-for-busy-projects.md | busy projects read and write the database too much | medium |
 | ✅42-PR413-pc-games-with-whole-program-optimisation.md | a PC game built mostly with /GL is refused; start it in the Xbox's LTCG harness (ROADMAP item E) | medium |
 | ✅65-PR401-migrate-a-retro-save-to-main.md | a restore drops functions the import didn't find (the RetroReversing save converter in `repro/` is drafted, not yet reviewed or run) | medium |
-| ✅03-PR371-own-wine-compiler-preflight.md | an own Visual C++ that needs wine skips the wine check | medium |
 | ✅95-PR180-wibo-enumsystemlocalesex.md | wibo has no `EnumSystemLocalesEx`, so Visual C++ 2010 can't link /GL code (repository: decompals/wibo) | medium |
 | ✅05-PR363-file-ranges-noncontiguous.md | a debug-info file's range covers other files | medium |
 | ✅18-PR351-x64-pdb-never-found.md | a 64-bit game's own .pdb is refused | medium |

@@ -12,6 +12,7 @@ The numbers are free, and newer briefs use some of them.
 |---|---|---|
 | ✅01-PR345-names-py-nested-symbols.md | names.py gives EH funclets, EH tables and local statics the function's name | high |
 | ✅02-PR346-split-file-drops-flags.md | split_file drops the file's compiler flags | high |
+| ✅03-PR371-own-wine-compiler-preflight.md | an own Visual C++ that needs wine skips the wine check | medium |
 | ✅04-PR350-debug-units-case-collision.md | source names that differ only in case collide on macOS/Windows | medium |
 | ✅06-PR364-base-relocations.md | plain numbers become relocations; base relocations are never read | medium |
 | ✅07-PR382-incremental-thunk-calls.md | calls through an /INCREMENTAL thunk table are named as data | low-medium |

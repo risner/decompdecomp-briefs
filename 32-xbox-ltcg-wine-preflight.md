@@ -2,12 +2,12 @@
 
 Severity: low to medium (when the user hears it, and what they're told: nothing is built wrong). Read 00-README.md
 first for setup, tests and the deliverable. Line numbers here are at `5182113` (main on 2026-12-07). Paths are under
-`src/decompnet/consoles/pc/project_template/` unless they start with `src/` or `tests/`. Brief 03 is the same two
-checks for a compiler of the user's own; it's merged (PR #371): `scratch.check_wine` (`src/decompnet/consoles/pc/scratch.py:2798-2814`),
+`src/decompnet/consoles/pc/project_template/` unless they start with `src/` or `tests/`. PR #371 is the same two
+checks for a compiler of the user's own; it's merged: `scratch.check_wine` (`src/decompnet/consoles/pc/scratch.py:2798-2814`),
 called by `create()` before `ensure_ghidra` (:3154-3155). Build on it rather than beside it.
 
 **What changed since (2026-12-20):**
-- PRs #371 (brief 03) and #378 (brief 24) have merged.
+- PRs #371 and #378 (brief 24) have merged.
 - PR #413 (brief 42, merged 2026-12-22) starts a PC game built with /GL in the same harness, and leaves this gap: without wine, such
   a game also finds out at its first harness link. So this brief is for PC and Xbox alike: check in
   `create`, where both know the answer, not only in the Xbox's `create_project`.
@@ -58,7 +58,7 @@ called by `create()` before `ensure_ghidra` (:3154-3155). Build on it rather tha
 - `src/decompnet/consoles/pc/__init__.py`: `build_env` (:176-182), `on_start` (:184).
 - Tests: `tests/test_ltcg.py`: `template_ltcg` (:41), `test_a_unit_joins_harness_mode_once_its_driver_defines_harness_entry`
   (:184-195), `test_an_xbox_build_is_given_wine_where_it_is_and_a_pc_build_only_when_a_pack_needs_it` (:352-374),
-  the `demo` and `project` fixtures (:284-305), the import tests (:307, :415). `tests/test_pc.py`: brief 03's
+  the `demo` and `project` fixtures (:284-305), the import tests (:307, :415). `tests/test_pc.py`: PR #371's
   `_own_copy_import` (:2250) and its tests (:2275, :2333).
 
 ## The problem
@@ -104,7 +104,7 @@ computer with no wine. Check these again at today's `main`.
   and its RuntimeError turned into a ForkError) are what this needs too, but `check_wine` takes the own copies that
   build through wine (`(whose, OwnCompiler)` pairs) and names `compiler.name` in its error, which an Xbox game built
   with LTCG doesn't have. Move the two steps into one function the PC and Xbox paths both call (in `wine.py`, or
-  `check_wine` taking what needs wine as a sentence), and keep `check_wine`'s messages and brief 03's tests
+  `check_wine` taking what needs wine as a sentence), and keep `check_wine`'s messages and PR #371's tests
   (`tests/test_pc.py:2275`, :2333) as they are. A test's own prefix (`$DECOMPNET_WINE_PREFIX`: the `demo` fixture)
   stays its own (`wine.prefix`).
 - **Existing projects**: the manifest says `"ltcg": true` (`.decomp.wtf.json`, `scratch.py:3294`). At start
@@ -123,7 +123,7 @@ In `tests/test_ltcg.py`. The import tests on the demo (`project`, :299-305) need
 and skip without them; the rest can run anywhere:
 
 - `Xbox.create_project` with `ltcg="on"`, `wine.find` monkeypatched to None, and `ensure_ghidra` (and Ghidra) made
-  to fail the test if reached, as `tests/test_pc.py`'s `_own_copy_import` (:2250) does for brief 03: the import
+  to fail the test if reached, as `tests/test_pc.py`'s `_own_copy_import` (:2250) does for PR #371: the import
   raises `wine.problem()`'s sentence before Ghidra, and nothing is under the project's folder.
   (`tests/test_xbox.py:110` has `_tiny_xbe`.)
 - Detected: with the detection (`convention.detect_functions`, or `$DECOMP_XBOX_LTCG=1`) saying LTCG and the import
@@ -134,11 +134,11 @@ and skip without them; the rest can run anywhere:
 - An old project: the manifest's `"ltcg": true` at start says it and makes the prefix; without it, nothing.
 - On the demo (skips without the packs): the import's log has nothing to say when wine is there, and its prefix was
   prepared (`$DECOMPNET_WINE_PREFIX` of the test's own).
-- Brief 03's tests in `tests/test_pc.py` still pass unchanged once the two steps are shared.
+- PR #371's tests in `tests/test_pc.py` still pass unchanged once the two steps are shared.
 
 ## Related
 
-- Brief 03 (PR #371, merged): `scratch.check_wine`, `wine_compilers`, `dll_own`, called in `create()` before
+- PR #371 (merged): `scratch.check_wine`, `wine_compilers`, `dll_own`, called in `create()` before
   `ensure_ghidra`. The Xbox console goes through that `create` too (`create_project` calls it).
 - Brief 24 (PR #378, merged: harness compiles' runner and DLL folders): the same `tools/ltcg.py`.
 - PR 185 (closed, not merged) had "incremental harness builds". PRs 220, 302, 342 and 343 changed the PC analysis
@@ -151,7 +151,7 @@ saved in `~/tmp/pr388`: the 25 open PRs, the 200 merged #31-#375, the 50 closed 
 issues, open and closed), and `upstream/main` at `5182113` (nothing merged after #375). Nothing does this.
 The nearest:
 
-- PR #371 (brief 03, merged): checks for wine before Ghidra, but only for a compiler of the user's own that wine
+- PR #371 (merged): checks for wine before Ghidra, but only for a compiler of the user's own that wine
   runs. The Xbox console's `create` goes through it, and an Xbox game's own compilers (an XDK's) run under wibo, so
   it never asks for wine; its "Not in this change" leaves Setup out too. The /LTCG link through wine (PR #160) is
   checked nowhere.
