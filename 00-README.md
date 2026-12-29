@@ -205,7 +205,6 @@ in what you write and deliver. Old numbers in a brief are expected: don't report
 | 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | started: `decompteam/clang-5.0.2` is there and its builds pass, but nothing is published. Left: the tag `5.0.2-1` (part 5 of its `do.sh`, the user's), which makes the release |
 | 36-wsl-compiles-work-in-memory.md | on Windows, compilers that run in WSL (PS2 and others) write every compile to the SSD (issue #440) | high | started: prepared and tested on macOS and Linux, not committed. Its diff still applies to main (`4fb9739`). Left: the user's commit and push, the checks on real Windows (`WINDOWS.txt`), then the PR |
 | 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 doesn't run under wibo: exceptions, `EventRegister` and nine more functions (repository: decompals/wibo) | medium | started; after wibo PR #181 merges. Its review was answered on 12-26, and it waits for the reviewer |
-| issue-480-sn-2-95-3-builds | issue 480 | medium | started |
 
 ## Not started
 
@@ -228,6 +227,7 @@ In the order to do them.
 | 29-borland-and-gcc-programs-taken-for-visual-cpp-2.md | a PC program built with Borland C++ or MinGW is said to be Visual C++ 2.0 | medium | not started |
 | 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up) |
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
+| 02-functions-json-read-half-written.md | a PC project's functions.json is read while it's half-written, and its library functions are given to agents until the next sync | low-medium | not started; can start now |
 | 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; can start now (#424 [n-delic] merged on 12-27) |
 | 94-patch-tools-run-on-each-console-that-offers-them.md | the patch tools are offered on consoles they've never been run on (issue #393) | low-medium | partly open by n-delic: #475 does problem 2 (the user asked for changes on 12-28). The rest: not started, after #475 and #477 |
 | 96-wibo-gettemppath-follows-tmp.md | wibo's `GetTempPath` ignores a `TMP` the program set itself (repository: decompals/wibo) | low | not started; after 97, and only if a real program needs it |
@@ -294,14 +294,13 @@ Every PR here is merged, and something unfinished still refers to it. The rest a
 | ✅75-PR407-x64-whole-register-crash.md | some 64-bit PC games crash the import (an operand with an index and no base) | high |
 | ✅61-PR395-old-agbcc-library.md | the GBA's older compiler (`old_agbcc`) can't be picked | high |
 | ✅77-PR416-pc-own-compilers-alone.md | a PC project can't use only the user's own Visual C++ | high |
-| ✅02-PR346-split-file-drops-flags.md | split_file drops the file's compiler flags | high |
 | ✅87-PR437-project-builds-in-the-compile-folder.md | a PC or Xbox game started from scratch writes every try in its project folder, on the disk (issue #440) | high |
 | ✅88-PR44\[12\]-database-writes-that-gain-nothing.md | the database is written on tries that gain nothing (issue #440) | high |
 | ✅89-PR449-gamecube-wii-ds-ps4-build-in-the-temp-folder.md | GameCube, Wii, DS and PS4 games started from scratch write every try in their project folder (issue #440) | high |
 | ✅76-PR454-standalone-dll-import.md | a `.dll` picked on its own is imported as an `.exe` | feature (high for DLL-heavy games) |
 | ✅91-PR446-gamecube-import-stops-at-a-cyclic-link-order.md | a GameCube game with two code sections can't be started (issue #316) | medium-high |
 | ✅99-PR471-psp-on-macos.md | no PSP compiler could be installed on a Mac | feature (medium) |
-| ✅17-PR404-repair-flags-of-files-already-split.md | repair files split before 02's fix | medium |
+| ✅17-PR404-repair-flags-of-files-already-split.md | repair files split before #346's fix | medium |
 | ✅85-PR443-wibo-next-release-links-visual-cpp-2002-to-2008.md | link 2002-2008 /GL games with wibo instead of wine | medium |
 | ✅92-PR444-a-patch-revision-covers-only-its-own-file.md | an agent's patch goes stale when another function changes, and projects over 4,096 files can't use patches (issue #393) | medium |
 | ✅50-PR394-pc-library-functions-named-by-function-id.md | PC/Xbox library functions Ghidra names stay unnamed and open to agents | medium |
@@ -336,21 +335,22 @@ Open ones only: the user's own, then the ones by others that the user reviews, w
 |---|---|---|
 | wibo #181 | wibo no longer crashes on a folder it can't read, and opens DLLs as data (repository: decompals/wibo) | open; its review was answered on 12-26, waiting for the reviewer. Brief 97 waits for it |
 | wibo #182 | fixes races in wibo's wait functions, which made Visual C++ 2012 crash or hang (repository: decompals/wibo) | open; its review was answered on 12-27, waiting for the reviewer |
+| wibo #184 | Fix races in overlapped reads and child processes | open |
 | #198 [RetroGameDeveloper] | N64 compiler profiles, pinned and the user's own | open; the user asked for changes on 12-25; conflicts with main in three files |
 | #308 [RetroGameDeveloper] | the permuters try ordering fixes first and read a large header once | open; the user asked for changes on 12-25 |
 | #246 [RetroGameDeveloper] | briefs and compile feedback say what a MIPS function's code shows | open; the user asked for changes on 12-25; conflicts with main |
 | #248 [RetroGameDeveloper] | Android ARMv7 games | open; the user asked for changes on 12-25 |
-| #466 [n-delic] | a PS1 disc with a demo of another game imports the right program, and overlays keep their jump tables (#456) | open; the user asked for changes on 12-28 |
 | #474 [n-delic] | PC and Xbox builds and briefs repeat less work | merged with two optional not done; Does most of brief 33 |
-| #475 [n-delic] | helpers get only their task's tools, and prompts are cached better | open; the user asked for changes on 12-28. Does problem 2 of brief 94 |
 | #476 [n-delic] | less repeated JSON reading and unit scanning | merged with 3 small non blocking not done  |
 | #477 [n-delic] | the permuter, `try_recipes` and flag searches are faster | merged with 4 non-blocking not done; Does brief 93 |
+| #482 [MuronaQwQ] | Keep Compilers & tools working when one tool can't be read... | open, n-delic reviewed |
 | #483 [n-delic] | six tests pass on Windows with KMC GCC in WSL (#468 closed now) | merged with 1 non-blocking |
 | #484 [n-delic] | an overlay's data right after its code is read when it's judged (#312) | open; the user asked for changes on 12-28 |
 | #485 [n-delic] | a forced sync sees a file edited to the same size in the same clock tick (#478 closed now) | merged with 2 non-blocking |
 | #486 [n-delic] | a limit on the attempts for each function (#432) | open; the user asked for changes on 12-28 |
 | #487 [n-delic] | "Open a saved project" opens project-mode folders (#400) | open; the user asked for changes on 12-28. Does brief 22 |
 | #488 [n-delic] | the app reads console notes, an announcement and mirrors from decompdecomp.xyz | open; the user asked for changes on 12-28 |
+| #489 | issue-480-sn-2-95-3-builds add more buildsfor issue 480 | open |
 
 ## For audits only
 

@@ -4,7 +4,7 @@ Severity: low. Read 00-README.md first for setup, tests and the deliverables. Li
 `fix/compilers-and-tools-in-order`. It needs no other brief. `tile-order.diff`, in the folder of study 41
 (`~/tmp/decomp-PC/prs/41-visual-cpp-2012-to-2022-phase-d/`), does steps 1 and 2, and was tried in the app.
 
-**2026-12-28:** the change for issue #480, prepared by the user, adds `ee-gcc-2.95.3-114` to `toolchains.toml` where `tile-order.diff` moves `ee-gcc-2.96`, and the two conflict there. Do this
+**2026-12-28:** the change for issue #480 (PR #489), prepared by the user, adds `ee-gcc-2.95.3-114` to `toolchains.toml` where `tile-order.diff` moves `ee-gcc-2.96`, and the two conflict there. Do this
 after it. Then the PS2's order is 2.9, 2.95.2, 2.95.3 (114), 2.95.3 (136), 2.96.
 
 ## The problem
