@@ -5,7 +5,8 @@ Severity: medium. Read 00-README.md first. Line numbers are at `724b4d5`. Branch
 
 **After brief 38's PR merges.** One PR with three parts, which all change the same compile-folder code. The change is written and
 tested. It was cut from PR #357 (brief 21) on 2026-12-25: `~/tmp/pr357/357-trim/diffs/3-a-compile-folder-that-fails.diff`, which
-applies on top of briefs 36's and 38's diffs. What's left of #357, "Require it", needs parts 1 and 3.
+applies on top of briefs 36's (diff based on old version, PR #490 has newest brief 36) and 38's diffs. What's left of #357,
+"Require it", needs parts 1 and 3.
 
 **No user has reported parts 1 or 2.** They came from the reviews of #357. #431 left both checks out on purpose; its docstring in
 `_why_unusable` (`compiler.py:263`) says "No free-space or mount-point check: a folder that fills or unmounts says so when a compile is in

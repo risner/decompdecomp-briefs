@@ -155,7 +155,6 @@ No test should fail. Investigate any failure and resolve it; if you can't, stop 
 : git add {new files}
 : git commit -F ../COMMIT.txt
 # Only if `git merge --ff-only upstream/main` moved main, bring the fork's main up to date:
-: git push origin main
 : git push -u origin <type>/<short-name>
 : gh pr create --repo decompteam/decompdecomp --base main --head risner:<type>/<short-name> --title "{title}" --body-file ../PR.md
 ```
@@ -203,8 +202,8 @@ in what you write and deliver. Old numbers in a brief are expected: don't report
 | File | Issue | Severity | Status |
 |---|---|---|---|
 | 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | started: `decompteam/clang-5.0.2` is there and its builds pass, but nothing is published. Left: the tag `5.0.2-1` (part 5 of its `do.sh`, the user's), which makes the release |
-| 36-wsl-compiles-work-in-memory.md | on Windows, compilers that run in WSL (PS2 and others) write every compile to the SSD (issue #440) | high | started: prepared and tested on macOS and Linux, not committed. Its diff still applies to main (`4fb9739`). Left: the user's commit and push, the checks on real Windows (`WINDOWS.txt`), then the PR |
 | 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 doesn't run under wibo: exceptions, `EventRegister` and nine more functions (repository: decompals/wibo) | medium | started; after wibo PR #181 merges. Its review was answered on 12-26, and it waits for the reviewer |
+| 83-PR500-a-compile-folder-that-fails.md | a compile folder that fills, goes away or isn't mounted (issue #440) | medium | PR #500 open; after 38 merges; its diff is made |
 
 ## Not started
 
@@ -212,9 +211,6 @@ In the order to do them.
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
-| 38-linux-runner-uses-the-compile-folder.md | on a Mac, three PS2 compilers don't use the compile folder (issue #440) | medium | not started; after 36 merges; its diff is made |
-| 83-a-compile-folder-that-fails.md | a compile folder that fills, goes away or isn't mounted (issue #440) | medium | not started; after 38 merges; its diff is made |
-| 13-visual-cpp-6pp-and-2012-to-2019.md | Adds the Processor Pack, 2012, 2013, 2015, earlier 2017 and 2019 | high | not started |
 | 14-c-runtime-as-a-dll-before-2015.md | Uses `/MD` for older games that need it | high | not started |
 | 06-wii-import-stops-at-modules-and-small-data.md | Wii games with modules can't be started | medium-high | not started; can start now (#479 and #481, in the same files, merged); read 91 first |
 | 86-compile-sandbox-per-system.md | with bwrap installed, every ROM compile fails on Ubuntu 23.10 and later; each system gets its own sandbox | high | not started |
@@ -225,23 +221,24 @@ In the order to do them.
 | 74-missing-tests.md | no test covers a PC project with only the user's own x64 Visual C++ | medium (tests only) | not started; after 78 merges |
 | 90-ghidra-on-windows-without-java.md | on Windows without a JDK the app installs a Linux one, says Ghidra is ready, and PC imports fail | medium | not started |
 | 29-borland-and-gcc-programs-taken-for-visual-cpp-2.md | a PC program built with Borland C++ or MinGW is said to be Visual C++ 2.0 | medium | not started |
-| 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up) |
-| 03-a-full-disk-pauses-the-work.md | when a disk is full, every compile and write fails in its own way and the work goes on; pause and say so once | medium | not started; can start now. Look into it first, and ask the user before building. Overlaps 83 and PR #357 |
+| 59-app-freeze-db-bottleneck.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | not started; reproduce on main first (63 fixed the header look-up); #476 (merged) and #493 (open) speed up some database and config reads, but neither mentions this freeze. |
+| 03-a-full-disk-pauses-the-work.md | when a disk is full, every compile and write fails in its own way and the work goes on; pause and say so once | medium | not started; can start now. Look into it first, and ask the user before building. #500 and #506 handle a full compile folder or full WSL memory. Neither pauses the work, which is what the brief asks for; Overlaps 83 and PR #357 |
 | 81-brief-shows-the-definition-comment.md | agents' briefs leave out the comment above a definition | medium | not started |
-| 02-functions-json-read-half-written.md | a PC project's functions.json is read while it's half-written, and its library functions are given to agents until the next sync | low-medium | not started; can start now |
+| 02-functions-json-read-half-written.md | a PC project's functions.json is read while it's half-written, and its library functions are given to agents until the next sync | low-medium | not started; #502 made other project files get written in one step, but not functions.json |
 | 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; can start now (#424 [n-delic] merged on 12-27) |
-| 94-patch-tools-run-on-each-console-that-offers-them.md | the patch tools are offered on consoles they've never been run on (issue #393) | low-medium | partly open by n-delic: #475 does problem 2 (the user asked for changes on 12-28). The rest: not started, after #475 and #477 |
 | 96-wibo-gettemppath-follows-tmp.md | wibo's `GetTempPath` ignores a `TMP` the program set itself (repository: decompals/wibo) | low | not started; after 97, and only if a real program needs it |
 | 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299), and 7.1's has no `windows.h`; documents what each version needs | medium | not started |
 | 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
 | 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; can start now. With 85 merged, it's only for 2010 and newer |
-| 33-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | mostly merged by n-delic: #474, approved by the user on 12-28, not merged yet, keeps eight projects' programs. Only the .exe read twice is left then; find what hasn't been done and the two optional from #474 not done |
-| 31-compilers-and-tools-in-order.md | Compilers & tools and the compiler menus aren't in order | low | not started; its diff is made. It applies to main (`4fb9739`), but conflicts in `toolchains.toml` with the change for issue #480: do it after that one |
+| 31-compilers-and-tools-in-order.md | Compilers & tools and the compiler menus aren't in order | low | not started; its diff is made, but conflicts with main |
 
 ## Open PRs
 
 | File | Issue | Severity | Status |
 |---|---|---|---|
+| 94-PR511-patch-tools-run-on-each-console-that-offers-them.md | the patch tools are offered on consoles they've never been run on (issue #393) | low-medium | PR #511 open; final bits here |
+| 33-PR511-pc-data-reads-reparse-when-projects-alternate.md | two PC projects in turn parse every program again on each read | low | PR #511 open; final bits here |
+| 13-PR510-visual-cpp-6pp-and-2012-to-2019.md | Adds the Processor Pack, 2012, 2013, 2015, earlier 2017 and 2019 | high | PR #510 open |
 | 22-PR487-open-a-project-mode-project-from-its-folder.md | a GameCube, Wii, DS, PC, Xbox or PS4 project can't be opened again once the database is gone (issue #400) | medium | open by n-delic: PR #487; the user asked for changes on 12-28. One point isn't in that review: the brief's step 4. Complete when it merges |
 | 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open, not expected to merge; nothing to follow up there. The user opens the same PR in `decompteam/agbcc` (none there on 12-28); then briefs 07 and 70; main has the workaround |
 | 66-PR94-agbcc-upstream-macos-release.md | pret/agbcc publishes no macOS build | medium | pret/agbcc PR #94 open, not expected to merge; nothing to follow up there. In `decompteam/agbcc` it goes in with brief 07 |
@@ -285,9 +282,11 @@ Every PR here is merged, and something unfinished still refers to it. The rest a
 
 | File | Issue | Severity |
 |---|---|---|
+| ✅38-PR498-linux-runner-uses-the-compile-folder.md | on a Mac, three PS2 compilers don't use the compile folder (issue #440) | medium | not started; after #490 (Brief 36) merges; its diff is made |
 | ✅41-visual-cpp-2012-to-2022-phase-d.md | Visual C++ 2012, 2013, 2015 and 2019+ (ROADMAP item D; issue #303) | feature study |
 | ✅93-PR477-recipe-previews-build-less.md | a batch of eight recipes builds 27 times (issue #393) | medium | merged by n-delic: PR #477 with 4 non-blocking not done; No PR of the user's; complete when it merges non-blocking may go in a followup |
 | ✅12-PR481-gamecube-code-in-a-second-text-section-cant-match.md | in a GameCube or Wii program with two code sections, matches in the renamed one didn't last and its files couldn't be linked (issue #377 now closed) | high |
+| ✅36-PR490-wsl-compiles-work-in-memory.md | on Windows, compilers that run in WSL (PS2 and others) write every compile to the SSD (issue #440) | high | merged |
 | ✅19-PR462-compiler-archive-host-unreachable.md | compiler packs depended on decomp.dev's file host, and a game built with the user's own Visual C++ asked for a pack (done by #462 [n-delic]) | high while it failed, else low |
 | ✅67-PR397-gba-agbcc-built-on-macos.md | GBA games can't compile on a Mac | high |
 | ✅72-PR433-fork-mode-try-rewrites-claim.md | project mode writes a claim's hold to the database on every try | high |
@@ -336,6 +335,10 @@ Open ones only: the user's own, then the ones by others that the user reviews, w
 | wibo #181 | wibo no longer crashes on a folder it can't read, and opens DLLs as data (repository: decompals/wibo) | open; its review was answered on 12-26, waiting for the reviewer. Brief 97 waits for it |
 | wibo #182 | fixes races in wibo's wait functions, which made Visual C++ 2012 crash or hang (repository: decompals/wibo) | open; its review was answered on 12-27, waiting for the reviewer |
 | wibo #184 | Fix races in overlapped reads and child processes | open |
+| (no number yet) `fix/review-follow-ups-361-to-504` | follow-ups of #361, #423, #425, #428, #459, #491, #492, #498, #502 and #504: a compiler switch that stops halfway is undone, source files keep bytes that aren't UTF-8, helpers and file checks no longer get stuck, WSL compiles recover | prepared and tested on macOS on 12-31, not committed. Left: the user's part of `do.sh` in `prs/followups-361-to-504-helpers-and-compiles`. Conflicts with #500 in `compiler.py` and `docs/GUIDE.md` |
+| (no number yet) `fix/review-follow-ups-496-to-503` | follow-ups of #496, #497, #499, #501 and #503: a cancelled import leaves nothing behind, the showcase token stays with the site, overlays at one address are exported each with its own functions | prepared and tested on macOS on 12-31, not committed. Left: the user's part of `do.sh` in `prs/followups-496-to-503-import-publish-export`. Its export with shared addresses has never been linked: watch CI |
+| (no number yet) `fix/site-feed-half-an-emoji` | follow-up of #488: half an emoji in the live site feed no longer stops the app from loading | prepared and tested on macOS on 12-31, not committed; the user may not send it. `prs/followup-488-half-an-emoji` |
+| #511 | 94-33-patch-tools-and-pc-reads/decompdecomp - finishes missing bits for 94 and 33 | open |
 | #198 [RetroGameDeveloper] | N64 compiler profiles, pinned and the user's own | open; the user asked for changes on 12-25; conflicts with main in three files |
 | #308 [RetroGameDeveloper] | the permuters try ordering fixes first and read a large header once | open; the user asked for changes on 12-25 |
 | #246 [RetroGameDeveloper] | briefs and compile feedback say what a MIPS function's code shows | open; the user asked for changes on 12-25; conflicts with main |
@@ -349,8 +352,11 @@ Open ones only: the user's own, then the ones by others that the user reviews, w
 | #485 [n-delic] | a forced sync sees a file edited to the same size in the same clock tick (#478 closed now) | merged with 2 non-blocking |
 | #486 [n-delic] | a limit on the attempts for each function (#432) | open; the user asked for changes on 12-28 |
 | #487 [n-delic] | "Open a saved project" opens project-mode folders (#400) | open; the user asked for changes on 12-28. Does brief 22 |
-| #488 [n-delic] | the app reads console notes, an announcement and mirrors from decompdecomp.xyz | open; the user asked for changes on 12-28 |
-| #489 | issue-480-sn-2-95-3-builds add more buildsfor issue 480 | open |
+| #496 [n-delic] | Add opt-in showcase publishing, progress summary.json, and smarter community catalog - #496⁠ |
+| #491 | fix/review-follow-ups-202-to-483 | open |
+| #492 | review-cleanups-202-to-485 | open |
+| #493 [n-delic] | Cache ROM config parsing, avoid registry rebuilds, and reuse per-function recovery scans | open |
+| #494 [n-delic] | Name fakematch tricks in matches and polishing, guard matched rewrites and edits, and filter the permuter | open |
 
 ## For audits only
 

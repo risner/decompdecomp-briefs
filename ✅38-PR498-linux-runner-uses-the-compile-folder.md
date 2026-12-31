@@ -4,8 +4,8 @@ Severity: medium (three PS2 compilers, on a Mac only). Read 00-README.md first. 
 `perf/linux-runner-compile-folder`. `PR.md` says "Part of #440".
 
 **After brief 36's PR merges.** The change is written and tested. It was cut from PR #357 (brief 21) on 2026-12-25:
-`~/tmp/pr357/357-trim/diffs/2-linux-runner-uses-the-compile-folder.diff`, which applies on top of brief 36's diff, not to main
-without it.
+`~/tmp/pr357/357-trim/diffs/2-linux-runner-uses-the-compile-folder.diff`, which applies on top of brief 36's old diff (not the published
+#490 version), not to main without it.
 
 ## The problem
 

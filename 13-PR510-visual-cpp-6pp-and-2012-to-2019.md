@@ -1,8 +1,9 @@
 # Feature 13: games of Visual C++ 6.0's Processor Pack, 2012, 2013, 2015, 2017's earlier updates and 2019 build with their own compiler
 
-Severity: high for those games. **One PR for all of them.** Read 00-README.md first for setup, tests and the deliverables. Line numbers are at `33510fe`
-(main on 2026-12-23). From study 41 (`~/tmp/decomp-PC/prs/41-visual-cpp-2012-to-2022-phase-d/`), whose `prototype.diff` does this for trying: every compiler below was
-installed by decompdecomp's own installer, unchanged, and took the demo through import, matching and an identical rebuild. Branch: `feat/visual-cpp-6pp-and-2012-to-2019`.
+Severity: high for those games. **One PR for all of them.** Read 00-README.md first for setup, tests and the deliverables. Line numbers are at `6f7a332`
+(main on 2026-12-30). From completed study 41 (`~/tmp/decomp-PC/prs/✅41-visual-cpp-2012-to-2022-phase-d/`), whose `prototype.diff` does this for trying: every compiler below was
+installed by decompdecomp's own installer, unchanged, and took the demo through import, matching and an identical rebuild. If that
+folder isn't on your computer, do that check again for each compiler, starting with whether wibo runs the Processor Pack. Branch: `feat/visual-cpp-6pp-and-2012-to-2019`.
 
 ## Why
 
@@ -55,15 +56,33 @@ Why these:
    So Compilers & tools gets one more tile, not seven. Put `msvc2012` between `msvc2005` and `msvc2015` in the file: the page shows them in that order.
    The cost, for `PR.md`: `msvc2015` goes from 235 MB to 2.1 GB to download (434 MB installed), and those who have it are asked to install it again
    (`toolchains.changed`). The archives stay in `.downloads`. Say the sizes in `packs` and home.js.
-3. **`RICH_BUILDS`: the nearest build by number is sometimes the wrong compiler** (`Build.pack_version`, scratch.py:491). Name these builds outright:
-   - 6.0's SP3, SP4, SP5 and SP6 (8447, 8799, 8966, 9782) → `6.0`. They make 6.0's code (99.9%). Without this, SP4, SP5 and SP6 games go to the Processor Pack, whose numbers are nearer, and
+3. **The nearest build by number is sometimes the wrong compiler** (`Build.pack_version`, scratch.py:500). These builds need another rule:
+   - 6.0's SP3, SP4, SP5 and SP6 (8447, 8799, 8966, 9782) → `6.0`. They make 6.0's code (99.9%). Without this, SP4, SP5 and SP6 games go to the Processor Pack, whose number is nearer, and
      about half of their functions come out different.
-   - 14.14's (from 26428) → `14.12` (90%, against 73% for 14.16). By number they'd go to 14.16.
-   - 14.15's (from 26726) → `14.16` (100%).
+   - A 6.0 game that names no build, only its linker's version → `6.0`. `pack_version` takes the newest build then, which would be the Processor Pack. A 5.0 game's stand-in (`_nearest`,
+     scratch.py:618) has the same problem.
+   - 14.14's (from 26428) → `14.12` (90%, against 73% for 14.16). By number, builds from 26430 go to 14.16; 26428 itself is just nearer 14.12.
+     So the rule needs a range of builds, not single ones.
+   - 14.15's (from 26726) → `14.16` (100%). The nearest number gives this too.
    - 2019's first updates: 14.20 to 14.24 are nearer 14.16 in code (90-85%) than 14.29 (74-77%). They're another version ("14.2"), so they'd take 14.29. Decide, and say which.
-   Then check what `exact` and the import's words say for those builds.
-4. **`pack_x64`** (`WindowsPC.describe`) sends every 64-bit game to one pack: it has to follow the game's version, as `pack_by_version` does. home.js uses it (:305).
-5. **The rest:** `MSVC_VERSIONS`, `MSVC_NAMES`, `packs` (`consoles/pc/__init__.py:53-81`), `MSVC_PACKS`, `RICH_BUILDS_X64` (scratch.py:97-106), `CW_PACK` (home.js:157). Then the words:
+
+   **Don't add these builds to `RICH_BUILDS`: that table means "the packs have this very build".** Tried on `6f7a332`: with SP5 or 14.14 in it, `exact` is true for a build the packs don't have,
+   and `own_copy` (scratch.py:624) ignores the user's own copy of that very build. For 14.14 that means 90% instead of 100%. Put in `RICH_BUILDS` only the builds the packs have, and the rules
+   above in a small table of their own, which `pack_version` reads after `self.own`. Tried too, with the 6.0 and 5.0 cases, 26428 and 26726: each then gets the compiler named above, `exact` stays false, and
+   the user's own copy still wins.
+
+   `own_copy` also picks by the nearest number, so a user whose only 6.0 copy is the Processor Pack gets it for an SP5 game, when the pack's 6.0 is much closer. It does so today. Fix it here:
+   the Processor Pack, the user's copy or the pack's, builds only 9044 games unless the user chooses it.
+
+   Then check the import's words for all of these builds: "much of it can match" (scratch.py:3674, where `exact` is false) undersells 6.0 for an SP5 game.
+4. **`pack_x64`** (`WindowsPC.describe`) sends every 64-bit game to one pack: it has to follow the game's version, as `pack_by_version` does. home.js uses it (:404).
+5. **The rest:** `MSVC_VERSIONS`, `packs` (`consoles/pc/__init__.py:56-90`), `MSVC_PACKS`, `RICH_BUILDS_X64` (scratch.py:99-108), `CW_PACK` (home.js:235). `MSVC_NAMES` is gone: `pack_name`
+   (`kits/visualcpp.py:164`) makes the names from the ids. Tried with the new ids:
+   - `14.12`, `14.29` and `14.29-x64` stop it with a `KeyError`, and `consoles/pc/__init__.py` calls it when it's loaded. Add 14.12 → 14.1 and 14.29 → 14.2 to `PACK_VERSIONS` (:161).
+   - `6.0SP5PP` becomes "Visual C++ 6.0 SP5PP". It should say "Visual C++ 6.0 SP5 Processor Pack", as `RELEASES` does for a game's compiler.
+   - `clflags.version_key` takes every new id, and reads `6.0SP5PP` as 6.0. Check that the Processor Pack's `cl.exe` takes the same flags.
+
+   Then the words:
    docs/VISUAL-CPP.md, docs/GUIDE.md, ROADMAP.md ("Newer Windows games"), `consoles/pc/guides/x86.md`.
    docs/VISUAL-CPP.md already has the measurements and the sources, from PR #450. Here it needs the new rows in "The builds decompdecomp has" (say that 2012 is a release candidate),
    steps 3 and 4 of "Why the build matters", and "Builds that would help next" cut down to 2022 and 2026.
@@ -72,8 +91,9 @@ Why these:
      which wraps anyway: "Visual C++ 6.0, 6.0 SP5 with the Processor Pack (PP), 7.0 and 7.1, ...".
    - PR #436, merged, gave these tiles longer names ("Microsoft Visual C++ 6.0, .NET 2002 (7.0) and .NET 2003 (7.1) for PC"). Follow its way of naming, not the title above, and put the Processor
      Pack only in the grey text.
-7. **The user's own copy** (`kits/visualcpp.py:152`): "any version from 2.0 to 2022" becomes "2.0 to 2026". The kit already names 2026 (14.50).
+7. **The user's own copy** (`kits/visualcpp.py:183`): "any version from 2.0 to 2022" becomes "2.0 to 2026". The kit already names 2026 (14.50).
 8. Not blocked: PRs #436 (`814c347`) and #450 (`a347c19`), which change the same files, merged on 2026-12-24. Start from `main`.
+   PR #506, open on 2026-12-31, changes `consoles/pc/scratch.py`, `consoles/pc/__init__.py` and `tests/test_pc.py` too: whichever merges second may need a rebase.
 
 ## Known limits, for `PR.md`
 
@@ -84,15 +104,17 @@ Why these:
 
 ## Tests
 
-- Without the packs: each version's builds take the compiler named above, on 32 and 64 bits; the traps of step 3 each have a case. `tests/test_pc.py` (:1916-2026) asserts today's
-  stand-ins: change them.
-- With the packs (skips without): one test over the versions, as `test_a_game_of_2017_imports_with_its_own_visual_cpp_and_all_of_it_matches` (:1744) and the 64-bit one (:1804) do.
+- Without the packs: each version's builds take the compiler named above, on 32 and 64 bits; the cases of step 3 each have a test, with and without a copy of the user's own. `tests/test_pc.py`
+  (:1927-2062) asserts today's stand-ins: change them. `test_every_visual_cpp_the_import_picks_is_in_a_compiler_pack` (:2051) expects each compiler once in `RICH_BUILDS`, another reason for
+  step 3's separate table. `test_a_pack_compiler_is_named_by_its_product_and_version` (:6632) lists every name: add the new ones.
+- With the packs (skips without): one test over the versions, as `test_a_game_of_2017_imports_with_its_own_visual_cpp_and_all_of_it_matches` (:1762) and the 64-bit one (:1822) do.
   `scripts/test_proto.py` and `test_proto64.py` are sketches.
 - The relevant tests: `tests/test_pc.py tests/test_pc_clflags.py tests/test_toolchains.py tests/test_wine.py tests/test_kits.py tests/test_gui.py`. test_pc_clflags.py runs its boundaries on every
   installed version.
 - Use a toolchain folder of your own (`$DECOMPNET_TOOLCHAINS`), never the user's.
 
-`PR.md` says "part of #303", not "Fixes": it asks for every compiler decomp.me has.
+`PR.md` says "part of #303", not "Fixes": it asks for every compiler decomp.me has. Once the Processor Pack is merged, the user can close #303 by hand, with a comment: `msvc6.5pp` is in; 6.3, 6.4,
+6.5 and 6.6 aren't, because they make 6.0's code (99.9%); for another compiler, open an issue that names the game.
 
 ## Correctness
 
