@@ -203,7 +203,6 @@ in what you write and deliver. Old numbers in a brief are expected: don't report
 |---|---|---|---|
 | 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | started: `decompteam/clang-5.0.2` is there and its builds pass, but nothing is published. Left: the tag `5.0.2-1` (part 5 of its `do.sh`, the user's), which makes the release |
 | 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 doesn't run under wibo: exceptions, `EventRegister` and nine more functions (repository: decompals/wibo) | medium | started; after wibo PR #181 merges. Its review was answered on 12-26, and it waits for the reviewer |
-| 83-PR500-a-compile-folder-that-fails.md | a compile folder that fills, goes away or isn't mounted (issue #440) | medium | PR #500 open; after 38 merges; its diff is made |
 
 ## Not started
 
@@ -239,6 +238,7 @@ In the order to do them.
 | 13-PR510-visual-cpp-6pp-and-2012-to-2019.md | Adds the Processor Pack, 2012, 2013, 2015, earlier 2017 and 2019 | high | PR #510 open |
 | 22-PR487-open-a-project-mode-project-from-its-folder.md | a GameCube, Wii, DS, PC, Xbox or PS4 project can't be opened again once the database is gone (issue #400) | medium | open by n-delic: PR #487; the user asked for changes on 12-28. One point isn't in that review: the brief's step 4. Complete when it merges |
 | 78-PR514-wibo-only-when-needed.md | PC projects download wibo even when no compiler uses it | medium | PR #513 open |
+| 83-PR500-a-compile-folder-that-fails.md | a compile folder that fills, goes away or isn't mounted (issue #440) | medium | PR #500 open; after 38 merges; its diff is made |
 | 90-PR510-ghidra-on-windows-without-java.md | on Windows without a JDK the app installs a Linux one, says Ghidra is ready, and PC imports fail | medium | PR #514 open |
 | 59-PR512-opening-a-project-reads-every-try.md | the app freezes on a heavily used ROM project (database bottleneck) | medium | PR #512 open; reproduce on main first (63 fixed the header look-up); #476 (merged) and #493 (open) speed up some database and config reads, but neither mentions this freeze. |
 | 68-PR95-agbcc-built-with-clang-gives-different-code.md | agbcc built with clang gives different code (signed overflow, `gcc/cse.c:5491`) | medium-high | pret/agbcc PR #95 open, not expected to merge; nothing to follow up there. The user opens the same PR in `decompteam/agbcc` (none there on 12-28); then briefs 07 and 70; main has the workaround |

@@ -26,50 +26,27 @@ below doesn't hold, say which and adjust (or drop) that part.
     and checks that `describe` and `program_compilers` select it. Claimed gap: it doesn't check the program's
     `pack_version`, `blockers()`, `cannot_match()`, or the exact compiler id in the first row.
   - `tests/test_pc.py:2023-2066`, `test_a_game_whose_visual_cpp_is_not_installed_says_which_pack_to_install`: the
-    `tool_args` test. Claimed gap: nothing calls `tool_args` with only an own, wine-run x64 copy and checks that
-    neither `--msvc` nor `--wibo` is passed and nothing is downloaded. Brief 77's PR added most of this:
-    `test_own_compilers_alone_need_no_downloaded_pack` checks an own wine-run x64 copy with no pack. But it makes wibo
-    unsupported, so it would pass even if wibo were fetched for nothing. Check whether 78's own tests close that.
+    `tool_args` test. The gap it had (an own, wine-run x64 copy alone must get neither `--msvc` nor `--wibo`, and
+    download nothing) is closed by briefs 77 and 78: 78's tests are `test_compilers_that_wine_runs_need_no_wibo` and
+    `test_a_compiler_that_wibo_runs_still_gets_it`. Check that they're on main.
   - `tests/test_pc.py:5667`, `test_the_features_agents_use_work_on_a_64_bit_game`: claimed to use the `msvc2015`
     pack's `14.16-x64` compiler on the demo game, not an own copy.
   - `tests/test_real_visualcpp.py`: claimed to build a sample with a real copy and check compiler selection only, with
     no import, match or reimport.
-- **Behaviour.** Probe the path directly, without writing a test yet: in a temp `DECOMPNET_TOOLCHAINS`, register one
-  own x64 copy (no pack), then call `scratch_pe.tool_args(("visualcpp",))` with `sys.platform` set to `"linux"` and
-  wibo reported as supported (see "What this PR does", 1). It should return arguments with no `--msvc` and no
-  `--wibo`, and call no `toolchains.ensure`. If it raises, passes `--msvc`/`--wibo`, or downloads anything, that's a
-  production bug, not a missing test: stop and tell the user what you saw, with file and line, before going on.
+- **Behaviour.** On 2027-01-01, with 78's diff on `6f7a332`, a small program built with a wine-run Visual C++ 2008 x64
+  copy was imported with no pack and no wibo: no `--wibo` in the setup, `--wine` in `build.ninja`, and an identical
+  rebuild, in 26 seconds on macOS. Matching, polishing and reimporting weren't tried. If one of them asks for a pack
+  or wibo, that's a production bug, not a missing test: stop and tell the user, with file and line, before going on.
 - **Other places that pick a compiler.** Look for any other caller that assumes a pack is installed or that wibo
   exists off Windows (search `consoles/pc/` and `projects/pc/tools/` for `msvc`, `wibo` and `toolchains.ensure`).
   List what you checked in `PR.md`, and report anything that still requires a pack or wibo for an own wine-run copy.
 
 ## What this PR does
 
-### 1. Extend the own-wine-compiler unit test (`tests/test_pc.py`)
+### 1. Nothing: brief 78's tests cover the unit test
 
-Extend brief 77's `test_own_compilers_alone_need_no_downloaded_pack` rather than adding a second test. It already sets
-up the copy and checks that there's no `--msvc`. What it lacks is a computer where wibo is supported. If brief 78's
-tests already cover an own copy with no pack there, drop this part and say so in `PR.md`. It needs no real compiler,
-Ghidra or wine, and should come to this:
-
-- Set `DECOMPNET_TOOLCHAINS` to `tmp_path / "toolchains"`.
-- Install one own x64 copy with `make_vc(tmp_path / "vc", "19.36.32532.0", "VC/bin/Hostx64/x64")` and
-  `toolchains.install("visualcpp", folder=copy, accept_license=True, log=lambda *_: None)`. Check in
-  `kits/visualcpp.py:179-200` what version and runner that gives; the brief expects `own-19.36.32532-x64` and
-  runner `wine`. Use whatever the code really produces in the assertions below.
-- Monkeypatch `sys.platform` to `"linux"` and patch `toolchains.get` so `"wibo"` reports `supported = True` while
-  every other id returns the real `toolchains.get(id)`. Then the test behaves the same, and catches the same bug, on
-  every CI host, instead of passing silently on Windows or a host without wibo support. It follows the stand-in
-  pattern at `tests/test_pc.py:2037-2038`.
-- Monkeypatch `toolchains.ensure` to fail the test if called, e.g.
-  `lambda *a, **k: pytest.fail("an own wine compiler needs no download")`.
-- Call `args = scratch_pe.tool_args(("visualcpp",))` and assert:
-  - `"--msvc" not in args` and `"--wibo" not in args`;
-  - `scratch_pe.own_versions(args) == {"own-19.36.32532-x64"}` (or the version the code gives);
-  - `toolchains.ensure` was never reached.
-
-With brief 77 but without 78, it should fail because `tool_args` calls `ensure("wibo")` (brief 78's bug). With both it
-passes. Confirm the failure on a scratch branch from before 78 merged, and report what you saw.
+This part was a unit test that an own wine-run x64 copy gets no `--msvc` and no `--wibo`. Brief 78 adds it. Don't add
+another; say so in `PR.md`.
 
 ### 2. Add the missing assertions to the existing x64 own-copy test
 
@@ -82,8 +59,8 @@ assert built.blockers() == [] and built.cannot_match() == []
 assert rows[0][0] == "MSVC/own-19.29.30137-x64"
 ```
 
-(`rows` is already assigned at line 5888 from `scratch_pe.program_compilers(data)`.) Check that `built` is in scope
-or how to get it there; don't add a second, near-identical selection test.
+(`rows` is already assigned at line 5888 from `scratch_pe.program_compilers(data)`.) All three held on
+`6f7a332`, with `built` in scope. Don't add a second, near-identical selection test.
 
 ### 3. Add one isolated real own-x64 end-to-end test
 
@@ -99,6 +76,17 @@ cleanly. Either way, it must meet these requirements.
 - Skip with a clear reason when there is no real x64 compiler copy, no `link.exe` beside it, no usable Ghidra
   (`ghidra.available()` and its JDK), no `objdiff-cli`, or no wine where the build or link needs it. Run on Linux
   and macOS like `tests/test_real_visualcpp.py`; skip Windows unless you implement and verify the native path.
+
+**A real copy to run it with.** The user's Mac has one: `msvc2005/9.0` in the app's toolchains folder (Visual C++ 2008,
+15.0.21022). Its 64-bit compiler isn't one of the packs' builds, so the import takes it as the user's own
+(`own-15.0.21022-x64`) when it's set up as a copy. The folder has two 64-bit compilers, and they give different cases:
+
+- Given whole, the kit takes `Bin/x86_amd64`, a 32-bit program that wibo runs.
+- To get the wine-run case, which is the one this brief is for, make a folder in `tmp_path` with symlinks to only its
+  `Bin/amd64` (as `bin/amd64`) and `Include` (as `include`), and set that up as the copy.
+
+Run the test on both: the first must be allowed wibo, the second must fail if anything asks for it. On that Mac, wine,
+Ghidra, the JDK and objdiff-cli are installed, and symlinks to their folders in the temp toolchains folder were enough.
 
 **Isolation (never touch the user's app or toolchains):**
 
@@ -166,13 +154,11 @@ use the copy's real runner; and leave no wine server or toolchain install behind
 
 ## Tests and commands
 
-- `uv run pytest tests/test_pc.py -q`: the new unit test and the extended selection test.
+- `uv run pytest tests/test_pc.py -q`: the extended selection test.
 - `uv run pytest tests/test_real_visualcpp.py tests/test_pc_own_x64.py -q`: with `DECOMPNET_REAL_VC` pointing at a
   real x64 copy, at least one run on the development Mac or Linux where the full test isn't skipped; confirm the
   logs show the real compiler, Ghidra and objdiff ran, and the import, match, polish and reimport passed. Without
   `DECOMPNET_REAL_VC`, confirm the file skips cleanly.
-- Confirm the unit test fails on main with 77 but not 78 (a scratch branch from before 78 merged); report the failure
-  you saw in `PR.md`.
 - `uv run ruff check src tests projects`, then the full suite and the logs as 00-README.md says.
 
 ## Commit and PR
@@ -180,8 +166,8 @@ use the copy's real runner; and leave no wine server or toolchain install behind
 - Branch `test/pc-own-x64-tests` from `upstream/main` with brief 78 already merged.
 - Suggested title: `Test PC projects built with the user's own x64 Visual C++ alone`.
 - `COMMIT.txt`'s body: users with only their own x64 Visual C++ depend on a path no test covered end to end; this
-  adds the own-wine/no-pack/no-wibo unit test, the missing selection assertions in the existing x64 own-copy test,
-  and an isolated real own-x64 end-to-end test (import, wrong C rejected, matches, rebuild, polish, reimport).
+  adds the missing selection assertions in the existing x64 own-copy test, and an isolated
+  real own-x64 end-to-end test (import, wrong C rejected, matches, rebuild, polish, reimport).
 - `PR.md`: what the "Verify first" checks found on main (coverage gaps confirmed, and no remaining own-only bug, or
   what was reported); what coverage this adds; the commands and logs; that no production code changes. "Not in this
   PR" names briefs 77 and 78 as prerequisites.
