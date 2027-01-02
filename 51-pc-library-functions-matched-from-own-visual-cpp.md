@@ -3,7 +3,7 @@
 Severity: medium. Read 00-README.md first for setup and the deliverables. Line numbers here are at `5182113` (main on
 2026-12-09). Comes from study 39 (`39-library-functions-named-by-ghidra-function-id-study.md`). Builds on brief 50,
 whose PR #394 merged on 2026-12-18 (`43269a2`): start from `upstream/main`, which has 50's code for `"names"` and
-`set_aside.json` (no stacked PR). It still needs brief 53's libraries. Branch:
+`set_aside.json` (no stacked PR). It still needs brief 35's libraries. Branch:
 `feat/library-functions-from-own-visual-cpp`.
 
 ## The problem
@@ -45,15 +45,14 @@ recognises.
   `Include`. Their archives also hold `lib/`: `widberg/msvc8.0` has `lib/libcmt.lib`, `lib/libcpmt.lib` and
   `atlmfc/lib/nafxcw.lib`; `archaic-msvc/msvc900` and `msvc1000_sp1` have `VC/lib/…` and `VC/atlmfc/lib/…`;
   `ojdkbuild/tools_toolchain_vs2017bt_1416` has `VC/Tools/MSVC/14.16.27023/lib/x86/{libcmt,libcpmt,libvcruntime}.lib`
-  and the x64 ones. The `[msvc]` pack's 6.0, 7.0 and 7.1 archives have no C runtime libraries (7.1 has only
-  `MFC/lib`).
+  and the x64 ones. The `[msvc]` pack's 6.0 and 7.0 archives have none; brief 35 lists where theirs are.
 
 ## The XDK's libraries: where they come from, and whether the version matters
 
 Read at `33510fe`; no XDK was at hand. Check each point on the user's copies, and answer the questions in `PR.md`.
 
 - **Where they come from:** only the user's own XDK, set up in Setup (`kits/xdk.py`). decompdecomp downloads none of it
-  and copies none of it into a project. `libcmt.lib` here is the XDK's; no Visual C++ pack installs one (brief 53).
+  and copies none of it into a project. `libcmt.lib` here is the XDK's; no Visual C++ pack installs one until brief 35.
 - **What they're used for:** matching. The matched functions are set aside. The libraries read are the ones the XBE's
   version table names, plus `libcmt`, `libcpmt`, `libc` and `libcp` (`xdklib.py`, `ALWAYS`). Without an XDK the game still
   imports and builds, but that code stays open to agents.
@@ -89,10 +88,8 @@ Questions to answer:
    build can have linked: `libc`, `libcmt`, `libcp`, `libcpmt`, `libvcruntime`, `libucrt`, `nafxcw`/`uafxcw`, `atls`
    and their debug forms. Don't use import libraries (`msvcrt.lib`'s members are mostly import stubs), and never write
    library bytes into the project.
-3. **Packs (decide with the user).** Keeping the archives' `lib/` folders makes the matcher work without a copy of
-   the user's own. The cost is disk space and a `toolchains.toml` change (`keep` entries for the lib folders, or for
-   the few `.lib` files above). Measure the sizes first. If the user prefers, leave the packs as they are and match
-   only from the user's own copies.
+3. **Packs.** Decided: brief 35 puts the runtime's, ATL's and MFC's libraries in the packs, and has the function that says
+   where a version's are. Use it for both places of step 2.
 4. **x64.** Add AMD64 (`0x8664`) to the machines `code_sections` reads, with its relocation types:
    `IMAGE_REL_AMD64_ADDR64` (0x01, 8 bytes), `ADDR32` (0x02, 4), `ADDR32NB` (0x03, 4), and `REL32` to `REL32_5`
    (0x04-0x09, 4). Check these against the PE/COFF specification.

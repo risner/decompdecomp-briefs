@@ -66,6 +66,10 @@ code, so this may not matter to them, but it does to a whole-file comparison.
 The last isn't about 2017: wibo has a stub, left out of 64-bit builds (`dll/rpcrt4.h`, "TODO"). `/Zi` with 2008, 2010 and their SP1s stops at
 it on macOS too. Leave it out of this PR.
 
+`StringFromGUID2` isn't only for `/Zi`, so don't drop it with `/Zi`: any `__interface` with a `uuid` calls it, in .NET 2003 to 2010 (seen
+on 2027-01-01 with wibo 1.3.0; 2017 wasn't tried). MFC's `afxwin.h` and ATL's `atlstr.h` have one, so they stop the compiler (brief 35). The
+smallest file: `__interface __declspec(uuid("00000000-0000-0000-C000-000000000046")) I { void __stdcall f(); };`
+
 ## Exceptions
 
 **What 2017 does.** At the very end `cl.exe` and `link.exe` look for their telemetry's pipe, then for .NET, find neither, and throw a C++

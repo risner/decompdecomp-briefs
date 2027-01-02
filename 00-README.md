@@ -203,6 +203,8 @@ in what you write and deliver. Old numbers in a brief are expected: don't report
 |---|---|---|---|
 | 04-native-arm64-clang-for-ps4.md | the PS4's compiler as a native Apple silicon program, built once in a new `decompteam` repository | feature (medium) | started: `decompteam/clang-5.0.2` is there and its builds pass, but nothing is published. Left: the tag `5.0.2-1` (part 5 of its `do.sh`, the user's), which makes the release |
 | 97-wibo-visual-cpp-2017-eventregister.md | Visual C++ 2017 doesn't run under wibo: exceptions, `EventRegister` and nine more functions (repository: decompals/wibo) | medium | started; after wibo PR #181 merges. Its review was answered on 12-26, and it waits for the reviewer |
+| 53-visual-cpp-71-windows-header.md | a file built with Visual C++ .NET 2003 (7.1) can't include `windows.h` | medium | prepared and tested on macOS on 2027-01-01, not committed. Left: the user's part of `do.sh` in `prs/53-visual-cpp-71-windows-header` |
+
 
 ## Not started
 
@@ -224,8 +226,8 @@ In the order to do them.
 | 82-comment-placement-tests.md | CI runs none of the comment-placement tests | low-medium (tests only) | not started; can start now (#424 [n-delic] merged on 12-27) |
 | 16-windows-ghidra-cache-key.md | CI's Windows job saves another 560 MB Ghidra with every toolchain change | low (CI only) | not started; after PR #514 (brief 90) and PR 515 (`ci/ghidra-cache-key`) have both merged; its diff is made |
 | 96-wibo-gettemppath-follows-tmp.md | wibo's `GetTempPath` ignores a `TMP` the program set itself (repository: decompals/wibo) | low | not started; after 97, and only if a real program needs it |
-| 53-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, MFC or ATL libraries (issue #299), and 7.1's has no `windows.h`; documents what each version needs | medium | not started |
-| 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 53 merges |
+| 35-visual-cpp-runtime-libraries-for-each-pack-compiler.md | the Visual C++ packs have no runtime, ATL or MFC libraries, which finding a game's library functions needs (issue #299) | medium | not started; after 53 merges, just before 51 |
+| 51-pc-library-functions-matched-from-own-visual-cpp.md | find a PC game's library functions byte for byte in its Visual C++'s libraries (issue #299) | medium | not started; after 35 merges |
 | 32-xbox-ltcg-wine-preflight.md | nothing says an Xbox LTCG game or a PC /GL game needs wine until a build fails | low-medium | not started; can start now. With 85 merged, it's only for 2010 and newer |
 | 31-compilers-and-tools-in-order.md | Compilers & tools and the compiler menus aren't in order | low | not started; its diff is made, but conflicts with main |
 
@@ -325,7 +327,7 @@ Every PR here is merged, and something unfinished still refers to it. The rest a
 | ✅25-PR367-tray-test-system-gi-other-python.md | the tray test fails where PyGObject is for another Python | low (tests only) |
 | ✅26-PR368-tests-fail-on-arm-linux.md | demo tests fail instead of skipping on ARM Linux | low (tests only) |
 | ✅84-PR447-unreadable-copy-tests-as-root.md | two tests rely on `chmod(0o000)`, which does nothing for root | low (tests only) |
-| ✅39-library-functions-named-by-ghidra-function-id.md | library functions named by Ghidra's Function ID; became 50, 51, 53, 57 and 58 | feature study |
+| ✅39-library-functions-named-by-ghidra-function-id.md | library functions named by Ghidra's Function ID; became 35, 50, 51, 53, 57 and 58 | feature study |
 
 ## Other PRs (no brief)
 
