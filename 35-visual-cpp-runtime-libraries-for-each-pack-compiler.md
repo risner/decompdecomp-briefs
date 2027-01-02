@@ -60,10 +60,34 @@ PR #510 (brief 13) adds the Processor Pack, 2012, 2013, 2015, 2017 15.5 and 2019
    (`kits/visualcpp.py`: `lib`, `atlmfc/lib`; `MFC/lib` and `ATL/lib` in 6.0; `lib/x86` and `lib/x64` from 2017; the Windows Kits'
    `ucrt`), else none. Brief 51 calls it, for PC and Xbox.
 3. **Compilers & tools says which version has none**, in one line, if any is left. Games still build without them.
-4. **`docs/VISUAL-CPP.md`**: what each version's libraries are and what reads them.
+4. **`docs/VISUAL-CPP.md`**: a new section after "The builds decompdecomp has". Write only what was checked, and say what wasn't.
+   - For each step (import, compile, compare, rebuild, the link-time-code-generation harness): which headers, libraries and
+     DLLs it uses. Compiling makes objects only, comparing reads them, and `ninja rebuild` runs no linker. The harness links
+     with `/NODEFAULTLIB` and stubs of its own. `/MD` changes the code but loads no DLL.
+   - For each version: its headers and what it lacks (the table below), its static libraries, and the runtime DLLs its
+     `cl.exe` needs on Windows (brief 44's table, as it stands by then). wibo has the older runtimes built in.
+   - For the Xbox, one short paragraph, as the page is about PC games: the XDK is the user's own, and what it's used for
+     (brief 51).
+5. **License:** the packs' terms are unchanged and decompdecomp ships nothing of them. Say so in `PR.md`.
 
 Weigh one alternative with brief 51: a small file of each library's patterns (`xdklib._pattern`), made on the user's computer,
 instead of the `.lib` files. It would save most of the space.
+
+## The headers each version has
+
+Compiled on 2027-01-01 through wibo 1.3.0, a file for each header, with the version's `Include` only. All of them compile C, C++,
+`windows.h`, `winsock2.h` and `GL/gl.h` (7.1 with brief 53's change), and none finds `atlbase.h` or `afxwin.h`.
+
+| Version | Also compiles | Missing |
+|---|---|---|
+| 6.0 | `ddraw.h`, `dsound.h`, `dinput.h` | `d3d8.h`, `d3d9.h`, `xmmintrin.h` |
+| 7.0, 7.1 | `ddraw.h`, `dsound.h`, `dinput.h`, `d3d8.h`, `xmmintrin.h` | `d3d9.h` |
+| 8.0, 8.0SP1 | `xmmintrin.h` | `ddraw.h`, `dsound.h`, `dinput.h`, `d3d8.h`, `d3d9.h` |
+| 9.0, 9.0SP1 | `ddraw.h`, `d3d9.h`, `xmmintrin.h` | `dsound.h`, `dinput.h`, `d3d8.h` |
+| 10.0, 10.0SP1 | `ddraw.h`, `dsound.h`, `dinput.h`, `d3d9.h`, `xmmintrin.h` | `d3d8.h` |
+| 14.16, 14.16-x64 | not checked: they need wine | not checked |
+
+Games took the missing DirectX headers from the separate DirectX SDK, which no pack brings. Adding it isn't part of this brief.
 
 ## MFC's and ATL's headers
 
